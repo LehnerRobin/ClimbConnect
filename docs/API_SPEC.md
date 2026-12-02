@@ -10,6 +10,15 @@
 - GET /api/areas/{id}/routes
 - GET /api/routes/{id}
 
+## Topos (#306)
+- GET /api/sectors/{id}/topos?scale=  – Wandfotos mit Routen (Nummer, Name, Grad, Community-Grad, Punkte)
+- POST /api/sectors/{id}/topos  (Admin; imageUrl aus /api/upload, title?)
+- PUT /api/topos/{id}  (Admin; title, sortOrder)
+- DELETE /api/topos/{id}  (Admin; Routen verlieren ihre Linie, Bilddatei wird gelöscht)
+- PUT /api/routes/{id}/topo-line  (Admin; topoImageId, points [[x,y], …] mit 0–1, 2–100 Punkte)
+- DELETE /api/routes/{id}/topo-line  (Admin)
+- GET /api/routes/{id} liefert zusätzlich topoImageId, topoImageUrl, topoLine
+
 ## Progress
 - GET /api/progress/me
 - POST /api/progress

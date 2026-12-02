@@ -105,4 +105,18 @@ public static class GradeConversionService
             _          => grade.French
         };
     }
+
+    /// <summary>
+    /// Durchschnitt mehrerer französischer Grade über ihren Rang in der Grad-Tabelle –
+    /// so wird der Community-Grad aus den subjektiven Bewertungen berechnet.
+    /// Unbekannte Grade werden ignoriert.
+    /// </summary>
+    /// <param name="frenchGrades">Bewertungen in der französischen Skala.</param>
+    /// <returns>Durchschnittsgrad (französisch) oder null, wenn keine gültige Bewertung dabei ist.</returns>
+    public static string? AverageGrade(IEnumerable<string?> frenchGrades)
+    {
+        var ranks = frenchGrades.Select(Rank).Where(r => r >= 0).ToList();
+        if (ranks.Count == 0) return null;
+        return Grades[(int)Math.Round(ranks.Average())].French;
+    }
 }

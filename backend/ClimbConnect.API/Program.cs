@@ -262,6 +262,7 @@ api.MapAuthEndpoints();
 api.MapAreaEndpoints();
 api.MapSectorEndpoints();
 api.MapRouteEndpoints();
+api.MapTopoEndpoints();
 api.MapProgressEndpoints();
 api.MapAppointmentEndpoints();
 api.MapFeedbackEndpoints();

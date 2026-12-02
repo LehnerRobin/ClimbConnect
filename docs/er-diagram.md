@@ -41,6 +41,16 @@ erDiagram
         string Style "nullable"
         string Description "nullable"
         datetime CreatedAtUtc
+        int TopoImageId FK "nullable"
+        string TopoLine "nullable, JSON-Punkte 0-1"
+    }
+    TOPO_IMAGE {
+        int Id PK
+        int SectorId FK
+        string ImageUrl
+        string Title "nullable"
+        int SortOrder
+        datetime CreatedAtUtc
     }
     PROGRESS {
         int Id PK
@@ -96,6 +106,8 @@ erDiagram
 
     AREA ||--o{ SECTOR : "hat"
     SECTOR ||--o{ ROUTE : "hat"
+    SECTOR ||--o{ TOPO_IMAGE : "hat Wandfotos"
+    TOPO_IMAGE |o--o{ ROUTE : "zeigt Linie von"
     AREA ||--o{ APPOINTMENT : "hostet"
     USER ||--o{ APPOINTMENT : "erstellt"
     APPOINTMENT ||--o{ APPOINTMENT_USER : "hat Teilnehmer"
@@ -115,6 +127,7 @@ erDiagram
 | Punkt | Beschreibung |
 |---|---|
 | **Hierarchie** | `Area` → `Sector` → `Route`. Eine Route gehört immer zu genau einem Sektor. |
+| **Topos (#306)** | Ein Sektor hat beliebig viele Wandfotos (`TopoImage`). Eine Route kann auf einem davon eingezeichnet sein: `TopoImageId` + `TopoLine` (JSON-Liste von Punkten `[x, y]`, relativ zur Bildgröße 0–1, erster Punkt = Einstieg, letzter = Umlenker). Die Nummer im Topo wird nicht gespeichert, sondern von links nach rechts nach dem Einstieg berechnet. Wird ein Wandfoto gelöscht, bleibt die Route und verliert nur ihre Linie; mit dem Sektor verschwinden auch seine Wandfotos. |
 | **AppointmentUser** | Zwischentabelle (n:m) zwischen `User` und `Appointment`, zusammengesetzter Primärschlüssel `(AppointmentId, UserId)`. |
 | **Comment / Report** | Beziehen sich **entweder** auf ein Gebiet (`AreaId`) **oder** auf eine Route (`RouteId`), daher beide FKs nullable. |
 | **Cascade Delete** | Wird ein Gebiet oder eine Route gelöscht, werden zugehörige Kommentare und Meldungen mitgelöscht. |

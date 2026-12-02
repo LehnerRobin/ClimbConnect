@@ -17,4 +17,6 @@ public class Sector
     // Navigation
     public Area Area { get; set; } = null!;
     public ICollection<Route> Routes { get; set; } = [];
+    /// <summary>Wandfotos (#306) – nicht im JSON, dafür gibt es GET /api/sectors/{id}/topos.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public ICollection<TopoImage> TopoImages { get; set; } = [];
 }

@@ -22,6 +22,7 @@ public class AppDbContext : DbContext
     public DbSet<ModerationCase>  ModerationCases  => Set<ModerationCase>();
     public DbSet<CasePost>        CasePosts        => Set<CasePost>();
     public DbSet<PostReport>      PostReports      => Set<PostReport>();
+    public DbSet<TopoImage>       TopoImages       => Set<TopoImage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -79,6 +80,15 @@ public class AppDbContext : DbContext
             .HasForeignKey(r => r.CasePostId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<PostReport>()
             .HasIndex(r => new { r.CasePostId, r.ReporterId }).IsUnique();
+
+        // Topos (#306): Wandfotos verschwinden mit dem Sektor. Wird nur das Wandfoto gelöscht,
+        // bleibt die Route bestehen – sie verliert nur den Bezug (der Endpoint löscht die Linie mit).
+        modelBuilder.Entity<TopoImage>()
+            .HasOne(t => t.Sector).WithMany(s => s.TopoImages)
+            .HasForeignKey(t => t.SectorId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<Route>()
+            .HasOne(r => r.TopoImage).WithMany(t => t.Routes)
+            .HasForeignKey(r => r.TopoImageId).OnDelete(DeleteBehavior.SetNull);
 
         // Alle Zeitpunkte der Fälle in UTC (SQLite speichert ohne Zeitzone)
         modelBuilder.Entity<ModerationCase>().Property(c => c.AppointmentDate).HasConversion(v => v, v => AsUtc(v));
