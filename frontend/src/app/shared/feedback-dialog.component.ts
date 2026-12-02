@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FeedbackService } from '../../services/feedback.service';
 import { AreasService } from '../../services/areas.service';
+import { MAX_INPUT_BYTES } from './image-prepare';
 
 /**
  * Feedback-Dialog (#244) – liegt einmal in app.html und wird über den FeedbackService
@@ -68,8 +69,8 @@ export class FeedbackDialogComponent {
   onPhotoSelected(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      this.error = 'Das Foto darf maximal 5 MB groß sein.';
+    if (file.size > MAX_INPUT_BYTES) {
+      this.error = 'Das Foto darf maximal 30 MB groß sein.';
       return;
     }
     this.error = '';

@@ -7,6 +7,7 @@ import { FeedbackService } from '../../../services/feedback.service';
 import { AuthService } from '../../../services/auth.service';
 import { UserService } from '../../../services/user.service';
 import { PageBandComponent } from '../../shared/page-band.component';
+import { MAX_INPUT_BYTES } from '../../shared/image-prepare';
 
 @Component({
   selector: 'app-route-detail',
@@ -114,8 +115,8 @@ export class RouteDetailComponent implements OnInit {
   onReportPhotoSelected(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      this.reportError = 'Bild darf maximal 5 MB groß sein.';
+    if (file.size > MAX_INPUT_BYTES) {
+      this.reportError = 'Bild darf maximal 30 MB groß sein.';
       return;
     }
     this.reportPhotoFile = file;

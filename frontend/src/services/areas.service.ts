@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { from, Observable } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { fetchAllPages, PagedResponse } from './paging';
+import { prepareImageForUpload } from '../app/shared/image-prepare';
 
 export interface Area {
   id: number;
@@ -290,10 +291,18 @@ export class AreasService {
 
   // ── Upload ─────────────────────────────────────────────────────────────────
 
+  /**
+   * Lädt ein Bild hoch. Vorher wird es im Browser verkleinert und ohne Metadaten
+   * (GPS-Daten) neu gespeichert (#235) – das gilt so für alle Uploads der App.
+   */
   uploadImage(file: File): Observable<{ url: string }> {
-    const form = new FormData();
-    form.append('file', file);
-    return this.http.post<{ url: string }>(`${this.apiUrl}/upload`, form);
+    return from(prepareImageForUpload(file)).pipe(
+      switchMap(prepared => {
+        const form = new FormData();
+        form.append('file', prepared);
+        return this.http.post<{ url: string }>(`${this.apiUrl}/upload`, form);
+      })
+    );
   }
 
   // ── Appointments Subscribe ──────────────────────────────────────────────────
