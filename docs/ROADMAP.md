@@ -1,6 +1,6 @@
 # Roadmap – ClimbConnect
 
-Stand: 26.11.2026 (Sprint 3 läuft, neues Design live) · Live: https://frontend-production-47f4.up.railway.app/
+Stand: 02.12.2026 (Sprint 3 läuft, Topos geplant, neues Design live) · Live: https://frontend-production-47f4.up.railway.app/
 
 Diese Datei beschreibt, was bereits umgesetzt ist und was als Nächstes kommt.
 Die Meilensteine aus Benutzersicht stehen in [meilensteine.md](meilensteine.md),
@@ -102,7 +102,7 @@ andere Robin Lehner.
 
 ## Sprint 3 – läuft
 
-GitHub-Meilenstein **„Sprint 3"** – 10 Issues, 34 SP, davon 7 erledigt (✅).
+GitHub-Meilenstein **„Sprint 3"** – 15 Issues, 51 SP, davon 8 erledigt (✅).
 
 | Issue | Thema | SP | Zuständig |
 |---|---|---|---|
@@ -116,6 +116,18 @@ GitHub-Meilenstein **„Sprint 3"** – 10 Issues, 34 SP, davon 7 erledigt (✅)
 | ✅ #239 | Gebietsliste zeigt Leute der nächsten 7 Tage (ab morgen) – aus dem Backlog nachgezogen | 2 | Robin, Mohamed |
 | ✅ #240 | Routen nach Grad (von–bis), Stil und Länge filtern, Filter bleiben beim Zurücknavigieren – aus dem Backlog nachgezogen | 3 | Robin, Mohamed |
 | ✅ #237 | Mehrere Admins: Reiter „Benutzer“, Admin-Rechte vergeben und entziehen, letzter Admin bleibt – aus dem Backlog nachgezogen | 3 | Robin, Mohamed |
+| ✅ #235 | Bilder vor dem Upload verkleinern (lange Seite max. 2000 px, JPEG 85 %), GPS- und andere EXIF-Daten entfernen – Voraussetzung für Topos | 3 | Robin |
+| #306 | Topos: Wandfotos pro Sektor und Routenlinie (Backend) | 3 | Robin |
+| #307 | Topos: Wandfoto mit eingezeichneten Routen anzeigen | 3 | Mohamed |
+| #308 | Topos: Editor zum Einzeichnen der Routenlinien (Admin) | 5 | Faru |
+| #309 | Eigene Fotos von Gebieten und Wänden machen | 3 | Team |
+
+> **Topos (entschieden am 02.12.2026):** Wandfotos sind eigene Fotos, pro Sektor eines oder
+> mehrere. Auf dem Foto steht am Einstieg nur der Grad, der Community-Grad grau daneben, am
+> Ende ein Umlenker-Symbol; der Routenname steht in Liste und Detailseite. Den Verlauf zeichnet
+> Claude anhand des Kletterführers als Punkte (0–1, relativ zur Bildgröße) vor, im Editor wird
+> jede Linie geprüft und korrigiert. Kein KI-Knopf in der App. Reihenfolge: #235 → #306 →
+> #307 und #308 parallel → #224.
 
 > **Sicherheit (#237):** Die Rolle wird bei jeder Anfrage aus der Datenbank gelesen, nicht
 > nur aus dem 24 Stunden gültigen Token. Entzogene Admin-Rechte wirken dadurch sofort, und
@@ -162,7 +174,6 @@ GitHub-Meilenstein **„Backlog"** – wird bei der nächsten Sprintplanung prio
 | #242 | Laufende Termine hervorheben, auschecken, am Tagesende löschen – besuchte Sessions bleiben im Profil | 8 |
 | ✅ #264 | Pinnwand-Beiträge melden, Verlauf 30 Tage für den Admin aufbewahren (nach #245) | 5 |
 | #243 | E-Mail-Adresse bei der Registrierung überprüfen (Bestätigungs-Link) | 5 |
-| #235 | GPS-Daten aus Fotos entfernen und Bilder verkleinern | 3 |
 | #236 | Backups der Datenbank auf Railway (Download-Knopf im Admin ✅, Test auf Railway offen) | 2 |
 | ✅ #238 | Bilder löschen, wenn Inhalte gelöscht werden | 2 |
 | #241 | Ideen-Sammlung (Gebietsinfos, Wetter, .ics-Export, Grad-Pyramide, …) | 1 |
