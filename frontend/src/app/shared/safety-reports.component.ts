@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { AreasService, ReportCreateRequest, SafetyReport } from '../../services/areas.service';
 import { AuthService } from '../../services/auth.service';
 import { MAX_INPUT_BYTES, uploadErrorMessage } from './image-prepare';
+import { ZoomableDirective } from './lightbox';
 
 /** Ein Sektor, den man auf der Gebietsseite als Ziel einer Meldung wählen kann. */
 export interface ReportSectorOption {
@@ -25,7 +26,7 @@ export interface ReportSectorOption {
 @Component({
   selector: 'app-safety-reports',
   standalone: true,
-  imports: [DatePipe, FormsModule, RouterLink],
+  imports: [DatePipe, FormsModule, RouterLink, ZoomableDirective],
   templateUrl: './safety-reports.component.html',
   styleUrl: './safety-reports.component.css'
 })

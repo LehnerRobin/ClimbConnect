@@ -74,7 +74,7 @@
         }
         <p class="report-text">{{ report.text }}</p>
         @if (report.photoUrl) {
-          <img [src]="report.photoUrl" alt="Foto zur Meldung" class="report-photo" loading="lazy">
+          <img appZoomable [src]="report.photoUrl" alt="Foto zur Meldung" class="report-photo" loading="lazy">
         }
         <small>Geprüft am {{ (report.reviewedAtUtc ?? report.createdAtUtc) | date:'dd.MM.yyyy' }}</small>
       </div>
