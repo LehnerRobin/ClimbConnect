@@ -83,6 +83,11 @@ public class TopoTests : IClassFixture<SqliteFactory>
         Assert.StartsWith("/uploads/", detail.GetProperty("topoImageUrl").GetString());
         Assert.Equal(0.1235, detail.GetProperty("topoLine")[0][0].GetDouble());   // auf 4 Stellen gerundet
 
+        // Routenliste des Sektors zeigt das Topo-Symbol (#317)
+        var listed = (await _client.GetFromJsonAsync<JsonElement>($"/api/sectors/{tree.SectorId}/routes"))
+            .EnumerateArray().Single(r => r.GetProperty("id").GetInt32() == route);
+        Assert.True(listed.GetProperty("hasTopoLine").GetBoolean());
+
         var delete = await SendAsync(HttpMethod.Delete, $"/api/routes/{route}/topo-line", admin, null);
         Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
 

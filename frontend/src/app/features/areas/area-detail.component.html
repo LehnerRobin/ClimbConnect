@@ -100,7 +100,7 @@
                           <a class="route-row" [routerLink]="['/routes', route.id]">
                             <span class="route-index">{{ pad(ri + 1) }}</span>
                             <span class="route-main">
-                              <strong>{{ route.name }}</strong>
+                              <strong>{{ route.name }}<app-route-badges [warningSeverity]="route.warningSeverity" [hasTopoLine]="route.hasTopoLine" /></strong>
                               <small>{{ route.style || 'Stil nicht angegeben' }}</small>
                             </span>
                             <span class="route-length">

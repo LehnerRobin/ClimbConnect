@@ -8,6 +8,7 @@ import { Grade, GradeOption, GradeService, buildGradeOptions } from '../../../se
 import { UserService } from '../../../services/user.service';
 import { PageBandComponent } from '../../shared/page-band.component';
 import { gradeClass as gradeColorClass } from '../../shared/design-utils';
+import { RouteBadgesComponent } from '../../shared/route-badges.component';
 
 /** Ab so vielen Zeichen wird nach Namen gesucht – bei einem Buchstaben wären es fast alle Routen. */
 export const MIN_SEARCH_LENGTH = 2;
@@ -36,7 +37,7 @@ const EMPTY_FILTER: RouteFilter = { search: '', minGrade: null, maxGrade: null, 
 @Component({
   selector: 'app-routes-page',
   standalone: true,
-  imports: [RouterLink, FormsModule, PageBandComponent],
+  imports: [RouterLink, FormsModule, PageBandComponent, RouteBadgesComponent],
   templateUrl: './routes-page.component.html',
   styleUrl: './routes-page.component.css'
 })

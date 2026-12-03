@@ -69,6 +69,7 @@ public static class RouteEndpoints
                 .Skip((p - 1) * ps)
                 .Take(ps)
                 .ToListAsync();
+            var warnings = await WarningSeveritiesAsync(db, routes.Select(r => r.Id).ToList());
 
             var items = routes.Select(r => new
             {
@@ -78,7 +79,10 @@ public static class RouteEndpoints
                 AreaName   = r.Sector.Area.Name,
                 r.Name,
                 Grade      = GradeConversionService.Convert(r.Grade, scale ?? "french"),
-                r.LengthMeters, r.Style, r.Description, r.CreatedAtUtc
+                r.LengthMeters, r.Style, r.Description, r.CreatedAtUtc,
+                // Für Symbole in der Liste (#317)
+                HasTopoLine     = r.TopoLine != null,
+                WarningSeverity = warnings.GetValueOrDefault(r.Id)
             });
 
             return Results.Ok(new { Total = total, Page = p, PageSize = ps, Items = items });
@@ -119,12 +123,16 @@ public static class RouteEndpoints
                 .Where(r => r.SectorId == id)
                 .OrderBy(r => r.Name)
                 .ToListAsync();
+            var warnings = await WarningSeveritiesAsync(db, routes.Select(r => r.Id).ToList());
 
             var result = routes.Select(r => new
             {
                 r.Id, r.SectorId, r.Name,
                 Grade       = GradeConversionService.Convert(r.Grade, scale ?? "french"),
-                r.LengthMeters, r.Style, r.Description, r.CreatedAtUtc
+                r.LengthMeters, r.Style, r.Description, r.CreatedAtUtc,
+                // Für Symbole in der Liste (#317)
+                HasTopoLine     = r.TopoLine != null,
+                WarningSeverity = warnings.GetValueOrDefault(r.Id)
             });
 
             return Results.Ok(result);
@@ -259,5 +267,24 @@ public static class RouteEndpoints
         if (minLength is not null && maxLength is not null && minLength > maxLength)
             return "Die Länge 'von' darf nicht größer sein als 'bis'";
         return null;
+    }
+
+    /// <summary>
+    /// Höchster Schweregrad der freigegebenen Warnungen pro Route (#317) – für das ⚠ in Listen.
+    /// Zählt nur Warnungen direkt an der Route; Gebiets- und Sektor-Warnungen stehen schon
+    /// gut sichtbar beim Gebiet und auf der Routenseite und würden sonst jede Route markieren.
+    /// </summary>
+    /// <returns>RouteId → "High" / "Medium" / "Low"; Routen ohne Warnung fehlen.</returns>
+    private static async Task<Dictionary<int, string>> WarningSeveritiesAsync(AppDbContext db, List<int> routeIds)
+    {
+        var reports = await db.Reports
+            .Where(r => r.RouteId != null && routeIds.Contains(r.RouteId.Value) && r.Status == ReportConst.Approved)
+            .Select(r => new { RouteId = r.RouteId!.Value, r.Severity })
+            .ToListAsync();
+
+        // Reihenfolge des Schweregrads: Low < Medium < High
+        return reports
+            .GroupBy(r => r.RouteId)
+            .ToDictionary(g => g.Key, g => g.MaxBy(r => Array.IndexOf(ReportConst.Severities, r.Severity))!.Severity);
     }
 }
