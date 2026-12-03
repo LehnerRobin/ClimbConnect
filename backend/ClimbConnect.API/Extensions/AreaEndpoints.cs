@@ -132,7 +132,8 @@ public static class AreaEndpoints
             // Titelbild und Fotos aller Feedback-Einträge/Reports im Gebiet (auch an dessen Routen) – #238
             var photoUrls = await UploadStorage.PhotoUrlsAsync(db,
                 c => c.AreaId == id || (c.Route != null && c.Route.Sector.AreaId == id),
-                r => r.AreaId == id || (r.Route != null && r.Route.Sector.AreaId == id));
+                r => r.AreaId == id || (r.Sector != null && r.Sector.AreaId == id)
+                  || (r.Route != null && r.Route.Sector.AreaId == id));
             photoUrls.Add(area.ImageUrl);
             // Wandfotos aller Sektoren (#306)
             photoUrls.AddRange(await db.TopoImages.Where(t => t.Sector.AreaId == id).Select(t => t.ImageUrl).ToListAsync());

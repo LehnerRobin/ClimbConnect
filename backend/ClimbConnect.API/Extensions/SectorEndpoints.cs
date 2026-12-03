@@ -81,7 +81,7 @@ public static class SectorEndpoints
             // Fotos von Feedback/Reports an den Routen des Sektors – #238
             var photoUrls = await UploadStorage.PhotoUrlsAsync(db,
                 c => c.Route != null && c.Route.SectorId == id,
-                r => r.Route != null && r.Route.SectorId == id);
+                r => r.SectorId == id || (r.Route != null && r.Route.SectorId == id));
             // Wandfotos des Sektors (#306) – werden von der Datenbank mitgelöscht
             photoUrls.AddRange(await db.TopoImages.Where(t => t.SectorId == id).Select(t => t.ImageUrl).ToListAsync());
 

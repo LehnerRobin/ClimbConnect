@@ -352,7 +352,19 @@ namespace ClimbConnect.API.Migrations
                     b.Property<string>("PhotoUrl")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ResolutionNote")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ResolvedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ReviewedAtUtc")
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("RouteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("SectorId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Severity")
@@ -375,6 +387,8 @@ namespace ClimbConnect.API.Migrations
                     b.HasIndex("AreaId");
 
                     b.HasIndex("RouteId");
+
+                    b.HasIndex("SectorId");
 
                     b.HasIndex("UserId");
 
@@ -650,6 +664,11 @@ namespace ClimbConnect.API.Migrations
                         .HasForeignKey("RouteId")
                         .OnDelete(DeleteBehavior.Cascade);
 
+                    b.HasOne("ClimbConnect.API.Models.Sector", "Sector")
+                        .WithMany("Reports")
+                        .HasForeignKey("SectorId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("ClimbConnect.API.Models.User", "User")
                         .WithMany("Reports")
                         .HasForeignKey("UserId")
@@ -659,6 +678,8 @@ namespace ClimbConnect.API.Migrations
                     b.Navigation("Area");
 
                     b.Navigation("Route");
+
+                    b.Navigation("Sector");
 
                     b.Navigation("User");
                 });
@@ -740,6 +761,8 @@ namespace ClimbConnect.API.Migrations
 
             modelBuilder.Entity("ClimbConnect.API.Models.Sector", b =>
                 {
+                    b.Navigation("Reports");
+
                     b.Navigation("Routes");
 
                     b.Navigation("TopoImages");
