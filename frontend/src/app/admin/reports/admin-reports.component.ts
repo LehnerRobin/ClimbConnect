@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { AdminReport, AdminService, ReportStatus } from '../../../services/admin.service';
 import { Area, AreasService, ClimbingRoute, Sector } from '../../../services/areas.service';
 import { PendingReportsService } from '../../../services/pending-reports.service';
+import { ZoomableDirective } from '../../shared/lightbox';
 
 /** Filter oben in der Liste – "all" zeigt alles. */
 type ReportFilter = ReportStatus | 'all';
@@ -27,7 +28,7 @@ interface ReportDraft {
 @Component({
   selector: 'app-admin-reports',
   standalone: true,
-  imports: [DatePipe, FormsModule, RouterLink],
+  imports: [DatePipe, FormsModule, RouterLink, ZoomableDirective],
   templateUrl: './admin-reports.component.html',
   styleUrl: './admin-reports.component.css'
 })

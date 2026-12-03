@@ -85,7 +85,7 @@
 
         @if (report.photoUrl) {
           <a [href]="report.photoUrl" target="_blank" rel="noopener">
-            <img [src]="report.photoUrl" alt="Foto zum Report" class="photo">
+            <img appZoomable [src]="report.photoUrl" alt="Foto zum Report" class="photo">
           </a>
         }
 

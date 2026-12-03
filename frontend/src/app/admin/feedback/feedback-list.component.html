@@ -34,7 +34,7 @@
 
         @if (entry.photoUrl) {
           <a [href]="entry.photoUrl" target="_blank" rel="noopener">
-            <img [src]="entry.photoUrl" alt="Foto zum Feedback" class="feedback-photo">
+            <img appZoomable [src]="entry.photoUrl" alt="Foto zum Feedback" class="feedback-photo">
           </a>
         }
 

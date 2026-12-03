@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FeedbackEntry, FeedbackService } from '../../../services/feedback.service';
+import { ZoomableDirective } from '../../shared/lightbox';
 
 /**
  * Admin: Feedback der User (#244). Ungelesene stehen oben (Sortierung macht das Backend).
@@ -10,7 +11,7 @@ import { FeedbackEntry, FeedbackService } from '../../../services/feedback.servi
 @Component({
   selector: 'app-feedback-list',
   standalone: true,
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, ZoomableDirective],
   templateUrl: './feedback-list.component.html',
   styleUrl: './feedback-list.component.css'
 })
