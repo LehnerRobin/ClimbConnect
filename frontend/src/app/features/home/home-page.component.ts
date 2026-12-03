@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { catchError, forkJoin, of } from 'rxjs';
+import { catchError, forkJoin, of, switchMap } from 'rxjs';
 import { Area, Appointment, AreasService } from '../../../services/areas.service';
 import { AuthService } from '../../../services/auth.service';
 import { UserService } from '../../../services/user.service';
@@ -80,11 +80,6 @@ export class HomePageComponent implements OnInit {
     return !!this.nextAppointment && this.nextAppointment.areaId === area.id;
   }
 
-  /** Formatiert 1 → "01" für die großen Nummern auf den Fotos. */
-  pad(position: number): string {
-    return position.toString().padStart(2, '0');
-  }
-
   isAuthenticated(): boolean {
     return this.authService.isAuthenticated();
   }
@@ -95,7 +90,9 @@ export class HomePageComponent implements OnInit {
     this.appointmentsErrorMessage = '';
 
     forkJoin({
-      areas: this.areasService.getAreas().pipe(
+      // Ø-Grad in der Skala des Users (#360)
+      areas: this.userService.getPreferredScale().pipe(
+        switchMap(scale => this.areasService.getAreas(undefined, 'easy', scale)),
         catchError(() => {
           this.errorMessage = 'Gebiete konnten nicht geladen werden.';
           return of([] as Area[]);

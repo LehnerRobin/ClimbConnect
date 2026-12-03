@@ -2,11 +2,13 @@ import { Component, OnInit, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Area, AreasService } from '../../../services/areas.service';
+import { Area, AreaSort, AreasService } from '../../../services/areas.service';
+import { UserService } from '../../../services/user.service';
 import { FavoritesService } from '../../../services/favorites.service';
 import { AreaMapComponent } from './area-map.component';
 import { PageBandComponent } from '../../shared/page-band.component';
 import { areaImage, showAreaFallbackPhoto } from '../../shared/design-utils';
+import { gradeGroupsLabel } from '../../shared/grade-groups';
 
 @Component({
   selector: 'app-areas-page',
@@ -18,6 +20,7 @@ import { areaImage, showAreaFallbackPhoto } from '../../shared/design-utils';
 export class AreasPageComponent implements OnInit {
 
   private areasService = inject(AreasService);
+  private userService = inject(UserService);
   favoritesService = inject(FavoritesService);
 
   /** Gemeinsame Bild-Helfer aus design-utils, damit das Template sie aufrufen kann. */
@@ -26,6 +29,12 @@ export class AreasPageComponent implements OnInit {
 
   showOnlyFavorites = false;
 
+  /** Reihenfolge der Liste (#360) – Standard nach Ø-Schwierigkeit, leicht zuerst. */
+  sort: AreaSort = 'easy';
+  /** Skala des Users für den Ø-Grad. */
+  private scale = 'french';
+  readonly gradeGroupsLabel = gradeGroupsLabel;
+
   areas: Area[] = [];
   loading = true;
   errorMessage = '';
@@ -33,6 +42,15 @@ export class AreasPageComponent implements OnInit {
   private searchDebounce?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
+    this.userService.getPreferredScale().subscribe(scale => {
+      this.scale = scale;
+      this.loadAreas();
+    });
+  }
+
+  /** Andere Reihenfolge gewählt → neu laden (sortiert wird im Backend). */
+  changeSort(sort: AreaSort): void {
+    this.sort = sort;
     this.loadAreas();
   }
 
@@ -62,7 +80,7 @@ export class AreasPageComponent implements OnInit {
 
     const trimmedSearch = search.trim();
 
-    this.areasService.getAreas(trimmedSearch || undefined).subscribe({
+    this.areasService.getAreas(trimmedSearch || undefined, this.sort, this.scale).subscribe({
       next: (areas) => {
         this.areas = areas;
         this.loading = false;
@@ -105,10 +123,6 @@ export class AreasPageComponent implements OnInit {
     return area.name?.trim().charAt(0).toUpperCase() || '?';
   }
 
-  /** Formatiert 1 → "01" für die großen Nummern auf den Fotos. */
-  pad(position: number): string {
-    return position.toString().padStart(2, '0');
-  }
 
   get displayedAreas(): Area[] {
     if (!this.showOnlyFavorites) return this.areas;
