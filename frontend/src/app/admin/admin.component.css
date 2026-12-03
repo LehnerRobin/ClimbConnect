@@ -317,3 +317,6 @@
   line-height: 1.2rem;
   text-align: center;
 }
+
+/* Zwischenüberschrift im Gebietsformular (#349) */
+.form-subtitle { margin: 18px 0 8px; font-size: 15px; }

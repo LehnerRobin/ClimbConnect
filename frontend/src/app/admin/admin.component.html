@@ -108,6 +108,31 @@
           </div>
           <p class="form-hint">Für die Karte: Koordinaten z. B. in Google Maps per Rechtsklick auf den Ort kopieren. Leer lassen, wenn das Gebiet nicht auf der Karte erscheinen soll.</p>
 
+          <!-- Gebietsinfos (#349) – alles optional, leere Felder werden nicht angezeigt -->
+          <h4 class="form-subtitle">Gebietsinfos</h4>
+          <div class="form-grid">
+            <div class="form-row">
+              <label>Parken</label>
+              <input type="text" [(ngModel)]="areaForm.parking" maxlength="500" placeholder="z. B. Wanderparkplatz, kostenlos">
+            </div>
+            <div class="form-row">
+              <label>Zustieg</label>
+              <input type="text" [(ngModel)]="areaForm.approach" maxlength="500" placeholder="z. B. 15 min, leicht ansteigend">
+            </div>
+            <div class="form-row">
+              <label>Ausrichtung (Sonne/Schatten)</label>
+              <input type="text" [(ngModel)]="areaForm.orientation" maxlength="200" placeholder="z. B. Süd – Sonne ab Mittag">
+            </div>
+            <div class="form-row">
+              <label>Fels</label>
+              <input type="text" [(ngModel)]="areaForm.rock" maxlength="200" placeholder="z. B. Kalk, griffig">
+            </div>
+            <div class="form-row">
+              <label>Beste Jahreszeit</label>
+              <input type="text" [(ngModel)]="areaForm.bestSeason" maxlength="200" placeholder="z. B. Frühling und Herbst">
+            </div>
+          </div>
+
           <div class="form-actions">
             <button class="btn btn-secondary btn-sm" (click)="showAreaForm = false">Abbrechen</button>
             <button class="btn btn-dark btn-sm" (click)="saveArea()">Speichern</button>

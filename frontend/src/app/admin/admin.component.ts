@@ -45,7 +45,7 @@ export class AdminComponent implements OnInit {
   areas: Area[] = [];
   showAreaForm = false;
   editingArea: Area | null = null;
-  areaForm = { name: '', location: '', description: '', imageUrl: '', latitude: null as number | null, longitude: null as number | null };
+  areaForm = this.emptyAreaForm();
 
   // ── Sektoren ───────────────────────────────────────────────────────────────
   selectedAreaForSectors: Area | null = null;
@@ -175,7 +175,7 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
 
   startCreateArea(): void {
     this.editingArea = null;
-    this.areaForm = { name: '', location: '', description: '', imageUrl: '', latitude: null as number | null, longitude: null as number | null };
+    this.areaForm = this.emptyAreaForm();
     this.showAreaForm = true;
   }
 
@@ -188,7 +188,13 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
       imageUrl: area.imageUrl ?? '',
       // Koordinaten übernehmen, sonst würde das Speichern sie löschen (PUT ersetzt alle Felder)
       latitude: area.latitude ?? null,
-      longitude: area.longitude ?? null
+      longitude: area.longitude ?? null,
+      // Gebietsinfos (#349) ebenfalls übernehmen
+      approach: area.approach ?? '',
+      parking: area.parking ?? '',
+      orientation: area.orientation ?? '',
+      rock: area.rock ?? '',
+      bestSeason: area.bestSeason ?? ''
     };
     this.showAreaForm = true;
   }
@@ -205,7 +211,12 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
       description: this.areaForm.description.trim() || null,
       imageUrl:    this.areaForm.imageUrl.trim() || null,
       latitude:    this.areaForm.latitude,
-      longitude:   this.areaForm.longitude
+      longitude:   this.areaForm.longitude,
+      approach:    this.areaForm.approach.trim() || null,
+      parking:     this.areaForm.parking.trim() || null,
+      orientation: this.areaForm.orientation.trim() || null,
+      rock:        this.areaForm.rock.trim() || null,
+      bestSeason:  this.areaForm.bestSeason.trim() || null
     };
 
     const req = this.editingArea
@@ -226,6 +237,15 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
    * Prüft die Koordinaten: entweder beide leer (Gebiet erscheint nicht auf der Karte)
    * oder beide gesetzt und im gültigen Bereich. Gibt die Fehlermeldung zurück oder null.
    */
+  /** Leeres Gebietsformular inkl. Gebietsinfos (#349). */
+  private emptyAreaForm() {
+    return {
+      name: '', location: '', description: '', imageUrl: '',
+      latitude: null as number | null, longitude: null as number | null,
+      approach: '', parking: '', orientation: '', rock: '', bestSeason: ''
+    };
+  }
+
   private validateCoordinates(latitude: number | null, longitude: number | null): string | null {
     if (latitude == null && longitude == null) return null;
     if (latitude == null || longitude == null) {

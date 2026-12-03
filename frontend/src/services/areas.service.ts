@@ -9,6 +9,13 @@ import { prepareImageForUpload } from '../app/shared/image-prepare';
 export interface Area {
   id: number;
   name: string;
+  /** Gebietsinfos (#349), alle optional. */
+  approach?: string | null;
+  parking?: string | null;
+  /** Ausrichtung mit Sonne/Schatten, z. B. "Süd – Sonne ab Mittag". */
+  orientation?: string | null;
+  rock?: string | null;
+  bestSeason?: string | null;
   location?: string | null;
   description?: string | null;
   imageUrl?: string | null;

@@ -26,6 +26,11 @@ erDiagram
         string ImageUrl "nullable"
         double Latitude "nullable"
         double Longitude "nullable"
+        string Approach "nullable, #349"
+        string Parking "nullable, #349"
+        string Orientation "nullable, #349"
+        string Rock "nullable, #349"
+        string BestSeason "nullable, #349"
         datetime CreatedAtUtc
     }
     SECTOR {

@@ -1,5 +1,6 @@
 import { FavoritesService } from '../../../services/favorites.service';
 import { AreaWeatherComponent } from '../../shared/area-weather.component';
+import { areaInfoRows } from '../../shared/area-infos';
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -51,6 +52,8 @@ export class AreaDetailComponent implements OnInit {
   readonly areaImage = areaImage;
 
   area?: Area;
+  /** Ausgefüllte Gebietsinfos (#349). */
+  readonly infoRows = areaInfoRows;
   sectors: SectorWithRoutes[] = [];
   appointments: Appointment[] = [];
 

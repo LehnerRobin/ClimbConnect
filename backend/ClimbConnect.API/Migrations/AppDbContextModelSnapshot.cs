@@ -93,6 +93,12 @@ namespace ClimbConnect.API.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Approach")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("BestSeason")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("TEXT");
 
@@ -113,6 +119,15 @@ namespace ClimbConnect.API.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Orientation")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Parking")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Rock")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

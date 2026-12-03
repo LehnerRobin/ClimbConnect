@@ -134,6 +134,24 @@
         <!-- ================= Termine & Feedback ================= -->
         <aside class="cc-col-side side-column">
 
+          <!-- Gebietsinfos (#349) – nur wenn mindestens eine ausgefüllt ist -->
+          @if (infoRows(area); as rows) {
+            @if (rows.length) {
+              <section class="cc-card area-infos" aria-labelledby="infos-title">
+                <p class="cc-eyebrow">Gut zu wissen</p>
+                <h2 id="infos-title" class="cc-h3">Gebiets<em>infos</em></h2>
+                <dl>
+                  @for (row of rows; track row.label) {
+                    <div class="info-row">
+                      <dt><span aria-hidden="true">{{ row.icon }}</span> {{ row.label }}</dt>
+                      <dd>{{ row.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              </section>
+            }
+          }
+
           <!-- Wetter jetzt und für 7 Tage (#348) -->
           @if (area.latitude != null && area.longitude != null) {
             <app-area-weather [areaId]="area.id" />

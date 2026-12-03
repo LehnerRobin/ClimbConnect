@@ -391,3 +391,9 @@
   font-weight: 700;
   color: #CFC9BD;
 }
+
+/* Gebietsinfos (#349) */
+.area-infos dl { margin: 12px 0 0; display: grid; gap: 10px; }
+.area-infos .info-row { display: grid; gap: 2px; }
+.area-infos dt { font-size: 13px; font-weight: 700; color: var(--ink-500, #756C53); }
+.area-infos dd { margin: 0; }
