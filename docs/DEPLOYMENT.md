@@ -27,6 +27,7 @@ Internet ──443/80──> Caddy (HTTPS, Let's Encrypt) ──> frontend (ngin
 | `deploy/oracle/setup.sh` | Einmalige Einrichtung (Docker, Firewall, Swap, Repo, Start) |
 | `deploy/oracle/update.sh` | Neue Version von `main` einspielen |
 | `deploy/oracle/backup.sh` | Sicherung von Datenbank und Bildern nach `~/backups` |
+| `deploy/oracle/create_vm.py` | Legt die VM per API an und probiert bei „Out of capacity“ alle 3 Minuten erneut (braucht API-Schlüssel in `~/.oci/config`) |
 
 ## Einrichtung (einmalig)
 
