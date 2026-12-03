@@ -31,7 +31,7 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 
 | Methode | Pfad | Zugriff | Beschreibung |
 |---|---|---|---|
-| GET | `/api/areas` | öffentlich | Gebiete mit Suche (`?search=`) und Paginierung, inkl. „heute dort / geplant“ |
+| GET | `/api/areas` | öffentlich | Gebiete mit Suche (`?search=`) und Paginierung, inkl. „heute dort / geplant“. Sortierung `?sort=easy` (Standard, Ø-Schwierigkeit leicht → schwer) / `hard` / `name`; liefert `averageGrade` (in `?scale=`), `averageRank` und `gradeGroups` (Routen je 5er/6er/7er …), #360 |
 | POST | `/api/areas` | Admin | Gebiet anlegen |
 | DELETE | `/api/areas/{id}` | Admin | Gebiet samt Sektoren und Routen löschen |
 | GET | `/api/areas/{id}` | öffentlich | Ein Gebiet |

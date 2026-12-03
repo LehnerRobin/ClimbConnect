@@ -23,7 +23,22 @@ export interface Area {
   /** Termine in den nächsten 7 Tagen, ab morgen (#239). */
   nextWeekAppointments?: number;
   createdAtUtc?: string;
+  /** Ø-Rang der Routen (höher = schwerer), null ohne Routen mit Grad (#360). */
+  averageRank?: number | null;
+  /** Ø-Grad in der angefragten Skala (#360). */
+  averageGrade?: string | null;
+  /** Routen je Gradbereich, französisch: "5" = 5a bis 5c+ (#360). */
+  gradeGroups?: GradeGroup[];
 }
+
+/** Anzahl Routen in einem Gradbereich (#360). */
+export interface GradeGroup {
+  group: string;
+  count: number;
+}
+
+/** Reihenfolge der Gebietsliste (#360): leicht → schwer (Standard), schwer → leicht, A–Z. */
+export type AreaSort = 'easy' | 'hard' | 'name';
 
 
 export interface Sector {
@@ -249,9 +264,10 @@ export class AreasService {
   // ── Gebiete ────────────────────────────────────────────────────────────────
 
   /** Alle Gebiete (lädt alle Seiten nach). */
-  getAreas(search?: string): Observable<Area[]> {
-    const params = search ? `?search=${encodeURIComponent(search)}` : '';
-    return fetchAllPages<Area>(this.http, `${this.apiUrl}/areas${params}`);
+  getAreas(search?: string, sort: AreaSort = 'easy', scale = 'french'): Observable<Area[]> {
+    const params = new URLSearchParams({ sort, scale });
+    if (search) params.set('search', search);
+    return fetchAllPages<Area>(this.http, `${this.apiUrl}/areas?${params}`);
   }
 
   getAreaById(id: number): Observable<Area> {

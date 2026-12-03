@@ -900,3 +900,12 @@
   text-decoration: underline;
   text-underline-offset: 6px;
 }
+
+/* Ø-Grad statt Nummer (#360) */
+.area-grade { font-size: 100px; display: flex; align-items: baseline; gap: 6px; }
+.area-grade small { font-size: 22px; letter-spacing: 0; opacity: 0.85; }
+.area-number-lead.area-grade { font-size: 130px; }
+@media (max-width: 700px) {
+  .area-grade { font-size: 68px; }
+  .area-number-lead.area-grade { font-size: 84px; }
+}

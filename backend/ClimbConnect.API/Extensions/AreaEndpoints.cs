@@ -11,7 +11,7 @@ public static class AreaEndpoints
 {
     public static void MapAreaEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/areas", async (string? search, int? page, int? pageSize, AppDbContext db) =>
+        app.MapGet("/api/areas", async (string? search, int? page, int? pageSize, string? sort, string? scale, AppDbContext db) =>
         {
             // "Heute" und "nächste 7 Tage" (ab morgen, #239) nach österreichischer Ortszeit,
             // als UTC-Zeiträume (Termine sind in UTC gespeichert). Die Woche schließt direkt an heute an.
@@ -31,10 +31,43 @@ public static class AreaEndpoints
             }
 
             var total = await query.CountAsync();
-            var areas = await query
-                .OrderBy(a => a.Name)
-                .TakePage(p, ps)
+
+            // Schwierigkeit pro Gebiet (#360): Ø-Rang aller Routen mit bekanntem Grad und
+            // Anzahl Routen je Gradbereich. Eine Abfrage für alle Gebiete – nötig, um vor dem
+            // Seitenumbruch nach Schwierigkeit sortieren zu können.
+            var grades = await db.Routes
+                .Where(r => r.Grade != null)
+                .Select(r => new { r.Sector.AreaId, r.Grade })
                 .ToListAsync();
+            var difficulty = grades
+                .Select(r => new { r.AreaId, r.Grade, Rank = GradeConversionService.Rank(r.Grade) })
+                .Where(r => r.Rank >= 0)
+                .GroupBy(r => r.AreaId)
+                .ToDictionary(g => g.Key, g => new AreaDifficulty(
+                    g.Average(r => r.Rank),
+                    g.GroupBy(r => GradeConversionService.Normalize(r.Grade!)[..1])
+                     .OrderBy(b => b.Key)
+                     .Select(b => new GradeGroup(b.Key, b.Count()))
+                     .ToList()));
+
+            List<Area> areas;
+            if (sort is "name")
+            {
+                areas = await query.OrderBy(a => a.Name).TakePage(p, ps).ToListAsync();
+            }
+            else
+            {
+                // Standard: leicht → schwer, mit sort=hard schwer → leicht; Gebiete ohne Routen am Ende
+                var all = await query.ToListAsync();
+                var hardFirst = sort is "hard";
+                areas = all
+                    .OrderBy(a => difficulty.ContainsKey(a.Id) ? 0 : 1)
+                    .ThenBy(a => difficulty.TryGetValue(a.Id, out var d) ? (hardFirst ? -d.AverageRank : d.AverageRank) : 0)
+                    .ThenBy(a => a.Name)
+                    .Skip((p - 1) * ps).Take(ps)
+                    .ToList();
+            }
+            var targetScale = scale ?? "french";
 
             // Eine Abfrage für heute bis Ende der Woche – nur Gebiet, Datum und Teilnehmerzahl,
             // nur für die Gebiete dieser Seite
@@ -65,7 +98,12 @@ public static class AreaEndpoints
                 NowVisitors          = running.Where(ap => ap.AreaId == a.Id).Sum(ap => ap.Present),
                 // Leute, die in den nächsten 7 Tagen (ab morgen) kommen wollen (#239)
                 NextWeekVisitors     = nextWeek.Where(ap => ap.AreaId == a.Id).Sum(ap => ap.People),
-                NextWeekAppointments = nextWeek.Count(ap => ap.AreaId == a.Id)
+                NextWeekAppointments = nextWeek.Count(ap => ap.AreaId == a.Id),
+                // Ø-Schwierigkeit und Routen je Gradbereich (#360)
+                AverageRank  = difficulty.TryGetValue(a.Id, out var d) ? Math.Round(d.AverageRank, 2) : (double?)null,
+                AverageGrade = d is null ? null : GradeConversionService.Convert(
+                    GradeConversionService.GetGrades()[(int)Math.Round(d.AverageRank)].French, targetScale),
+                GradeGroups  = d?.Groups ?? []
             });
 
             return Results.Ok(new { Total = total, Page = p, PageSize = ps, Items = result });
@@ -158,4 +196,10 @@ public static class AreaEndpoints
         .WithTags("Areas")
         .RequireAuthorization("Admin");
     }
+
+    /// <summary>Ø-Rang der Routen eines Gebiets und Anzahl je Gradbereich (#360).</summary>
+    private record AreaDifficulty(double AverageRank, List<GradeGroup> Groups);
+
+    /// <summary>Gradbereich nach französischer Skala, z. B. "6" = alle 6a bis 6c+.</summary>
+    private record GradeGroup(string Group, int Count);
 }

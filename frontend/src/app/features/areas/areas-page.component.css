@@ -159,3 +159,24 @@
   .area-number { font-size: 100px; }
   .list-section { padding-top: 72px; }
 }
+
+/* Ø-Grad statt Nummer (#360) – Grade sind breiter als zweistellige Zahlen */
+.area-grade { font-size: 96px; display: flex; align-items: baseline; gap: 6px; }
+.area-grade small { font-size: 22px; letter-spacing: 0; opacity: 0.85; }
+
+/* Routen je Gradbereich (#360) */
+.grade-groups { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; }
+.grade-groups li {
+  display: inline-flex; gap: 5px; align-items: baseline;
+  padding: 3px 9px; border-radius: 999px; font-size: 13px;
+  background: var(--paper-100, #EFE9D8);
+}
+.grade-group-name { font-weight: 700; }
+
+.list-tools { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.sort-select { display: grid; gap: 4px; }
+.sort-select select { min-width: 170px; }
+
+@media (max-width: 700px) {
+  .area-grade { font-size: 68px; }
+}
