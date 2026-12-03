@@ -13,6 +13,20 @@ Führer-Topo ──────┘
 
 ---
 
+## 0. Gebiete als Platzhalter anlegen (einmalig, #315)
+
+Die erfundenen Beispiel-Gebiete sind auf der Live-Seite entfernt (Admin → „Beispieldaten entfernen“).
+Die echten Gebiete kommen zuerst als **Platzhalter** – nur Name, Ort und Koordinaten, ohne Routen.
+Die App zeigt dort „Routen werden gerade eingepflegt“.
+
+```bash
+# Liste der Gebiete: topos/areas.json (Vorlage: tools/topo/beispiel/areas.json)
+python tools/topo/import_areas.py topos/areas.json --dry-run
+python tools/topo/import_areas.py topos/areas.json --api https://frontend-production-47f4.up.railway.app
+```
+
+Vorhandene Gebiete (gleicher Name) werden nur ergänzt, nie überschrieben.
+
 ## 1. Fotos machen (ihr, am Fels)
 
 - **Wandfoto:** frontal, mit etwas Abstand, ganze Wand vom Einstieg bis zu den Umlenkern drauf.
@@ -105,6 +119,7 @@ Vollständiges Beispiel: [`tools/topo/beispiel/topo.json`](../tools/topo/beispie
 | `tools/topo/grid.py <bild> [--step 0.05] [--zoom x0 y0 x1 y1]` | Raster mit Koordinaten über ein Bild legen |
 | `tools/topo/preview.py <topo.json> [--grid]` | Linien im App-Stil auf das Wandfoto zeichnen |
 | `tools/topo/import_topo.py <topo.json> [--api URL] [--dry-run]` | In die App einspielen |
+| `tools/topo/import_areas.py <areas.json> [--api URL] [--dry-run]` | Platzhalter-Gebiete anlegen bzw. ergänzen |
 
 Darstellung in der Vorschau (Vorlage für #307): geglättete Linie mit weißem Rand, Farbe nach
 Schwierigkeit (bis 5c grün, 6er orange, ab 7a rot), am Einstieg ein Marker mit dem Grad und darunter

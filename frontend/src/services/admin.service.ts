@@ -30,6 +30,19 @@ export interface RouteSaveRequest {
   description?: string | null;
 }
 
+/** Was beim Entfernen der Beispieldaten gelöscht wird bzw. wurde (#315). */
+export interface DemoDataSummary {
+  areas: number;
+  sectors: number;
+  routes: number;
+  progresses: number;
+  appointments: number;
+  feedback: number;
+  reports: number;
+  areaNames: string[];
+  keptAreaNames: string[];
+}
+
 /** Status eines Safety-Reports (#224). */
 export type ReportStatus = 'Pending' | 'Approved' | 'Rejected' | 'Resolved';
 
@@ -184,6 +197,16 @@ export class AdminService {
   // ── Backup ─────────────────────────────────────────────────────────────────
 
   /** Lädt Datenbank und Bilder als ZIP (nur Admin, #236). Als Blob, weil es eine Datei ist. */
+  /** Vorschau: welche erfundenen Beispieldaten würden entfernt (#315)? */
+  previewDemoData(): Observable<DemoDataSummary> {
+    return this.http.get<DemoDataSummary>(`${this.api}/admin/demo-data`);
+  }
+
+  /** Erfundene Beispieldaten entfernen – gibt zurück, was gelöscht wurde. */
+  removeDemoData(): Observable<DemoDataSummary> {
+    return this.http.delete<DemoDataSummary>(`${this.api}/admin/demo-data`);
+  }
+
   downloadBackup(): Observable<Blob> {
     return this.http.get(`${this.api}/admin/backup`, { responseType: 'blob' });
   }

@@ -73,3 +73,47 @@ describe('AdminComponent – Gebiete', () => {
     httpMock.expectNone(r => r.method === 'POST');
   });
 });
+
+/** #315: Beispieldaten erst nach Vorschau und Bestätigung entfernen. */
+describe('AdminComponent – Beispieldaten', () => {
+  let component: AdminComponent;
+  let httpMock: HttpTestingController;
+  const preview = {
+    areas: 3, sectors: 7, routes: 35, progresses: 2, appointments: 1, feedback: 0, reports: 0,
+    areaNames: ['Steinwandklamm'], keptAreaNames: ['Sandwand']
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AdminComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+    }).compileComponents();
+
+    component = TestBed.createComponent(AdminComponent).componentInstance;
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  it('löscht nichts, wenn die Bestätigung abgebrochen wird', () => {
+    spyOn(window, 'confirm').and.returnValue(false);
+    component.removeDemoData();
+
+    httpMock.expectOne(r => r.method === 'GET' && r.url.endsWith('/api/admin/demo-data')).flush(preview);
+
+    expect(window.confirm).toHaveBeenCalled();
+    httpMock.expectNone(r => r.method === 'DELETE');
+    expect(component.demoBusy).toBeFalse();
+  });
+
+  it('zeigt die Folgen in der Rückfrage und löscht nach Bestätigung', () => {
+    const confirm = spyOn(window, 'confirm').and.returnValue(true);
+    component.removeDemoData();
+
+    httpMock.expectOne(r => r.method === 'GET' && r.url.endsWith('/api/admin/demo-data')).flush(preview);
+    expect(confirm.calls.mostRecent().args[0]).toContain('2 Begehungen');
+    expect(confirm.calls.mostRecent().args[0]).toContain('Sandwand');
+
+    httpMock.expectOne(r => r.method === 'DELETE' && r.url.endsWith('/api/admin/demo-data')).flush(preview);
+    httpMock.match(r => r.method === 'GET');
+    expect(component.successMsg).toContain('35 Routen');
+  });
+});

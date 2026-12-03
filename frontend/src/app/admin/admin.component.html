@@ -14,6 +14,9 @@
   @if (errorMsg)   { <p class="msg-error">{{ errorMsg }}</p> }
 
   <div class="admin-toolbar">
+    <button class="btn btn-secondary btn-sm" (click)="removeDemoData()" [disabled]="demoBusy">
+      {{ demoBusy ? 'Wird geprüft…' : 'Beispieldaten entfernen' }}
+    </button>
     <button class="btn btn-secondary btn-sm" (click)="downloadBackup()" [disabled]="backupLoading">
       {{ backupLoading ? 'Backup wird erstellt…' : 'Backup herunterladen' }}
     </button>

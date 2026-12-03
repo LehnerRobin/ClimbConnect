@@ -1,0 +1,9 @@
+[
+  {
+    "name": "Beispielgebiet",
+    "location": "Musterdorf, OÖ",
+    "description": "Kurzbeschreibung (optional)",
+    "latitude": 47.8,
+    "longitude": 14.1
+  }
+]

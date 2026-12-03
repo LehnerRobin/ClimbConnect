@@ -90,6 +90,55 @@ export class AdminComponent implements OnInit {
    * Lädt das Backup (Datenbank + Bilder als ZIP) und speichert es über einen
    * temporären Link. Ein normaler Link ginge nicht, weil der Download den Login-Token braucht.
    */
+  // ── Beispieldaten entfernen (#315) ─────────────────────────────────────────
+
+  demoBusy = false;
+
+  /**
+   * Holt erst die Vorschau, zeigt sie zur Bestätigung an und löscht erst danach.
+   * Erfundene Routen in echten Gebietsnamen sollen nicht auf der Live-Seite stehen.
+   */
+  removeDemoData(): void {
+    this.demoBusy = true;
+    this.successMsg = '';
+    this.errorMsg = '';
+    this.adminService.previewDemoData().subscribe({
+      next: preview => {
+        if (preview.routes === 0 && preview.areas === 0) {
+          this.demoBusy = false;
+          this.successMsg = 'Keine Beispieldaten mehr vorhanden.';
+          return;
+        }
+        const kept = preview.keptAreaNames.length
+          ? `
+
+Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : '';
+        const ok = window.confirm(
+          `Erfundene Beispieldaten endgültig löschen?
+
+` +
+          `${preview.areas} Gebiete (${preview.areaNames.join(', ') || '–'}), ${preview.sectors} Sektoren, ${preview.routes} Routen.
+` +
+          `Damit verschwinden auch: ${preview.progresses} Begehungen, ${preview.appointments} Termine, ` +
+          `${preview.feedback} Feedback-Einträge, ${preview.reports} Reports.${kept}
+
+` +
+          `Tipp: vorher ein Backup herunterladen.`);
+        if (!ok) { this.demoBusy = false; return; }
+
+        this.adminService.removeDemoData().subscribe({
+          next: done => {
+            this.demoBusy = false;
+            this.successMsg = `Beispieldaten entfernt: ${done.areas} Gebiete, ${done.sectors} Sektoren, ${done.routes} Routen.`;
+            this.loadAreas();
+          },
+          error: () => { this.demoBusy = false; this.errorMsg = 'Beispieldaten konnten nicht entfernt werden.'; }
+        });
+      },
+      error: () => { this.demoBusy = false; this.errorMsg = 'Vorschau konnte nicht geladen werden.'; }
+    });
+  }
+
   downloadBackup(): void {
     this.clearMessages();
     this.backupLoading = true;
