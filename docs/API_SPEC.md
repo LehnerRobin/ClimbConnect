@@ -18,6 +18,7 @@
 - PUT /api/routes/{id}/topo-line  (Admin; topoImageId, points [[x,y], …] mit 0–1, 2–100 Punkte)
 - DELETE /api/routes/{id}/topo-line  (Admin)
 - GET /api/routes/{id} liefert zusätzlich topoImageId, topoImageUrl, topoLine
+- GET /api/sectors/{id}/routes und GET /api/routes (Suche) liefern pro Route hasTopoLine und warningSeverity (höchster Schweregrad der freigegebenen Warnungen direkt an der Route, sonst null) – #317
 
 ## Progress
 - GET /api/progress/me

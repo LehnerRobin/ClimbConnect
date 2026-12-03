@@ -43,6 +43,10 @@ export interface ClimbingRoute {
   lengthMeters?: number | null;
   style?: string | null;
   description?: string | null;
+  /** Route ist auf einem Wandfoto eingezeichnet (#317). */
+  hasTopoLine?: boolean;
+  /** Höchster Schweregrad der freigegebenen Warnungen an der Route, sonst null (#317). */
+  warningSeverity?: 'Low' | 'Medium' | 'High' | null;
 }
 
 /** Suche und Filter der Seite „Routen" (#227, #240). null bzw. '' = Filter nicht gesetzt. */

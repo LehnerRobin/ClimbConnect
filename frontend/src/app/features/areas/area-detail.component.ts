@@ -12,6 +12,7 @@ import { PageBandComponent } from '../../shared/page-band.component';
 import { DudesComponent } from '../../shared/dudes.component';
 import { SafetyReportsComponent } from '../../shared/safety-reports.component';
 import { areaImage, gradeClass } from '../../shared/design-utils';
+import { RouteBadgesComponent } from '../../shared/route-badges.component';
 
 interface SectorWithRoutes extends Sector {
   expanded: boolean;
@@ -22,7 +23,7 @@ interface SectorWithRoutes extends Sector {
 @Component({
   selector: 'app-area-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, PinnwandComponent, PageBandComponent, DudesComponent, SafetyReportsComponent],
+  imports: [CommonModule, RouterLink, FormsModule, PinnwandComponent, PageBandComponent, DudesComponent, SafetyReportsComponent, RouteBadgesComponent],
   templateUrl: './area-detail.component.html',
   styleUrl: './area-detail.component.css'
 })

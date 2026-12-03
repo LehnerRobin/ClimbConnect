@@ -151,7 +151,7 @@
           @for (route of routes; track route.id) {
             <a class="result-row" [routerLink]="['/routes', route.id]">
               <span class="result-main">
-                <strong>{{ route.name }}</strong>
+                <strong>{{ route.name }}<app-route-badges [warningSeverity]="route.warningSeverity" [hasTopoLine]="route.hasTopoLine" /></strong>
                 <small>{{ location(route) || 'Ort unbekannt' }}</small>
               </span>
               <span class="result-meta">
