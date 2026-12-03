@@ -102,3 +102,7 @@
 
   .auth-title { font-size: 44px; }
 }
+
+/* Nach der Registrierung: Hinweis auf die Bestätigungs-Mail (#243) */
+.confirm-pending { display: grid; gap: 8px; }
+.confirm-pending p { margin: 0; }

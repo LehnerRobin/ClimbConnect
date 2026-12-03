@@ -17,6 +17,20 @@ public class User
     public string? PreferredGradeScale { get; set; }  // "french" | "uiaa" | "american"
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
+    /// <summary>
+    /// E-Mail-Adresse bestätigt (#243)? Neue Konten starten mit false, bis der Link geklickt wurde.
+    /// Standard true – gilt für Seed-/Demo-Konten und alle Konten von vor der Einführung.
+    /// </summary>
+    public bool EmailConfirmed { get; set; } = true;
+
+    /// <summary>SHA-256 des Bestätigungs-Tokens – der Token selbst steht nur in der E-Mail.</summary>
+    [JsonIgnore]
+    public string? EmailConfirmationTokenHash { get; set; }
+
+    /// <summary>Bis wann der Bestätigungs-Link gilt (UTC).</summary>
+    [JsonIgnore]
+    public DateTime? EmailConfirmationExpiresUtc { get; set; }
+
     public ICollection<Progress> Progresses { get; set; } = [];
     public ICollection<Appointment> CreatedAppointments { get; set; } = [];
     public ICollection<AppointmentUser> AppointmentUsers { get; set; } = [];

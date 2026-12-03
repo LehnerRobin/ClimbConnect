@@ -89,6 +89,12 @@ if (!builder.Environment.IsDevelopment() && !builder.Environment.IsEnvironment("
 }
 
 builder.Services.AddSingleton<JwtService>();
+// E-Mail-Bestätigung (#243): Versand über Brevo, wenn ein API-Schlüssel gesetzt ist – sonst nur ins Log
+builder.Services.AddSingleton<IEmailDomainChecker, DnsEmailDomainChecker>();
+if (!string.IsNullOrWhiteSpace(builder.Configuration["Brevo:ApiKey"]))
+    builder.Services.AddHttpClient<IEmailSender, BrevoEmailSender>();
+else
+    builder.Services.AddSingleton<IEmailSender, LogEmailSender>();
 builder.Services.AddSingleton<UploadStorage>();
 builder.Services.AddScoped<DemoDataService>();
 // Löscht gemeldete Pinnwand-Verläufe 30 Tage nach der letzten Meldung (#264)
@@ -190,6 +196,11 @@ var app = builder.Build();
 
 // Muss als Erstes laufen, damit alles danach die echte Client-IP sieht
 app.UseForwardedHeaders();
+
+// Ohne Brevo-Schlüssel können sich neue User nicht bestätigen – deutlich im Log warnen (#243)
+if (app.Environment.IsProduction() && EmailVerification.IsRequired(app.Configuration)
+    && string.IsNullOrWhiteSpace(app.Configuration["Brevo:ApiKey"]))
+    app.Logger.LogWarning("BREVO_API_KEY fehlt: Bestätigungs-Mails werden NICHT verschickt. Siehe docs/DEPLOYMENT.md.");
 
 // --------------------
 // GLOBALES ERROR-HANDLING

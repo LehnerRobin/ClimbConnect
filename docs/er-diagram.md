@@ -14,6 +14,9 @@ erDiagram
         string Bio "nullable"
         string PreferredGradeScale "nullable: french | uiaa | american"
         datetime CreatedAtUtc
+        bool EmailConfirmed "#243, bestehende Konten true"
+        string EmailConfirmationTokenHash "nullable, SHA-256"
+        datetime EmailConfirmationExpiresUtc "nullable"
     }
     AREA {
         int Id PK
