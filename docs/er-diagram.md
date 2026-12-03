@@ -44,6 +44,11 @@ erDiagram
         int TopoImageId FK "nullable"
         string TopoLine "nullable, JSON-Punkte 0-1"
     }
+    FAVORITE_AREA {
+        int UserId PK, FK
+        int AreaId PK, FK
+        datetime CreatedAtUtc
+    }
     TOPO_IMAGE {
         int Id PK
         int SectorId FK
@@ -148,6 +153,8 @@ erDiagram
     SECTOR ||--o{ ROUTE : "hat"
     SECTOR ||--o{ TOPO_IMAGE : "hat Wandfotos"
     TOPO_IMAGE |o--o{ ROUTE : "zeigt Linie von"
+    USER ||--o{ FAVORITE_AREA : "merkt sich"
+    AREA ||--o{ FAVORITE_AREA : "ist Favorit von"
     AREA ||--o{ APPOINTMENT : "hostet"
     USER ||--o{ APPOINTMENT : "erstellt"
     APPOINTMENT ||--o{ APPOINTMENT_USER : "hat Teilnehmer"
@@ -173,6 +180,7 @@ erDiagram
 |---|---|
 | **Hierarchie** | `Area` → `Sector` → `Route`. Eine Route gehört immer zu genau einem Sektor. |
 | **Topos (#306)** | Ein Sektor hat beliebig viele Wandfotos (`TopoImage`). Eine Route kann auf einem davon eingezeichnet sein: `TopoImageId` + `TopoLine` (JSON-Liste von Punkten `[x, y]`, relativ zur Bildgröße 0–1, erster Punkt = Einstieg, letzter = Umlenker). Die Nummer im Topo wird nicht gespeichert, sondern von links nach rechts nach dem Einstieg berechnet. Wird ein Wandfoto gelöscht, bleibt die Route und verliert nur ihre Linie; mit dem Sektor verschwinden auch seine Wandfotos. |
+| **FavoriteArea (#181)** | Lieblingsgebiete im Konto (n:m User ↔ Area), Schlüssel `(UserId, AreaId)`; verschwindet mit Konto oder Gebiet. |
 | **AppointmentUser** | Zwischentabelle (n:m) zwischen `User` und `Appointment`, zusammengesetzter Primärschlüssel `(AppointmentId, UserId)`. |
 | **Feedback / Report** | Feedback (#244, ersetzt die früheren öffentlichen Kommentare) geht nur an den Admin und hängt optional an Gebiet **oder** Route. Ein Report hängt an **genau einem** von Gebiet, Sektor oder Route (#224), daher alle drei FKs nullable. |
 | **Cascade Delete** | Wird ein Gebiet oder eine Route gelöscht, werden zugehöriges Feedback und Meldungen mitgelöscht. Mit einem Termin verschwinden seine Pinnwand-Beiträge. |

@@ -133,6 +133,14 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 | DELETE | `/api/moderation/cases/{id}` | Admin | Admin: Fall erledigen = Fall, Kopien und Meldungen löschen |
 | GET | `/api/moderation/cases/{id}` | Admin | Admin: ein Fall mit dem ganzen Verlauf |
 
+## Favoriten (#181)
+
+| Methode | Pfad | Zugriff | Beschreibung |
+|---|---|---|---|
+| GET | `/api/favorites/areas` | angemeldet | Ids der eigenen Lieblingsgebiete |
+| PUT | `/api/favorites/areas/{areaId}` | angemeldet | Gebiet als Favorit merken (idempotent, 204; 404 bei unbekanntem Gebiet) |
+| DELETE | `/api/favorites/areas/{areaId}` | angemeldet | Favorit entfernen (204) |
+
 ## Benutzer
 
 | Methode | Pfad | Zugriff | Beschreibung |

@@ -36,7 +36,7 @@ Feedback schicken. Routen werden auf Wandfotos (Topos) eingezeichnet.
 │                       SQLite-Datenbank                            │
 │  Users  Areas  Sectors  Routes  Progresses  Appointments         │
 │  AppointmentUsers  Feedback  Reports  PinnwandPosts  TopoImages  │
-│  ModerationCases  CasePosts  PostReports    (+ Upload-Ordner)    │
+│  ModerationCases  CasePosts  PostReports  FavoriteAreas          │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -58,7 +58,7 @@ Feedback schicken. Routen werden auf Wandfotos (Topos) eingezeichnet.
 ```
 backend/ClimbConnect.API/
 ├── Data/
-│   └── AppDbContext.cs          – EF Core DbContext, 14 DbSets
+│   └── AppDbContext.cs          – EF Core DbContext, 15 DbSets
 ├── Dtos/                        – Request-Payloads (Records mit DataAnnotations)
 ├── Extensions/                  – Endpoint-Klassen (je eine Datei pro Ressource)
 │   ├── AuthEndpoints.cs         – POST /register, POST /login
@@ -70,6 +70,7 @@ backend/ClimbConnect.API/
 │   ├── PinnwandEndpoints.cs     – Beiträge zu Terminen, Beitrag melden
 │   ├── ModerationEndpoints.cs   – Admin: gemeldete Beiträge als Fälle
 │   ├── FeedbackEndpoints.cs     – Feedback an die Admins (ersetzt Kommentare)
+│   ├── FavoriteEndpoints.cs     – Lieblingsgebiete im Konto
 │   ├── ReportEndpoints.cs       – Safety Reports (User meldet, Admin prüft und gibt frei)
 │   ├── TopoEndpoints.cs         – Wandfotos und Routenlinien
 │   ├── GradeEndpoints.cs        – GET /api/grades (zentrale Grad-Tabelle)
@@ -121,7 +122,7 @@ frontend/src/
 │   ├── feedback / pinnwand / moderation / topo .service.ts
 │   ├── auth.service.ts          – Login/Logout, JWT-Parsing, Rollenverwaltung
 │   ├── admin.service.ts         – Admin-spezifische HTTP-Calls
-│   ├── favorites.service.ts     – Favoriten-Verwaltung (localStorage)
+│   ├── favorites.service.ts     – Lieblingsgebiete über die API (#181)
 │   └── user.service.ts          – Profil, Statistiken, Passwort
 └── environments/                – API-URL pro Umgebung
 ```
