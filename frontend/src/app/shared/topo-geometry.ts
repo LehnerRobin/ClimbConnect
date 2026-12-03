@@ -3,6 +3,7 @@
  * der Einstieg, der letzte der Umlenker. Gleiche Regeln wie tools/topo/topo_common.py, damit
  * Vorschau, Editor und Anzeige dieselbe Linie zeigen.
  */
+import { Grade, gradeInScale } from '../../services/grade.service';
 
 /** Ein Punkt relativ zum Bild: [x, y], beide 0–1. */
 export type TopoPoint = [number, number];
@@ -52,6 +53,22 @@ export function gradeColor(grade: string | null | undefined): string {
   if ('1234'.includes(g[0]) || g.startsWith('5')) return '#3FA05C';
   if (g.startsWith('6')) return '#E88C28';
   return '#CD372D';
+}
+
+/**
+ * Linienfarbe für einen Grad in der Skala des Users (#307). Die Topo-Anzeige bekommt die Grade
+ * schon umgerechnet (z. B. „VII+“ oder „5.11a“); hier wird über die Grad-Tabelle aus dem Backend
+ * der französische Grad gesucht und damit gefärbt. So hat eine Route in jeder Skala dieselbe Farbe.
+ * @param grade  Grad in der Skala des Users
+ * @param scale  "french", "uiaa" oder "american"
+ * @param grades Grad-Tabelle aus GET /api/grades
+ */
+export function lineColor(grade: string | null | undefined, scale: string, grades: Grade[]): string {
+  if (!grade) return gradeColor(null);
+  const match = grades.find(g => gradeInScale(g, scale) === grade);
+  // Ohne Treffer (z. B. Tabelle noch nicht geladen): französisch direkt färben, sonst grau
+  if (!match) return scale === 'french' ? gradeColor(grade) : gradeColor(null);
+  return gradeColor(match.french);
 }
 
 /** Hält einen Wert im Bereich 0–1 und rundet auf 4 Stellen wie das Backend. */

@@ -1,0 +1,200 @@
+/* Topo-Anzeige (#307): Wandfoto mit SVG-Linien darüber */
+
+:host {
+  display: block;
+}
+
+.topo {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+/* ---------- Blättern zwischen mehreren Wandfotos ---------- */
+.topo-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pager-label {
+  font: 600 13px/1.3 var(--cc-sans);
+  color: var(--cc-muted);
+  text-align: center;
+}
+
+.pager-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--cc-line);
+  border-radius: 999px;
+  background: var(--cc-paper-card);
+  color: var(--cc-text);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.pager-btn:hover,
+.pager-btn:focus-visible {
+  border-color: var(--cc-rust);
+  outline: none;
+}
+
+/* ---------- Foto und Linien ---------- */
+/* Die Bühne ist genau so groß wie das Foto, damit das SVG deckungsgleich darüber liegt */
+.topo-stage {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--cc-paper-dim);
+  line-height: 0;
+}
+
+/* Hochformat-Fotos nicht höher als drei Viertel des Fensters, sonst sieht man nie die ganze Wand */
+.topo-stage img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 75vh;
+}
+
+/* SVG liegt genau über dem Foto und skaliert mit ihm */
+.topo-stage svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.route {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.15s ease;
+}
+
+.route.dim {
+  opacity: 0.28;
+}
+
+.hit {
+  fill: none;
+  stroke: transparent;
+  stroke-linecap: round;
+  pointer-events: stroke;
+}
+
+.halo {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ring {
+  fill: none;
+}
+
+/* Hervorgehobene Route etwas kräftiger */
+.route.active .line {
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.45));
+}
+
+/* Tastatur: sichtbarer Fokus auf der Linie */
+.route:focus-visible .halo {
+  stroke: #FFE08A;
+}
+
+.top-badge {
+  fill: #FFFDF8;
+}
+
+.start-text,
+.top-text,
+.number,
+.community {
+  font-family: var(--cc-sans);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.start-text {
+  fill: #FFFFFF;
+}
+
+.top-text {
+  fill: #1C1A16;
+}
+
+/* Nummer und Community-Grad mit hellem Rand, damit sie auf jedem Fels lesbar sind */
+.number,
+.community {
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-linejoin: round;
+}
+
+.number {
+  fill: #1C1A16;
+}
+
+.community {
+  fill: #5A5A5A;
+  text-anchor: start;
+  font-weight: 600;
+}
+
+/* ---------- Infobereich unter dem Foto ---------- */
+.topo-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.info-number {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cc-ink);
+  color: var(--cc-paper);
+  font: 700 14px/1 var(--cc-sans);
+}
+
+.info-main {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+
+.info-main strong {
+  overflow-wrap: anywhere;
+}
+
+.info-main small {
+  color: var(--cc-soft);
+}
+
+.info-link {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route { transition: none; }
+}

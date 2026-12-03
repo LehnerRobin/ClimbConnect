@@ -8,11 +8,14 @@ import { AuthService } from '../../../services/auth.service';
 import { UserService } from '../../../services/user.service';
 import { PageBandComponent } from '../../shared/page-band.component';
 import { SafetyReportsComponent } from '../../shared/safety-reports.component';
+import { TopoViewerComponent } from '../../shared/topo-viewer.component';
+import { TopoImage, TopoService } from '../../../services/topo.service';
+import { Grade, GradeService } from '../../../services/grade.service';
 
 @Component({
   selector: 'app-route-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PageBandComponent, SafetyReportsComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PageBandComponent, SafetyReportsComponent, TopoViewerComponent],
   templateUrl: './route-detail.component.html',
   styleUrl: './route-detail.component.css'
 })
@@ -27,13 +30,22 @@ export class RouteDetailComponent implements OnInit {
   gradeScale = 'french';
   currentUserId: number | null = null;
 
+  /** Wandfotos des Sektors (#307); leer, solange die Route nicht eingezeichnet ist. */
+  topos: TopoImage[] = [];
+  /** Grad-Tabelle für die Linienfarbe. */
+  grades: Grade[] = [];
+  /** false = nur die Linie dieser Route, true = ganzes Sektor-Topo mit dieser Route hervorgehoben. */
+  showWholeSector = false;
+
   constructor(
     private activatedRoute: ActivatedRoute,
     private router: Router,
     private areasService: AreasService,
     private authService: AuthService,
     private userService: UserService,
-    private feedbackService: FeedbackService
+    private feedbackService: FeedbackService,
+    private topoService: TopoService,
+    private gradeService: GradeService
   ) {}
 
   ngOnInit(): void {
@@ -57,6 +69,7 @@ export class RouteDetailComponent implements OnInit {
       next: (r) => {
         this.route = r;
         this.loading = false;
+        if (r.topoImageId) this.loadTopos(r.sectorId);
       },
       error: () => {
         this.errorMessage = 'Route konnte nicht geladen werden.';
@@ -69,6 +82,23 @@ export class RouteDetailComponent implements OnInit {
       // Der Community-Grad ist nur eine Zusatzinfo; Serverfehler meldet bereits der Toast
       error: () => { this.communityGrade = null; }
     });
+  }
+
+  /**
+   * Lädt die Wandfotos des Sektors – nur wenn die Route eingezeichnet ist. Das Topo ist eine
+   * Ergänzung: Klappt das Laden nicht, fehlt einfach der Abschnitt.
+   */
+  private loadTopos(sectorId: number): void {
+    this.gradeService.getGrades().subscribe({ next: grades => this.grades = grades, error: () => {} });
+    this.topoService.getSectorTopos(sectorId, this.gradeScale).subscribe({
+      next: (topos) => this.topos = topos,
+      error: () => this.topos = []
+    });
+  }
+
+  /** Zwischen „nur diese Route“ und „ganzes Sektor-Topo“ umschalten. */
+  toggleWholeSector(): void {
+    this.showWholeSector = !this.showWholeSector;
   }
 
   get isLoggedIn(): boolean {

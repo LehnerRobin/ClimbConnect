@@ -1,4 +1,4 @@
-import { clamp01, gradeColor, linePath, parsePoints, smooth } from './topo-geometry';
+import { clamp01, gradeColor, lineColor, linePath, parsePoints, smooth } from './topo-geometry';
 
 describe('topo-geometry', () => {
   it('glättet nur ab drei Punkten und behält Anfang und Ende', () => {
@@ -19,6 +19,23 @@ describe('topo-geometry', () => {
     expect(gradeColor('6b+')).toBe('#E88C28');
     expect(gradeColor('7a')).toBe('#CD372D');
     expect(gradeColor(null)).toBe('#969696');
+  });
+
+  it('färbt Grade in jeder Skala wie den französischen Grad', () => {
+    const grades = [
+      { french: '5c', uiaa: 'VI', american: '5.9' },
+      { french: '6c', uiaa: 'VII+', american: '5.11a' },
+      { french: '6c+', uiaa: 'VII+', american: '5.11b' },
+      { french: '7a', uiaa: 'VIII-', american: '5.11d' }
+    ];
+    expect(lineColor('VI', 'uiaa', grades)).toBe('#3FA05C');
+    // 5.11a ist ein 6c – orange, obwohl „5.11“ nach schwer klingt
+    expect(lineColor('5.11a', 'american', grades)).toBe('#E88C28');
+    expect(lineColor('VIII-', 'uiaa', grades)).toBe('#CD372D');
+    // Ohne passende Tabelle: französisch trotzdem färben, andere Skalen grau
+    expect(lineColor('7a', 'french', [])).toBe('#CD372D');
+    expect(lineColor('VIII-', 'uiaa', [])).toBe('#969696');
+    expect(lineColor(null, 'french', grades)).toBe('#969696');
   });
 
   it('begrenzt auf 0–1 und rundet auf 4 Stellen', () => {

@@ -69,6 +69,17 @@
 
 .card-title { font-size: 40px; }
 
+/* Topo (#307) über die ganze Breite, Knopf rechts neben dem Titel */
+.topo-card { flex-basis: 100%; }
+
+.topo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
 @media (max-width: 900px) {
   .big-grade { text-align: left; }
   .card-title { font-size: 32px; }

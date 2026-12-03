@@ -13,17 +13,24 @@ import { DudesComponent } from '../../shared/dudes.component';
 import { SafetyReportsComponent } from '../../shared/safety-reports.component';
 import { areaImage, gradeClass } from '../../shared/design-utils';
 import { RouteBadgesComponent } from '../../shared/route-badges.component';
+import { TopoViewerComponent } from '../../shared/topo-viewer.component';
+import { TopoImage, TopoService } from '../../../services/topo.service';
+import { Grade, GradeService } from '../../../services/grade.service';
 
 interface SectorWithRoutes extends Sector {
   expanded: boolean;
   loadingRoutes: boolean;
   routes: ClimbingRoute[];
+  /** Wandfotos mit eingezeichneten Routen (#307); leer, wenn es noch keine gibt. */
+  topos: TopoImage[];
+  /** Route, über der in der Liste gerade die Maus oder der Fokus ist – wird im Topo hervorgehoben. */
+  highlightedRouteId: number | null;
 }
 
 @Component({
   selector: 'app-area-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, PinnwandComponent, PageBandComponent, DudesComponent, SafetyReportsComponent, RouteBadgesComponent],
+  imports: [CommonModule, RouterLink, FormsModule, PinnwandComponent, PageBandComponent, DudesComponent, SafetyReportsComponent, RouteBadgesComponent, TopoViewerComponent],
   templateUrl: './area-detail.component.html',
   styleUrl: './area-detail.component.css'
 })
@@ -34,6 +41,8 @@ export class AreaDetailComponent implements OnInit {
   private authService = inject(AuthService);
   private userService = inject(UserService);
   private feedbackService = inject(FeedbackService);
+  private topoService = inject(TopoService);
+  private gradeService = inject(GradeService);
   /** Favoriten liegen im Browser (localStorage) – funktioniert auch ohne Login (#248). */
   favoritesService = inject(FavoritesService);
 
@@ -54,6 +63,8 @@ export class AreaDetailComponent implements OnInit {
   appointmentDetails: { [id: number]: AppointmentDetail } = {};
 
   gradeScale = 'french';
+  /** Grad-Tabelle für die Linienfarben im Topo. */
+  grades: Grade[] = [];
 
   loading = true;
   errorMessage = '';
@@ -74,6 +85,8 @@ export class AreaDetailComponent implements OnInit {
     }
 
     this.userService.getPreferredScale().subscribe(scale => this.gradeScale = scale);
+    // Ohne Tabelle sind die Linien grau – die Seite funktioniert trotzdem
+    this.gradeService.getGrades().subscribe({ next: grades => this.grades = grades, error: () => {} });
 
     this.loadAreaDetails(id);
   }
@@ -99,7 +112,9 @@ export class AreaDetailComponent implements OnInit {
           ...sector,
           expanded: false,
           loadingRoutes: false,
-          routes: []
+          routes: [],
+          topos: [],
+          highlightedRouteId: null
         }));
         this.scrollToFragment();
       },
@@ -137,6 +152,17 @@ export class AreaDetailComponent implements OnInit {
       },
       error: () => { sector.loadingRoutes = false; }
     });
+
+    // Topos parallel laden. Sie sind eine Ergänzung: Fehlt etwas, bleibt einfach die Routenliste.
+    this.topoService.getSectorTopos(sector.id, this.gradeScale).subscribe({
+      next: (topos) => sector.topos = topos,
+      error: () => sector.topos = []
+    });
+  }
+
+  /** Route aus der Liste im Topo hervorheben – nur wenn sie dort eingezeichnet ist. */
+  highlightOnTopo(sector: SectorWithRoutes, route: ClimbingRoute): void {
+    sector.highlightedRouteId = route.hasTopoLine ? route.id : null;
   }
 
   isLoggedIn(): boolean {
