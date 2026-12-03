@@ -94,7 +94,7 @@ erDiagram
     }
     REPORT {
         int Id PK
-        int UserId FK
+        int UserId FK "nullable, null nach Kontolöschung"
         int AreaId FK "nullable"
         int SectorId FK "nullable"
         int RouteId FK "nullable"
@@ -145,4 +145,5 @@ erDiagram
 - **Progress.ClimbingStyle:** `Toprope` · `Vorstieg`
 - **Report.Severity:** `Low` · `Medium` · `High`
 - **Report.Status:** `Pending` (wartet auf Prüfung) · `Approved` (öffentliche Warnung) · `Rejected` · `Resolved` (behoben)
+- **Report.UserId:** wird beim Löschen eines Kontos bei `Approved`/`Resolved` auf null gesetzt, die Warnung bleibt; `Pending`/`Rejected` werden gelöscht (#316)
 - **User.Role:** `user` · `admin`

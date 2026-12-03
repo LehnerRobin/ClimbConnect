@@ -72,7 +72,8 @@ public static class ReportEndpoints
             {
                 r.Id, r.UserId, r.AreaId, r.SectorId, r.RouteId, r.Text, r.PhotoUrl,
                 r.Severity, r.Status, r.CreatedAtUtc, r.ReviewedAtUtc, r.ResolvedAtUtc, r.ResolutionNote,
-                User = new { r.User.Id, r.User.Username },
+                // Null bei gelöschtem Konto (#316)
+                User = r.User == null ? null : new { r.User.Id, r.User.Username },
                 Target = DescribeTarget(r)
             }));
         })

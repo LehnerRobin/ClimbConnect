@@ -171,6 +171,35 @@ public class ReportReviewTests : IClassFixture<SqliteFactory>
         Assert.DoesNotContain(all.EnumerateArray(), r => r.GetProperty("id").GetInt32() == id);
     }
 
+    [Fact]
+    public async Task KontoGeloescht_FreigegebeneWarnungBleibt_WartendeVerschwindet()
+    {
+        var admin = await AdminAsync();
+        var tree  = await CreateTreeAsync("Report-Konto");
+        var user  = await RegisterAsync("melder316");
+        var approved = await CreateReportAsync(user, new { routeId = tree.RouteId, text = "Haken locker", severity = "High" });
+        var pending  = await CreateReportAsync(user, new { routeId = tree.RouteId, text = "Noch ungeprüft", severity = "Low" });
+        var rejected = await CreateReportAsync(user, new { routeId = tree.RouteId, text = "Kein Problem", severity = "Low" });
+        await SetStatusAsync(admin, approved, "Approved");
+        await SetStatusAsync(admin, rejected, "Rejected");
+
+        var delete = await SendAsync(HttpMethod.Delete, "/api/users/me", user,
+            JsonContent.Create(new { password = "Test1234!" }));
+        Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
+
+        // Öffentlich weiter sichtbar
+        var shown = Assert.Single(await PublicAsync($"/api/routes/{tree.RouteId}/reports", null));
+        Assert.Equal(approved, shown.GetProperty("id").GetInt32());
+
+        // Admin: Warnung ohne Verfasser, die anderen sind weg
+        var all = (await (await SendAsync(HttpMethod.Get, "/api/reports", admin, null)).Content.ReadFromJsonAsync<JsonElement>())
+            .EnumerateArray().ToList();
+        var kept = Assert.Single(all, r => r.GetProperty("id").GetInt32() == approved);
+        Assert.Equal(JsonValueKind.Null, kept.GetProperty("userId").ValueKind);
+        Assert.Equal(JsonValueKind.Null, kept.GetProperty("user").ValueKind);
+        Assert.DoesNotContain(all, r => r.GetProperty("id").GetInt32() is var id && (id == pending || id == rejected));
+    }
+
     // Hilfsmethoden
 
     private async Task<List<JsonElement>> PublicAsync(string url, string? token)

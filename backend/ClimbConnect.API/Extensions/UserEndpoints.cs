@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using ClimbConnect.API.Data;
 using ClimbConnect.API.Dtos;
+using ClimbConnect.API.Models;
 using ClimbConnect.API.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -260,7 +261,7 @@ public static class UserEndpoints
     /// <summary>
     /// Löscht ein Konto mit allen zugehörigen Daten in einer Transaktion: Begehungen, Teilnahmen,
     /// eigene Termine (samt deren Teilnehmern und Pinnwand), eigene Pinnwand-Beiträge, Feedback
-    /// und Reports. Gibt die Foto-Links der gelöschten Feedback-Einträge und Reports zurück – die
+    /// sowie wartende und abgelehnte Reports. Geprüfte Warnungen bleiben ohne Bezug zur Person (#316). Gibt die Foto-Links der gelöschten Feedback-Einträge und Reports zurück – die
     /// Dateien löscht der Aufrufer danach.
     /// Kopien in gemeldeten Fällen (#264) bleiben absichtlich bis zum Ablauf der 30 Tage erhalten
     /// (Schutz vor Missbrauch, sonst könnte man sich durch Löschen des Kontos der Meldung entziehen).
@@ -269,6 +270,14 @@ public static class UserEndpoints
     {
         var feedback = await db.Feedback.Where(f => f.UserId == userId).ToListAsync();
         var reports  = await db.Reports.Where(r => r.UserId == userId).ToListAsync();
+
+        // Geprüfte Warnungen (freigegeben oder schon behoben) bleiben – das Problem am Fels
+        // besteht ja weiter. Sie werden nur von der Person gelöst (#316). Wartende und
+        // abgelehnte Meldungen sind reine Daten der Person und werden gelöscht.
+        var keptReports = reports.Where(r => r.Status is ReportConst.Approved or ReportConst.Resolved).ToList();
+        foreach (var r in keptReports) r.UserId = null;
+        reports = reports.Except(keptReports).ToList();
+
         var photoUrls = feedback.Select(f => f.PhotoUrl).Concat(reports.Select(r => r.PhotoUrl)).ToList();
 
         // Eigene Termine verschwinden mit allem, was daran hängt
