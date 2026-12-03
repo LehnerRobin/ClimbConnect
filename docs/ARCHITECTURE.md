@@ -37,6 +37,7 @@ Feedback schicken. Routen werden auf Wandfotos (Topos) eingezeichnet.
 │  Users  Areas  Sectors  Routes  Progresses  Appointments         │
 │  AppointmentUsers  Feedback  Reports  PinnwandPosts  TopoImages  │
 │  ModerationCases  CasePosts  PostReports  FavoriteAreas          │
+│  ClimbingSessions                                                │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -58,7 +59,7 @@ Feedback schicken. Routen werden auf Wandfotos (Topos) eingezeichnet.
 ```
 backend/ClimbConnect.API/
 ├── Data/
-│   └── AppDbContext.cs          – EF Core DbContext, 15 DbSets
+│   └── AppDbContext.cs          – EF Core DbContext, 16 DbSets
 ├── Dtos/                        – Request-Payloads (Records mit DataAnnotations)
 ├── Extensions/                  – Endpoint-Klassen (je eine Datei pro Ressource)
 │   ├── AuthEndpoints.cs         – POST /register, POST /login
@@ -85,6 +86,7 @@ backend/ClimbConnect.API/
 │   ├── GradeConversionService.cs – Grad-Konversion: Französisch ↔ UIAA ↔ Amerikanisch
 │   ├── JwtService.cs            – Token erzeugen
 │   ├── ModerationCleanupService.cs – löscht alte Moderationsfälle (Hintergrunddienst)
+│   ├── AppointmentArchiveService.cs – vergangene Termine → Sessions, dann löschen (alle 15 min)
 │   ├── UploadStorage.cs         – Bilddateien speichern/löschen
 │   └── DemoDataService.cs, TopoLine.cs, AppTime.cs, CurrentRoleCheck.cs
 └── Program.cs                   – App-Konfiguration, Middleware, JWT, Swagger
@@ -194,6 +196,7 @@ In-Memory-SQLite-Datenbank pro Testklasse. Testabdeckung:
 | **Oracle Cloud Always Free** (Docker Compose + Caddy) | Railway | Railway wurde zu teuer. Oracle bietet dauerhaft gratis eine ARM-VM; Caddy holt automatisch das HTTPS-Zertifikat. |
 | **Geprüfte Safety-Reports** | öffentliche Kommentare | Warnungen zu Haken/Steinschlag sind sicherheitsrelevant: ein Admin gibt sie frei, bevor alle sie sehen. Allgemeine Rückmeldungen gehen als **Feedback** nur an die Admins (#244) – so gibt es keine öffentlichen Inhalte, die man moderieren muss. |
 | **Pinnwand mit Polling** (alle 15 s) | WebSockets/SignalR | Kurze Absprachen zu einem Termin, kein Chat. Polling braucht keine dauerhafte Verbindung und funktioniert hinter jedem Proxy. |
+| **Termine löschen, Sessions als Kopie** (#242) | Termine dauerhaft aufheben | Termine gelten nur für ihren Tag. Danach verschwinden sie aus allen öffentlichen Listen; jeder Teilnehmer behält eine private Kopie im Profil. So bleiben Listen und Kalender schlank und fremde Teilnahmen nicht dauerhaft öffentlich. |
 | **Moderationsfälle als Kopie** | Fremdschlüssel auf Beitrag/Termin | Ein gemeldeter Beitrag soll für den Admin sichtbar bleiben, auch wenn Verfasser oder Termin ihn löschen. Nach 30 Tagen ohne neue Meldung wird der Fall automatisch entfernt (Datenschutz). |
 | **Grade intern französisch** | in jeder Skala speichern | Eine zentrale Tabelle (`GradeConversionService`, `GET /api/grades`); Durchschnitt und Vergleich laufen über den Rang in dieser Tabelle. |
 

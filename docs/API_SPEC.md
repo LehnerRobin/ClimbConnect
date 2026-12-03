@@ -7,6 +7,7 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 
 - **Basis-URL:** `https://climbconnect.duckdns.org` (lokal `http://localhost:5004`)
 - **Zugriff:** *öffentlich* = ohne Login · *angemeldet* = `Authorization: Bearer <JWT>` · *Admin* = JWT mit Rolle `admin`
+- **Termine (#242):** Listen und Detail liefern `isRunning` (läuft vom Start bis Tagesende, Wiener Zeit), `presentCount` (nicht ausgecheckt) und `isCheckedOut`. Standardlisten zeigen laufende und kommende Termine; nach ihrem Tag werden Termine automatisch gelöscht.
 - **Grade:** Endpoints mit Graden nehmen `?scale=french|uiaa|american` (Standard `french`); gespeichert wird immer französisch.
 - **Paginierung:** `GET /api/areas`, `/api/routes`, `/api/progress/me` mit `?page=&pageSize=` → `{ total, page, pageSize, items }`
 - **Statuscodes:** 200/201/204 Erfolg · 400 Validierung (`{ errors }`) · 401 nicht angemeldet · 403 keine Berechtigung · 404 nicht gefunden · 409 Konflikt (z. B. E-Mail/Benutzername vergeben, schon Teilnehmer, Beitrag schon gemeldet) · **429 Too Many Requests** bei Login/Registrierung (mehr als 10 Anfragen pro Minute und IP; Header `Retry-After`)
@@ -29,7 +30,7 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 
 | Methode | Pfad | Zugriff | Beschreibung |
 |---|---|---|---|
-| GET | `/api/areas` | öffentlich | Gebiete mit Suche (`?search=`) und Paginierung, inkl. „heute dort / geplant“ |
+| GET | `/api/areas` | öffentlich | Gebiete mit Suche (`?search=`) und Paginierung, inkl. „heute dort / geplant“ und `nowVisitors` („jetzt dort“: laufende Termine ohne Ausgecheckte, #242) |
 | POST | `/api/areas` | Admin | Gebiet anlegen |
 | DELETE | `/api/areas/{id}` | Admin | Gebiet samt Sektoren und Routen löschen |
 | GET | `/api/areas/{id}` | öffentlich | Ein Gebiet |
@@ -93,6 +94,7 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 | PUT | `/api/appointments/{id}` | angemeldet | Termin bearbeiten – Ersteller oder Admin |
 | DELETE | `/api/appointments/{id}/subscribe` | angemeldet | Termin verlassen |
 | POST | `/api/appointments/{id}/subscribe` | angemeldet | Termin beitreten (optional mit Kommentar) |
+| POST | `/api/appointments/{id}/checkout` | angemeldet | Auschecken bei einem laufenden Termin – nur Teilnehmer (204; 400 wenn er nicht läuft, 404 wenn nicht dabei), #242 |
 
 ## Pinnwand & Melden
 
@@ -149,6 +151,7 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 | DELETE | `/api/users/me` | angemeldet | Eigenes Konto löschen (#232, Recht auf Löschung nach DSGVO). Body: { "password": "..." } |
 | GET | `/api/users/me` | angemeldet | Eigenes Profil abrufen |
 | PUT | `/api/users/me/password` | angemeldet | Passwort ändern |
+| GET | `/api/users/me/sessions` | angemeldet | Eigene vergangene Sessions (Kopien gelöschter Termine), neueste zuerst, Grad in `?scale=` (#242) |
 | PUT | `/api/users/me/profile` | angemeldet | Eigenes Profil bearbeiten (Bio und bevorzugte Gradskala) |
 | GET | `/api/users/{id}/profile` | öffentlich | Öffentliches Profil: letzte Begehungen |
 | GET | `/api/users/{id}/stats` | öffentlich | Begehungen, offene Projekte, Lieblingsgebiet, Besuche pro Gebiet, Grad pro Klettertag (`climbingDays`, #253) |

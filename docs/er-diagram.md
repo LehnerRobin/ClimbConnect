@@ -44,6 +44,23 @@ erDiagram
         int TopoImageId FK "nullable"
         string TopoLine "nullable, JSON-Punkte 0-1"
     }
+    CLIMBING_SESSION {
+        int Id PK
+        int UserId FK
+        int AppointmentId "kein FK"
+        string Title "Kopie"
+        int AreaId "kein FK"
+        string AreaName "Kopie"
+        datetime Date
+        string MeetingPoint "nullable"
+        string Description "nullable"
+        int ParticipantCount
+        string ParticipantNames
+        string AverageGrade "nullable, franz."
+        bool WasCreator
+        bool CheckedOut
+        datetime ArchivedAtUtc
+    }
     FAVORITE_AREA {
         int UserId PK, FK
         int AreaId PK, FK
@@ -87,6 +104,7 @@ erDiagram
         int UserId PK, FK
         string Comment "nullable"
         datetime JoinedAtUtc
+        datetime CheckedOutAtUtc "nullable, #242"
     }
     FEEDBACK {
         int Id PK
@@ -154,6 +172,7 @@ erDiagram
     SECTOR ||--o{ TOPO_IMAGE : "hat Wandfotos"
     TOPO_IMAGE |o--o{ ROUTE : "zeigt Linie von"
     USER ||--o{ FAVORITE_AREA : "merkt sich"
+    USER ||--o{ CLIMBING_SESSION : "hat vergangene"
     AREA ||--o{ FAVORITE_AREA : "ist Favorit von"
     AREA ||--o{ APPOINTMENT : "hostet"
     USER ||--o{ APPOINTMENT : "erstellt"
@@ -180,6 +199,7 @@ erDiagram
 |---|---|
 | **Hierarchie** | `Area` → `Sector` → `Route`. Eine Route gehört immer zu genau einem Sektor. |
 | **Topos (#306)** | Ein Sektor hat beliebig viele Wandfotos (`TopoImage`). Eine Route kann auf einem davon eingezeichnet sein: `TopoImageId` + `TopoLine` (JSON-Liste von Punkten `[x, y]`, relativ zur Bildgröße 0–1, erster Punkt = Einstieg, letzter = Umlenker). Die Nummer im Topo wird nicht gespeichert, sondern von links nach rechts nach dem Einstieg berechnet. Wird ein Wandfoto gelöscht, bleibt die Route und verliert nur ihre Linie; mit dem Sektor verschwinden auch seine Wandfotos. |
+| **Laufende Termine & Sessions (#242)** | Ein Termin läuft vom Start bis Tagesende (Wiener Zeit); `CheckedOutAtUtc` markiert, wer schon gegangen ist. Danach löscht der `AppointmentArchiveService` den Termin samt Teilnahmen und Pinnwand und legt pro Teilnehmer eine `ClimbingSession` an – eine Kopie ohne Fremdschlüssel auf Termin und Gebiet, nur für den User sichtbar, gelöscht mit seinem Konto. |
 | **FavoriteArea (#181)** | Lieblingsgebiete im Konto (n:m User ↔ Area), Schlüssel `(UserId, AreaId)`; verschwindet mit Konto oder Gebiet. |
 | **AppointmentUser** | Zwischentabelle (n:m) zwischen `User` und `Appointment`, zusammengesetzter Primärschlüssel `(AppointmentId, UserId)`. |
 | **Feedback / Report** | Feedback (#244, ersetzt die früheren öffentlichen Kommentare) geht nur an den Admin und hängt optional an Gebiet **oder** Route. Ein Report hängt an **genau einem** von Gebiet, Sektor oder Route (#224), daher alle drei FKs nullable. |
