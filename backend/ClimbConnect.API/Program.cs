@@ -90,6 +90,7 @@ if (!builder.Environment.IsDevelopment() && !builder.Environment.IsEnvironment("
 
 builder.Services.AddSingleton<JwtService>();
 builder.Services.AddSingleton<UploadStorage>();
+builder.Services.AddScoped<DemoDataService>();
 // Löscht gemeldete Pinnwand-Verläufe 30 Tage nach der letzten Meldung (#264)
 builder.Services.AddHostedService<ModerationCleanupService>();
 
@@ -271,6 +272,7 @@ api.MapUserEndpoints();
 api.MapUploadEndpoints();
 api.MapGradeEndpoints();
 api.MapBackupEndpoints();
+api.MapDemoDataEndpoints();
 api.MapPinnwandEndpoints();
 api.MapModerationEndpoints();
 
