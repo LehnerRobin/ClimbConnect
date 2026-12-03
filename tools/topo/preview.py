@@ -2,8 +2,8 @@
 Vorschau eines Topos (#313).
 
 Zeichnet die Linien aus topo.json auf das Wandfoto – im Stil der App (#307):
-geglättete Linie mit hellem Rand, am Einstieg ein Marker mit dem Grad, am Ende ein
-Umlenker-Ring. So lässt sich vor dem Import prüfen, ob jede Linie richtig liegt.
+geglättete, grob skizzierte Linie mit hellem Rand; Start (Einstieg) und Top (Umlenker)
+sind beide extra markiert und tragen den Grad der Route. So lässt sich vor dem Import prüfen, ob jede Linie richtig liegt.
 
 Aufruf:
     python tools/topo/preview.py topos/gebiet/sektor/topo.json
@@ -47,16 +47,24 @@ def render(topo: dict, photo: Image.Image, with_grid: bool = False) -> Image.Ima
         (sx, sy), (ex, ey) = route["points"][0], route["points"][-1]
         sx, sy, ex, ey = sx * w, sy * h, ex * w, ey * h
 
-        # Umlenker: Ring
-        r_end = radius * 0.55
-        draw.ellipse([ex - r_end, ey - r_end, ex + r_end, ey + r_end],
-                     outline=(255, 255, 255), width=line_w + 3)
-        draw.ellipse([ex - r_end, ey - r_end, ex + r_end, ey + r_end], outline=color, width=line_w)
-
-        # Einstieg: Marker mit Grad, darunter klein die Nummer
         text = route.get("grade") or "?"
         tw = draw.textlength(text, font=label_font)
         pad = radius * 0.5
+
+        # Top (Umlenker): Ring am Endpunkt, daneben eine helle Plakette mit dem Grad –
+        # hell statt gefüllt, damit Start und Top auf einen Blick unterscheidbar sind
+        r_end = radius * 0.7
+        draw.ellipse([ex - r_end, ey - r_end, ex + r_end, ey + r_end],
+                     outline=(255, 255, 255), width=line_w + 3)
+        draw.ellipse([ex - r_end, ey - r_end, ex + r_end, ey + r_end], outline=color, width=line_w)
+        small = radius * 0.8
+        side = 1 if ex < w * 0.85 else -1          # am rechten Rand nach links ausweichen
+        tx = ex + side * (r_end + pad + tw / 2 + 4)
+        draw.rounded_rectangle([tx - tw / 2 - pad * 0.7, ey - small, tx + tw / 2 + pad * 0.7, ey + small],
+                               radius=small, fill=(255, 255, 255), outline=color, width=3)
+        draw.text((tx, ey), text, font=label_font, fill=color, anchor="mm")
+
+        # Start (Einstieg): gefüllte Plakette mit dem Grad, darunter klein die Nummer
         box = [sx - tw / 2 - pad, sy - radius, sx + tw / 2 + pad, sy + radius]
         draw.rounded_rectangle(box, radius=radius, fill=color, outline=(255, 255, 255), width=3)
         draw.text((sx, sy), text, font=label_font, fill=(255, 255, 255), anchor="mm")

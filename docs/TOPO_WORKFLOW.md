@@ -49,7 +49,9 @@ In Claude Code zum Beispiel:
 1. Liest die Routen aus dem Führer-Topo ab: Name, Grad (französisch), Länge, Reihenfolge.
 2. Legt ein Raster über beide Bilder (`grid.py`) und gleicht markante Punkte ab (Kanten, Risse,
    Bänder, Bäume, Haken), um jede Route auf eurem Foto zu finden.
-3. Schreibt `topo.json` mit den Punkten jeder Linie (Einstieg → Umlenker).
+3. Schreibt `topo.json` mit den Punkten jeder Linie (Einstieg → Umlenker). Die Linie wird
+   **nicht 1:1 vom Führer abgepaust**, sondern als eigene, grobe Skizze gezeichnet, die fast gleich
+   verläuft: ein paar Punkte entlang der Kletterlinie, geglättet. So bleibt es unser eigenes Topo.
 4. Zeichnet die Vorschau (`preview.jpg`) und kontrolliert sie selbst; bei Bedarf mit Detail-Raster
    (`--zoom`) nachbessern.
 5. Zeigt euch die Vorschau und fragt nach, wo etwas unklar ist (z. B. zwei Routen teilen sich den Einstieg).
@@ -106,6 +108,12 @@ Vollständiges Beispiel: [`tools/topo/beispiel/topo.json`](../tools/topo/beispie
 | `tools/topo/preview.py <topo.json> [--grid]` | Linien im App-Stil auf das Wandfoto zeichnen |
 | `tools/topo/import_topo.py <topo.json> [--api URL] [--dry-run]` | In die App einspielen |
 
-Darstellung in der Vorschau (Vorlage für #307): geglättete Linie mit weißem Rand, Farbe nach
-Schwierigkeit (bis 5c grün, 6er orange, ab 7a rot), am Einstieg ein Marker mit dem Grad und darunter
-die Nummer (von links nach rechts), am Umlenker ein Ring.
+Darstellung in der Vorschau (Vorlage für #307), entschieden am 03.12.2026:
+
+- **Linie:** grob skizziert und geglättet, nicht 1:1 aus dem Führer; weißer Rand, Farbe nach
+  Schwierigkeit (bis 5c grün, 6er orange, ab 7a rot)
+- **Start (Einstieg):** extra markiert, gefüllte Plakette mit dem **Grad**, darunter die Nummer
+  (von links nach rechts)
+- **Top (Umlenker):** extra markiert, Ring am Endpunkt und daneben eine helle Plakette mit dem
+  **Grad**; Start und Top sind dadurch auf einen Blick unterscheidbar
+- Kein Routenname im Topo, der Community-Grad steht in der App grau neben dem Grad am Start
