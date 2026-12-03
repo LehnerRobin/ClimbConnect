@@ -36,9 +36,6 @@ public class Area
     /// <summary>Fels, z. B. "Kalk, griffig".</summary>
     public string? Rock { get; set; }
 
-    /// <summary>Beste Jahreszeit, z. B. "Frühling und Herbst".</summary>
-    public string? BestSeason { get; set; }
-
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
     // Navigation

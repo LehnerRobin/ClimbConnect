@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace ClimbConnect.Tests;
 
-/// <summary>Gebietsinfos: Zustieg, Parken, Ausrichtung, Fels, beste Jahreszeit (#349).</summary>
+/// <summary>Gebietsinfos: Zustieg, Parken, Ausrichtung, Fels (#349).</summary>
 public class AreaInfoTests : IClassFixture<ClimbConnectFactory>
 {
     private readonly ClimbConnectFactory _factory;
@@ -29,7 +29,7 @@ public class AreaInfoTests : IClassFixture<ClimbConnectFactory>
         var created = await (await admin.PostAsJsonAsync("/api/areas", new
         {
             name = "Infowand", approach = "  15 min vom Parkplatz  ", parking = "Wanderparkplatz",
-            orientation = "Süd – Sonne ab Mittag", rock = "Kalk", bestSeason = "Frühling und Herbst"
+            orientation = "Süd – Sonne ab Mittag", rock = "Kalk"
         })).Content.ReadFromJsonAsync<JsonElement>();
         var id = created.GetProperty("id").GetInt32();
 
@@ -38,7 +38,6 @@ public class AreaInfoTests : IClassFixture<ClimbConnectFactory>
         Assert.Equal("Wanderparkplatz", area.GetProperty("parking").GetString());
         Assert.Equal("Süd – Sonne ab Mittag", area.GetProperty("orientation").GetString());
         Assert.Equal("Kalk", area.GetProperty("rock").GetString());
-        Assert.Equal("Frühling und Herbst", area.GetProperty("bestSeason").GetString());
 
         // Bearbeiten: leerer Text löscht die Info
         var response = await admin.PutAsJsonAsync($"/api/areas/{id}", new { name = "Infowand", rock = "Kalk", parking = "   " });

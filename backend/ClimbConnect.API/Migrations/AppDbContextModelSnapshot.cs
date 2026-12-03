@@ -96,9 +96,6 @@ namespace ClimbConnect.API.Migrations
                     b.Property<string>("Approach")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("BestSeason")
-                        .HasColumnType("TEXT");
-
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("TEXT");
 

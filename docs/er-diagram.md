@@ -30,7 +30,6 @@ erDiagram
         string Parking "nullable, #349"
         string Orientation "nullable, #349"
         string Rock "nullable, #349"
-        string BestSeason "nullable, #349"
         datetime CreatedAtUtc
     }
     SECTOR {
