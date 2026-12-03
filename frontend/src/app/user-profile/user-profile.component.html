@@ -114,6 +114,7 @@
             <article class="cc-ticket">
               <div class="ticket-top">
                 <span class="cc-label ticket-label">{{ appointment.isCreator ? 'Du organisierst' : 'Du bist dabei' }}</span>
+                @if (appointment.isRunning) { <span class="cc-running">Läuft gerade</span> }
               </div>
               <h3 class="ticket-title">
                 <a [routerLink]="['/appointments', appointment.id]" class="ticket-title-link">{{ appointment.title }}</a>
@@ -180,6 +181,38 @@
           }
         </div>
       }
+
+      <!-- Vergangene Sessions (#242): Kopien gelöschter Termine, nur für dich sichtbar -->
+      <div class="past-sessions">
+        <h3 class="cc-h3">Vergangene <em>Sessions</em></h3>
+        @if (sessionsError) {
+          <p class="cc-msg cc-msg-error">{{ sessionsError }}</p>
+        } @else if (pastSessions.length === 0) {
+          <p class="cc-small">Noch keine – nach dem Tag eines Termins landet er hier.</p>
+        } @else {
+          <ul class="session-list">
+            @for (s of pastSessions; track s.id) {
+              <li class="session-item">
+                <span class="session-date tnum">{{ s.date | date:'dd.MM.yyyy' }} · {{ s.date | date:'HH:mm' }}</span>
+                <span class="session-main">
+                  <strong>{{ s.title }}</strong>
+                  <a [routerLink]="['/areas', s.areaId]">{{ s.areaName }}</a>
+                  @if (s.meetingPoint) { <span class="muted">· {{ s.meetingPoint }}</span> }
+                </span>
+                <span class="session-meta">
+                  {{ s.participantCount }} {{ s.participantCount === 1 ? 'Person' : 'Leute' }}
+                  @if (s.averageGrade) { · Ø {{ s.averageGrade }} }
+                  @if (s.wasCreator) { · organisiert }
+                  @if (s.checkedOut) { · ausgecheckt }
+                </span>
+                @if (s.participants.length > 0) {
+                  <span class="session-people muted">{{ s.participants.join(', ') }}</span>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
     </section>
 
     <!-- ================= Tourenbuch ================= -->

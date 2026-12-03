@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AreaVisit, UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
-import { Appointment, AreasService, ProgressEntry } from '../../services/areas.service';
+import { Appointment, AreasService, ClimbingSession, ProgressEntry } from '../../services/areas.service';
 import { Chart, registerables } from 'chart.js';
 import { PageBandComponent } from '../shared/page-band.component';
 import { DudesComponent } from '../shared/dudes.component';
@@ -65,6 +65,9 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
   statsError = '';
   deletingProgressId: number | null = null;
   myAppointments: MyAppointment[] = [];
+  /** Vergangene Sessions (#242), neueste zuerst. */
+  pastSessions: ClimbingSession[] = [];
+  sessionsError = '';
   loadingAppointments = false;
   appointmentError = '';
   deletingAppointmentId: number | null = null;
@@ -107,6 +110,7 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
         this.loadStats();
         this.loadMyProgress();
         this.loadMyAppointments();
+        this.loadPastSessions();
       },
       error: () => { this.profileError = 'Profil konnte nicht geladen werden. Bitte lade die Seite neu.'; }
     });
@@ -150,10 +154,18 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
 
   /** Vergangene Termine zeigen kein "Send Dudes!" mehr (#254). */
   isPastAppointment(appointment: MyAppointment): boolean {
-    return !!appointment.date && new Date(appointment.date).getTime() < Date.now();
+    return !appointment.isRunning && !!appointment.date && new Date(appointment.date).getTime() < Date.now();
   }
 
   /** Lädt eigene Termine (erstellt + beigetreten) mit einer einzigen Anfrage. */
+  /** Vergangene Sessions laden (#242) – Grad in der Skala des Users. */
+  private loadPastSessions(): void {
+    this.areasService.getMySessions(this.user.preferredGradeScale || 'french').subscribe({
+      next: (s) => { this.pastSessions = s; },
+      error: () => { this.sessionsError = 'Vergangene Sessions konnten nicht geladen werden.'; }
+    });
+  }
+
   private loadMyAppointments(): void {
     this.loadingAppointments = true;
     this.appointmentError = '';

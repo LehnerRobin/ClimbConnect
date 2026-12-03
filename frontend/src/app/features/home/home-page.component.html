@@ -174,7 +174,11 @@
               <a class="area-photo area-photo-lead" [routerLink]="['/areas', area.id]" tabindex="-1" aria-hidden="true">
                 <img [src]="areaImage(area)" alt="" (error)="showAreaFallbackPhoto($event, area.id)">
                 <span class="area-number area-number-lead">{{ pad(1) }}</span>
-                <span class="glass-chip">{{ area.todayVisitors ?? 0 }} heute</span>
+                @if (area.nowVisitors) {
+                  <span class="glass-chip">{{ area.nowVisitors }} jetzt dort</span>
+                } @else {
+                  <span class="glass-chip">{{ area.todayVisitors ?? 0 }} heute</span>
+                }
                 @if (isNextSessionArea(area)) {
                   <span class="session-chip">Hier: nächste Session</span>
                 }
@@ -199,7 +203,11 @@
                   <a class="area-photo" [routerLink]="['/areas', area.id]" tabindex="-1" aria-hidden="true">
                     <img [src]="areaImage(area)" alt="" (error)="showAreaFallbackPhoto($event, area.id)">
                     <span class="area-number">{{ pad(i + 2) }}</span>
-                    <span class="glass-chip">{{ area.todayVisitors ?? 0 }} heute</span>
+                    @if (area.nowVisitors) {
+                  <span class="glass-chip">{{ area.nowVisitors }} jetzt dort</span>
+                } @else {
+                  <span class="glass-chip">{{ area.todayVisitors ?? 0 }} heute</span>
+                }
                     @if (isNextSessionArea(area)) {
                       <span class="session-chip">Hier: nächste Session</span>
                     }
@@ -238,6 +246,7 @@
                   <span class="session-day">{{ appointment.date | date:'dd.MM.' }}</span>
                   <span class="session-info">
                     <span class="session-name">{{ appointment.title }}</span>
+                    @if (appointment.isRunning) { <span class="cc-running">Läuft gerade</span> }
                     <span class="session-place">
                       {{ appointment.areaName }}
                       @if (appointment.areaLocation) {

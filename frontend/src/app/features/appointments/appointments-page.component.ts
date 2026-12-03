@@ -184,7 +184,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
   }
 
   isPast(a: Appointment): boolean {
-    return !!a.date && new Date(a.date).getTime() < Date.now();
+    return !a.isRunning && !!a.date && new Date(a.date).getTime() < Date.now();
   }
 
   // ── Hilfen ────────────────────────────────────────────────────────────────

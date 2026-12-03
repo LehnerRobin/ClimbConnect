@@ -359,3 +359,18 @@ input[type="radio"] {
     scroll-behavior: auto !important;
   }
 }
+
+/* Termin läuft gerade (#242): grüner Chip mit pulsierendem Punkt – überall gleich */
+.cc-running {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px;
+  background: var(--pine-100); color: var(--pine-600);
+  font-weight: 700; font-size: 12px; line-height: 1.4; white-space: nowrap;
+}
+.cc-running::before {
+  content: ''; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--pine-500);
+  animation: cc-running-pulse 1.6s ease-in-out infinite;
+}
+@keyframes cc-running-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .cc-running::before { animation: none; } }

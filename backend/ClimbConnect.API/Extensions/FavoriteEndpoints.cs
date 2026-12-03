@@ -17,7 +17,7 @@ public static class FavoriteEndpoints
         // Ids der eigenen Lieblingsgebiete
         app.MapGet("/api/favorites/areas", async (ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return Results.Unauthorized();
+            if (user.GetUserId() is not int userId) return Results.Unauthorized();
             var ids = await db.FavoriteAreas
                 .Where(f => f.UserId == userId)
                 .OrderBy(f => f.AreaId)
@@ -32,7 +32,7 @@ public static class FavoriteEndpoints
         // Gebiet als Favorit merken – mehrfach aufrufen schadet nicht (idempotent)
         app.MapPut("/api/favorites/areas/{areaId:int}", async (int areaId, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return Results.Unauthorized();
+            if (user.GetUserId() is not int userId) return Results.Unauthorized();
             if (!await db.Areas.AnyAsync(a => a.Id == areaId)) return Results.NotFound();
 
             if (!await db.FavoriteAreas.AnyAsync(f => f.UserId == userId && f.AreaId == areaId))
@@ -49,7 +49,7 @@ public static class FavoriteEndpoints
         // Favorit entfernen – war es keiner, passiert nichts
         app.MapDelete("/api/favorites/areas/{areaId:int}", async (int areaId, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return Results.Unauthorized();
+            if (user.GetUserId() is not int userId) return Results.Unauthorized();
             db.FavoriteAreas.RemoveRange(db.FavoriteAreas.Where(f => f.UserId == userId && f.AreaId == areaId));
             await db.SaveChangesAsync();
             return Results.NoContent();

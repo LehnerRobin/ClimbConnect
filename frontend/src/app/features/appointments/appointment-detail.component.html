@@ -51,6 +51,9 @@
             @if (appointment.averageGrade) {
               <span class="cc-chip-glass cc-glass">Ø <strong>{{ appointment.averageGrade }}</strong></span>
             }
+            @if (isRunning) {
+              <span class="cc-running">Läuft gerade · {{ appointment.presentCount ?? appointment.participantCount }} da</span>
+            }
             @if (isPast) {
               <span class="cc-chip-glass cc-glass">Vergangen</span>
             }
@@ -173,6 +176,15 @@
 
             <div class="cc-perf" aria-hidden="true"></div>
 
+            <!-- Laufender Termin (#242): wer geht, checkt aus -->
+            @if (canCheckout) {
+              <button type="button" class="cc-btn join-btn checkout-btn" (click)="checkout()" [disabled]="actionRunning">
+                {{ actionRunning ? 'Bitte warten...' : 'Auschecken – ich bin weg' }}
+              </button>
+            } @else if (isRunning && isCheckedOut) {
+              <p class="join-hint">Du hast ausgecheckt – danke! Du zählst nicht mehr als „jetzt dort“.</p>
+            }
+
             @if (!isLoggedIn) {
               <a routerLink="/login" class="cc-btn join-btn">Anmelden, um beizutreten</a>
             } @else if (isCreator) {
@@ -215,6 +227,7 @@
                     <span class="participant-text">
                       <a [routerLink]="['/users', p.userId]">{{ p.username }}</a>
                       @if (p.userId === appointment.createdByUserId) { <span class="cc-chip creator-chip">Ersteller</span> }
+                      @if (isRunning && p.checkedOut) { <span class="cc-chip">ausgecheckt</span> }
                       @if (p.comment) { <span class="participant-comment">„{{ p.comment }}“</span> }
                     </span>
                   </li>

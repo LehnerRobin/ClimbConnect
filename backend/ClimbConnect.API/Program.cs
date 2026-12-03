@@ -93,6 +93,8 @@ builder.Services.AddSingleton<UploadStorage>();
 builder.Services.AddScoped<DemoDataService>();
 // Löscht gemeldete Pinnwand-Verläufe 30 Tage nach der letzten Meldung (#264)
 builder.Services.AddHostedService<ModerationCleanupService>();
+// Speichert vergangene Termine als Sessions und löscht sie nach ihrem Tag (#242)
+builder.Services.AddHostedService<AppointmentArchiveService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

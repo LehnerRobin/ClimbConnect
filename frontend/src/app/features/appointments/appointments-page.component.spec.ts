@@ -115,4 +115,11 @@ describe('AppointmentsPageComponent', () => {
     expect(page.groups.flatMap(g => g.appointments.map(a => a.title))).toEqual(['Jänner']);
     expect(page.loading).toBeFalse();
   });
+
+  it('zeigt einen laufenden Termin nicht als vergangen (#242)', () => {
+    const page = create();
+    const started = new Date(Date.now() - 60_000).toISOString();
+    expect(page.isPast({ id: 1, title: 'X', date: started, isRunning: true })).toBeFalse();
+    expect(page.isPast({ id: 2, title: 'Y', date: started, isRunning: false })).toBeTrue();
+  });
 });

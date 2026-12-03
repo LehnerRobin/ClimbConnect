@@ -21,10 +21,13 @@ public static class AppointmentEndpoints
     {
         app.MapGet("/api/areas/{id:int}/appointments", async (int id, bool? all, ClaimsPrincipal user, AppDbContext db) =>
         {
+            // Läuft gerade = gestartet und noch derselbe Tag (Wiener Zeit, #242)
+            var (nowUtc, todayStartUtc) = RunningWindow();
+
             if (!await db.Areas.AnyAsync(a => a.Id == id)) return Results.NotFound();
 
-            // Standardmäßig nur zukünftige Termine; mit ?all=true auch vergangene
-            var cutoff = (all == true) ? DateTime.MinValue : DateTime.UtcNow;
+            // Standardmäßig laufende und zukünftige Termine; mit ?all=true auch vergangene
+            var cutoff = (all == true) ? DateTime.MinValue : todayStartUtc;
 
             // Der Endpoint ist öffentlich; ist jemand eingeloggt, wird mitgeliefert ob er teilnimmt
             int? currentUserId = user.GetUserId();
@@ -37,8 +40,11 @@ public static class AppointmentEndpoints
                     a.Id, a.AreaId, a.CreatedByUserId, a.Title, a.Date, a.MeetingPoint, a.Description,
                     a.MinParticipants, a.MaxParticipants, a.CreatedAtUtc,
                     ParticipantCount = a.AppointmentUsers.Count,
+                    PresentCount     = a.AppointmentUsers.Count(au => au.CheckedOutAtUtc == null),
+                    IsRunning        = a.Date <= nowUtc && a.Date >= todayStartUtc,
                     IsCreator        = currentUserId != null && a.CreatedByUserId == currentUserId,
-                    IsSubscribed     = currentUserId != null && a.AppointmentUsers.Any(au => au.UserId == currentUserId)
+                    IsSubscribed     = currentUserId != null && a.AppointmentUsers.Any(au => au.UserId == currentUserId),
+                    IsCheckedOut     = currentUserId != null && a.AppointmentUsers.Any(au => au.UserId == currentUserId && au.CheckedOutAtUtc != null)
                 })
                 .ToListAsync();
             return Results.Ok(appointments);
@@ -49,6 +55,9 @@ public static class AppointmentEndpoints
                 // Nächste Termine über ALLE Gebiete in einer einzigen Anfrage (für die Startseite)
         app.MapGet("/api/appointments/upcoming", async (int? limit, ClaimsPrincipal user, AppDbContext db) =>
         {
+            // Läuft gerade = gestartet und noch derselbe Tag (Wiener Zeit, #242)
+            var (nowUtc, todayStartUtc) = RunningWindow();
+
             // Standard: 10 Termine, mindestens 1, höchstens 50
             var take = Math.Clamp(limit ?? 10, 1, 50);
 
@@ -56,7 +65,7 @@ public static class AppointmentEndpoints
             int? currentUserId = user.GetUserId();
 
             var appointments = await db.Appointments
-                .Where(a => a.Date >= DateTime.UtcNow)
+                .Where(a => a.Date >= todayStartUtc)
                 .OrderBy(a => a.Date)
                 .Take(take)
                 .Select(a => new
@@ -66,8 +75,11 @@ public static class AppointmentEndpoints
                     AreaName         = a.Area.Name,
                     AreaLocation     = a.Area.Location,
                     ParticipantCount = a.AppointmentUsers.Count,
+                    PresentCount     = a.AppointmentUsers.Count(au => au.CheckedOutAtUtc == null),
+                    IsRunning        = a.Date <= nowUtc && a.Date >= todayStartUtc,
                     IsCreator        = currentUserId != null && a.CreatedByUserId == currentUserId,
-                    IsSubscribed     = currentUserId != null && a.AppointmentUsers.Any(au => au.UserId == currentUserId)
+                    IsSubscribed     = currentUserId != null && a.AppointmentUsers.Any(au => au.UserId == currentUserId),
+                    IsCheckedOut     = currentUserId != null && a.AppointmentUsers.Any(au => au.UserId == currentUserId && au.CheckedOutAtUtc != null)
                 })
                 .ToListAsync();
             return Results.Ok(appointments);
@@ -78,6 +90,9 @@ public static class AppointmentEndpoints
         // Alle Termine in einem Zeitraum über ALLE Gebiete – auch vergangene (für den Terminkalender, #298)
         app.MapGet("/api/appointments", async (DateTimeOffset? from, DateTimeOffset? to, ClaimsPrincipal user, AppDbContext db) =>
         {
+            // Läuft gerade = gestartet und noch derselbe Tag (Wiener Zeit, #242)
+            var (nowUtc, todayStartUtc) = RunningWindow();
+
             if (from is null || to is null)
                 return Results.BadRequest(new { error = "Bitte 'from' und 'to' angeben" });
             if (to <= from)
@@ -102,8 +117,11 @@ public static class AppointmentEndpoints
                     AreaName         = a.Area.Name,
                     AreaLocation     = a.Area.Location,
                     ParticipantCount = a.AppointmentUsers.Count,
+                    PresentCount     = a.AppointmentUsers.Count(au => au.CheckedOutAtUtc == null),
+                    IsRunning        = a.Date <= nowUtc && a.Date >= todayStartUtc,
                     IsCreator        = currentUserId != null && a.CreatedByUserId == currentUserId,
-                    IsSubscribed     = currentUserId != null && a.AppointmentUsers.Any(au => au.UserId == currentUserId)
+                    IsSubscribed     = currentUserId != null && a.AppointmentUsers.Any(au => au.UserId == currentUserId),
+                    IsCheckedOut     = currentUserId != null && a.AppointmentUsers.Any(au => au.UserId == currentUserId && au.CheckedOutAtUtc != null)
                 })
                 .ToListAsync();
             return Results.Ok(appointments);
@@ -116,7 +134,10 @@ public static class AppointmentEndpoints
         // Standardmäßig nur kommende Termine; mit ?all=true auch vergangene.
         app.MapGet("/api/admin/appointments", async (bool? all, AppDbContext db) =>
         {
-            var cutoff = (all == true) ? DateTime.MinValue : DateTime.UtcNow;
+            // Läuft gerade = gestartet und noch derselbe Tag (Wiener Zeit, #242)
+            var (nowUtc, todayStartUtc) = RunningWindow();
+
+            var cutoff = (all == true) ? DateTime.MinValue : todayStartUtc;
 
             var appointments = await db.Appointments
                 .Where(a => a.Date >= cutoff)
@@ -128,7 +149,9 @@ public static class AppointmentEndpoints
                     AreaName          = a.Area.Name,
                     AreaLocation      = a.Area.Location,
                     CreatedByUsername = a.CreatedBy.Username,
-                    ParticipantCount  = a.AppointmentUsers.Count
+                    ParticipantCount  = a.AppointmentUsers.Count,
+                    PresentCount     = a.AppointmentUsers.Count(au => au.CheckedOutAtUtc == null),
+                    IsRunning        = a.Date <= nowUtc && a.Date >= todayStartUtc
                 })
                 .ToListAsync();
             return Results.Ok(appointments);
@@ -140,11 +163,14 @@ public static class AppointmentEndpoints
         // Eigene Termine: selbst erstellte UND beigetretene (für das Profil)
         app.MapGet("/api/appointments/me", async (bool? all, ClaimsPrincipal user, AppDbContext db) =>
         {
+            // Läuft gerade = gestartet und noch derselbe Tag (Wiener Zeit, #242)
+            var (nowUtc, todayStartUtc) = RunningWindow();
+
             if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
-            // Standardmäßig nur zukünftige Termine; mit ?all=true auch vergangene
-            var cutoff = (all == true) ? DateTime.MinValue : DateTime.UtcNow;
+            // Standardmäßig laufende und zukünftige Termine; mit ?all=true auch vergangene
+            var cutoff = (all == true) ? DateTime.MinValue : todayStartUtc;
 
             var appointments = await db.Appointments
                 .Where(a => a.Date >= cutoff
@@ -157,6 +183,8 @@ public static class AppointmentEndpoints
                     AreaName         = a.Area.Name,
                     AreaLocation     = a.Area.Location,
                     ParticipantCount = a.AppointmentUsers.Count,
+                    PresentCount     = a.AppointmentUsers.Count(au => au.CheckedOutAtUtc == null),
+                    IsRunning        = a.Date <= nowUtc && a.Date >= todayStartUtc,
                     IsCreator        = a.CreatedByUserId == userId,
                     IsSubscribed     = a.AppointmentUsers.Any(au => au.UserId == userId)
                 })
@@ -179,28 +207,7 @@ public static class AppointmentEndpoints
             var targetScale    = scale ?? "french";
             var participantIds = appointment.AppointmentUsers.Select(au => au.UserId).ToList();
 
-            // Besten Grad pro Teilnehmer direkt per DB-Query — kein vollständiges Progresses-Load
-            var bestGradePerUser = await db.Progresses
-                .Where(p => participantIds.Contains(p.UserId)
-                         && p.Status != "Projekt"
-                         && p.Route.Grade != null)
-                .Select(p => new { p.UserId, p.Route.Grade })
-                .ToListAsync();
-
-            var participantRanks = bestGradePerUser
-                .GroupBy(p => p.UserId)
-                .Select(g => g.Max(p => GradeConversionService.Rank(p.Grade)))
-                .Where(r => r >= 0)
-                .ToList();
-
-            string? avgGrade = null;
-            if (participantRanks.Count > 0)
-            {
-                var avgRank     = (int)Math.Round(participantRanks.Average());
-                var allGrades   = GradeConversionService.GetAllGrades();
-                var frenchGrade = avgRank < allGrades.Count ? allGrades[avgRank] : null;
-                avgGrade = GradeConversionService.Convert(frenchGrade, targetScale);
-            }
+            var avgGrade = GradeConversionService.Convert(await GroupAverageGradeAsync(db, participantIds), targetScale);
 
             return Results.Ok(new
             {
@@ -214,12 +221,15 @@ public static class AppointmentEndpoints
                 appointment.MinParticipants,
                 appointment.MaxParticipants,
                 ParticipantCount = appointment.AppointmentUsers.Count,
+                PresentCount     = appointment.AppointmentUsers.Count(au => au.CheckedOutAtUtc == null),
+                IsRunning        = AppTime.IsRunning(appointment.Date, DateTime.UtcNow),
                 AverageGrade     = avgGrade,
                 Participants     = appointment.AppointmentUsers.Select(au => new
                 {
                     au.UserId,
                     au.User.Username,
-                    au.Comment
+                    au.Comment,
+                    CheckedOut = au.CheckedOutAtUtc != null
                 })
             });
         })
@@ -380,6 +390,30 @@ public static class AppointmentEndpoints
         .WithName("UnsubscribeFromAppointment")
         .WithTags("Appointments")
         .RequireAuthorization("User");
+
+        // Auschecken (#242): Teilnehmer eines laufenden Termins sagt "ich bin wieder weg".
+        // Danach zählt er nicht mehr als anwesend. Nochmal aufrufen ändert nichts.
+        app.MapPost("/api/appointments/{id:int}/checkout", async (int id, ClaimsPrincipal user, AppDbContext db) =>
+        {
+            if (user.GetUserId() is not int userId)
+                return Results.Unauthorized();
+
+            var subscription = await db.AppointmentUsers
+                .Include(au => au.Appointment)
+                .FirstOrDefaultAsync(au => au.AppointmentId == id && au.UserId == userId);
+            if (subscription is null) return Results.NotFound();
+
+            var now = DateTime.UtcNow;
+            if (!AppTime.IsRunning(subscription.Appointment.Date, now))
+                return Results.BadRequest(new { error = "Auschecken geht nur, solange der Termin läuft." });
+
+            subscription.CheckedOutAtUtc ??= now;
+            await db.SaveChangesAsync();
+            return Results.NoContent();
+        })
+        .WithName("CheckoutFromAppointment")
+        .WithTags("Appointments")
+        .RequireAuthorization("User");
     }
 
     /// <summary>
@@ -395,5 +429,38 @@ public static class AppointmentEndpoints
         if (checkFuture && dateUtc < DateTime.UtcNow)
             return "Der Termin darf nicht in der Vergangenheit liegen";
         return null;
+    }
+
+    /// <summary>
+    /// Ø-Grad einer Gruppe: pro Teilnehmer der beste gekletterte Grad (ohne Projekte),
+    /// davon der Durchschnitt über den Rang. Französisch oder null, wenn niemand etwas geklettert hat.
+    /// </summary>
+    public static async Task<string?> GroupAverageGradeAsync(AppDbContext db, IReadOnlyCollection<int> participantIds)
+    {
+        // Besten Grad pro Teilnehmer direkt per DB-Query — kein vollständiges Progresses-Load
+        var grades = await db.Progresses
+            .Where(p => participantIds.Contains(p.UserId)
+                     && p.Status != "Projekt"
+                     && p.Route.Grade != null)
+            .Select(p => new { p.UserId, p.Route.Grade })
+            .ToListAsync();
+
+        var participantRanks = grades
+            .GroupBy(p => p.UserId)
+            .Select(g => g.Max(p => GradeConversionService.Rank(p.Grade)))
+            .Where(r => r >= 0)
+            .ToList();
+        if (participantRanks.Count == 0) return null;
+
+        var avgRank   = (int)Math.Round(participantRanks.Average());
+        var allGrades = GradeConversionService.GetAllGrades();
+        return avgRank < allGrades.Count ? allGrades[avgRank] : null;
+    }
+
+    /// <summary>"Jetzt" und Beginn des heutigen Tages (Wiener Zeit) als UTC – für "läuft gerade" (#242).</summary>
+    private static (DateTime NowUtc, DateTime TodayStartUtc) RunningWindow()
+    {
+        var now = DateTime.UtcNow;
+        return (now, AppTime.ViennaDaysUtc(0, 1, now).StartUtc);
     }
 }

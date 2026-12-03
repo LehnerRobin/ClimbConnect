@@ -32,6 +32,15 @@ public static class AppTime
     public static (DateTime StartUtc, DateTime EndUtc) NextWeekInViennaUtc() => ViennaDaysUtc(1, 7);
 
     /// <summary>
+    /// Läuft ein Termin gerade (#242)? Von seinem Start bis zum Ende desselben Tages (Wiener Zeit).
+    /// </summary>
+    public static bool IsRunning(DateTime startUtc, DateTime nowUtc)
+    {
+        var (todayStartUtc, _) = ViennaDaysUtc(0, 1, nowUtc);
+        return startUtc <= nowUtc && startUtc >= todayStartUtc;
+    }
+
+    /// <summary>
     /// Ganze Tage nach Wiener Ortszeit als UTC-Zeitraum: ab Tag <paramref name="fromDay"/>
     /// (0 = heute, 1 = morgen) für <paramref name="dayCount"/> Tage. Beginn zählt dazu, Ende nicht.
     /// Über eine Sommerzeit-Umstellung hinweg ist der Zeitraum eine Stunde kürzer oder länger –

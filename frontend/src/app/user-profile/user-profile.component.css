@@ -417,3 +417,19 @@
 }
 .day-mode button.active { background: #A8431B; color: #fff; }
 .chart-hint { margin: 4px 0 12px; color: var(--cc-soft, #6A6357); }
+
+/* Vergangene Sessions (#242) */
+.past-sessions { margin-top: 32px; }
+.session-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.session-item {
+  display: grid; grid-template-columns: 150px 1fr; gap: 2px 16px;
+  padding: 12px 14px; border-radius: 12px; background: var(--paper-50);
+}
+.session-date { grid-row: span 3; color: var(--ink-500); font-weight: 700; font-size: 13px; }
+.session-main { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.session-meta, .session-people { font-size: 13px; }
+.muted { color: var(--ink-500); }
+@media (max-width: 600px) {
+  .session-item { grid-template-columns: 1fr; }
+  .session-date { grid-row: auto; }
+}
