@@ -146,4 +146,13 @@ describe('TopoEditorComponent', () => {
     component.deleteTopo(component.topos[0]);
     http.expectNone(r => r.method === 'DELETE');
   });
+
+  it('erklärt nicht lesbare iPhone-Fotos (HEIC) beim Upload', async () => {
+    const heic = new File(['ftypheic'], 'IMG_0001.HEIC', { type: '' });
+    component.uploadPhoto({ target: { files: [heic], value: '' } } as unknown as Event);
+    // Die Bildvorbereitung läuft asynchron – kurz warten, bis der Fehler ankommt
+    await new Promise(r => setTimeout(r, 50));
+    expect(component.error).toContain('HEIC');
+    expect(component.uploading).toBeFalse();
+  });
 });
