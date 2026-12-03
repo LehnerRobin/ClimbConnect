@@ -15,6 +15,8 @@ export interface Area {
   latitude?: number | null;
   longitude?: number | null;
   todayVisitors?: number;
+  /** "Jetzt dort": Teilnehmer laufender Termine, die noch nicht ausgecheckt haben (#242). */
+  nowVisitors?: number;
   todayAppointments?: number;
   /** Leute in den nächsten 7 Tagen nach Wiener Zeit, ab morgen – ohne heute (#239). */
   nextWeekVisitors?: number;
@@ -120,6 +122,28 @@ export interface Appointment {
   areaLocation?: string | null;
   /** Nur bei /me: true, wenn der eingeloggte User den Termin erstellt hat. */
   isCreator?: boolean;
+  /** Läuft gerade: gestartet und noch derselbe Tag in Wien (#242). */
+  isRunning?: boolean;
+  /** Teilnehmer, die noch nicht ausgecheckt haben (#242). */
+  presentCount?: number;
+  /** Der eingeloggte User hat bei diesem Termin schon ausgecheckt (#242). */
+  isCheckedOut?: boolean;
+}
+
+/** Vergangene Session aus GET /api/users/me/sessions (#242) – Kopie eines gelöschten Termins. */
+export interface ClimbingSession {
+  id: number;
+  title: string;
+  areaId: number;
+  areaName: string;
+  date: string;
+  meetingPoint: string | null;
+  description: string | null;
+  participantCount: number;
+  participants: string[];
+  averageGrade: string | null;
+  wasCreator: boolean;
+  checkedOut: boolean;
 }
 
 /** Teilnehmer eines Termins (aus GET /api/appointments/{id}). */
@@ -127,6 +151,8 @@ export interface AppointmentParticipant {
   userId: number;
   username: string;
   comment: string | null;
+  /** Hat bei einem laufenden Termin schon ausgecheckt (#242). */
+  checkedOut?: boolean;
 }
 
 /** Antwort von GET /api/appointments/{id}: Termin mit Teilnehmern und Durchschnittsgrad. */
@@ -141,6 +167,10 @@ export interface AppointmentDetail {
   minParticipants: number | null;
   maxParticipants: number | null;
   participantCount: number;
+  /** Noch nicht ausgecheckt (#242). */
+  presentCount?: number;
+  /** Läuft gerade (#242). */
+  isRunning?: boolean;
   /** Durchschnitt der besten Grade aller Teilnehmer, in der angefragten Skala. */
   averageGrade: string | null;
   participants: AppointmentParticipant[];
@@ -351,6 +381,16 @@ export class AreasService {
 
   subscribeToAppointment(id: number, comment?: string): Observable<void> {
     return this.http.post<void>(`${this.apiUrl}/appointments/${id}/subscribe`, { comment: comment ?? null });
+  }
+
+  /** Bei einem laufenden Termin auschecken (#242). */
+  checkoutFromAppointment(id: number): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/appointments/${id}/checkout`, null);
+  }
+
+  /** Eigene vergangene Sessions, neueste zuerst (#242). */
+  getMySessions(scale = 'french'): Observable<ClimbingSession[]> {
+    return this.http.get<ClimbingSession[]>(`${this.apiUrl}/users/me/sessions?scale=${scale}`);
   }
 
   unsubscribeFromAppointment(id: number): Observable<void> {

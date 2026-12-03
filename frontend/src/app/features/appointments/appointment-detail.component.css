@@ -282,3 +282,6 @@
   .area-teaser-photo { width: 100%; min-height: 140px; }
   .count { font-size: 52px; }
 }
+
+/* Auschecken (#242): etwas Abstand zu den Teilnahme-Knöpfen darunter */
+.checkout-btn { margin-bottom: 10px; }

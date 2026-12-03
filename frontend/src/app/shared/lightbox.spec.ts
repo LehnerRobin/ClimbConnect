@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LightboxComponent, LightboxService, ZoomableDirective } from './lightbox';
 
 /** Testseite: ein vergrößerbares Foto und das Overlay (#251). */
@@ -13,10 +13,10 @@ class HostComponent {}
 describe('Lightbox', () => {
   let service: LightboxService;
   let root: HTMLElement;
+  let fixture: ComponentFixture<HostComponent>;
 
   beforeEach(() => {
-    const fixture = TestBed.createComponent(HostComponent);
-    fixture.autoDetectChanges();
+    fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
     service = TestBed.inject(LightboxService);
     root = fixture.nativeElement;
@@ -24,10 +24,9 @@ describe('Lightbox', () => {
 
   const overlay = () => root.querySelector('.backdrop');
 
-  it('öffnet das angeklickte Foto groß mit Alternativtext', async () => {
+  it('öffnet das angeklickte Foto groß mit Alternativtext', () => {
     (root.querySelector('img[appZoomable]') as HTMLImageElement).click();
-    await Promise.resolve();
-    TestBed.tick();
+    fixture.detectChanges();
     expect(service.photo()?.alt).toBe('Haken');
     expect(service.photo()?.src).toContain('/uploads/test.jpg');
     expect(overlay()).not.toBeNull();
@@ -47,14 +46,14 @@ describe('Lightbox', () => {
     expect(service.photo()).toBeNull();
 
     service.open('/a.jpg', 'A');
-    TestBed.tick();
+    fixture.detectChanges();
     (overlay() as HTMLElement).click();
     expect(service.photo()).toBeNull();
   });
 
   it('schließt nicht beim Klick auf das große Bild selbst', () => {
     service.open('/a.jpg', 'A');
-    TestBed.tick();
+    fixture.detectChanges();
     (root.querySelector('.backdrop img') as HTMLImageElement).click();
     expect(service.photo()).not.toBeNull();
   });

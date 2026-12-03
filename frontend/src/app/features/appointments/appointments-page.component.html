@@ -76,6 +76,7 @@
                         <span class="time tnum">{{ viennaTime(a.date!) }}</span>
                         <span class="info">
                           <strong class="title">{{ a.title }}</strong>
+                          @if (a.isRunning) { <span class="cc-running">Läuft gerade</span> }
                           <span class="area">{{ a.areaName ?? 'Klettergebiet' }}</span>
                         </span>
                         <!-- Einheitliche Teilnehmer-Anzeige "2/4 Dudes" (#228) -->

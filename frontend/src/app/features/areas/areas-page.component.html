@@ -111,7 +111,11 @@
                 <a class="cc-photo area-image" [routerLink]="['/areas', area.id]" tabindex="-1" aria-hidden="true">
                   <img [src]="areaImage(area)" alt="" (error)="showAreaFallbackPhoto($event, area.id)">
                   <span class="area-number">{{ pad(i + 1) }}</span>
+                  @if (area.nowVisitors) {
+                  <span class="cc-chip-glass cc-glass image-badge">{{ area.nowVisitors }} jetzt dort</span>
+                } @else {
                   <span class="cc-chip-glass cc-glass image-badge">{{ area.todayVisitors ?? 0 }} heute</span>
+                }
                 </a>
 
                 <button

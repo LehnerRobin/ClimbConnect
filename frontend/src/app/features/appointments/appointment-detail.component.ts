@@ -115,8 +115,24 @@ export class AppointmentDetailComponent implements OnInit {
     return isFullyBooked(this.appointment?.participantCount, this.appointment?.maxParticipants);
   }
 
+  /** Läuft gerade – vom Start bis Tagesende (#242). */
+  get isRunning(): boolean {
+    return !!this.appointment?.isRunning;
+  }
+
+  /** Vorbei = gestartet und läuft nicht mehr (laufende Termine gelten nicht als vergangen). */
   get isPast(): boolean {
-    return !!this.appointment?.date && new Date(this.appointment.date).getTime() < Date.now();
+    return !this.isRunning && !!this.appointment?.date && new Date(this.appointment.date).getTime() < Date.now();
+  }
+
+  /** Der eingeloggte User hat bei diesem laufenden Termin schon ausgecheckt (#242). */
+  get isCheckedOut(): boolean {
+    return !!this.appointment?.participants.some(p => p.userId === this.currentUserId && p.checkedOut);
+  }
+
+  /** Auschecken-Knopf: nur für Teilnehmer, solange der Termin läuft und man noch da ist. */
+  get canCheckout(): boolean {
+    return this.isRunning && (this.isSubscribed || this.isCreator) && !this.isCheckedOut;
   }
 
   /** z. B. "3/5" – ohne Maximum "3/∞" (gleiche Schreibweise wie überall, #228). */
@@ -157,6 +173,21 @@ export class AppointmentDetailComponent implements OnInit {
       error: (err: HttpErrorResponse) => {
         this.actionRunning = false;
         this.actionError = err.error?.error ?? 'Beitreten ist fehlgeschlagen.';
+      }
+    });
+  }
+
+  /** Auschecken (#242): man zählt danach nicht mehr als "jetzt dort". */
+  checkout(): void {
+    if (!this.appointment || this.actionRunning) return;
+    this.actionRunning = true;
+    this.actionError = '';
+
+    this.areasService.checkoutFromAppointment(this.appointment.id).subscribe({
+      next: () => this.reloadAfterAction(),
+      error: (err: HttpErrorResponse) => {
+        this.actionRunning = false;
+        this.actionError = err.error?.error ?? 'Auschecken ist fehlgeschlagen.';
       }
     });
   }

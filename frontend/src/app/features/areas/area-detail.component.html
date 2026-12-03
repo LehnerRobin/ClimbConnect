@@ -161,6 +161,9 @@
                     <button type="button" class="appointment-topline" (click)="toggleAppointmentDetail(appointment.id)" [attr.aria-expanded]="expandedAppointmentId === appointment.id">
                       <span class="cc-label ticket-label">Session · <app-dudes [count]="appointment.participantCount" [min]="appointment.minParticipants" [max]="appointment.maxParticipants" [subscribed]="isSubscribed(appointment.id)" /></span>
                       <h3>{{ appointment.title }}</h3>
+                      @if (appointment.isRunning) {
+                        <span class="cc-running">Läuft gerade · {{ appointment.presentCount ?? 0 }} da</span>
+                      }
                       <span class="appointment-date">
                         @if (appointment.date) {
                           {{ appointment.date | date:'dd.MM.yyyy' }} · <em>{{ appointment.date | date:'HH:mm' }} Uhr</em>
