@@ -23,12 +23,24 @@ public class AppDbContext : DbContext
     public DbSet<CasePost>        CasePosts        => Set<CasePost>();
     public DbSet<PostReport>      PostReports      => Set<PostReport>();
     public DbSet<TopoImage>       TopoImages       => Set<TopoImage>();
+    public DbSet<FavoriteArea>    FavoriteAreas    => Set<FavoriteArea>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Zusammengesetzter Primärschlüssel für die Subscribe-Tabelle
         modelBuilder.Entity<AppointmentUser>()
             .HasKey(au => new { au.AppointmentId, au.UserId });
+
+        // Favoriten (#181): ein Eintrag pro User und Gebiet; verschwindet mit Gebiet oder Konto
+        modelBuilder.Entity<FavoriteArea>()
+            .HasKey(f => new { f.UserId, f.AreaId });
+        modelBuilder.Entity<FavoriteArea>()
+            .HasOne(f => f.User).WithMany()
+            .HasForeignKey(f => f.UserId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<FavoriteArea>()
+            .HasOne(f => f.Area).WithMany()
+            .HasForeignKey(f => f.AreaId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<FavoriteArea>().Property(f => f.CreatedAtUtc).HasConversion(v => v, v => AsUtc(v));
 
         // Termine sind in UTC gespeichert. SQLite kennt keine Zeitzonen und liefert die Zeit ohne
         // Angabe zurück; so wird sie wieder als UTC markiert und im JSON mit "Z" ausgegeben.

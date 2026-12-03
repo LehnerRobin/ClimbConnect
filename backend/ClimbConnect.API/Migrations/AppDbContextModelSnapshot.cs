@@ -156,6 +156,24 @@ namespace ClimbConnect.API.Migrations
                     b.ToTable("CasePosts");
                 });
 
+            modelBuilder.Entity("ClimbConnect.API.Models.FavoriteArea", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AreaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserId", "AreaId");
+
+                    b.HasIndex("AreaId");
+
+                    b.ToTable("FavoriteAreas");
+                });
+
             modelBuilder.Entity("ClimbConnect.API.Models.Feedback", b =>
                 {
                     b.Property<int>("Id")
@@ -576,6 +594,25 @@ namespace ClimbConnect.API.Migrations
                         .IsRequired();
 
                     b.Navigation("Case");
+                });
+
+            modelBuilder.Entity("ClimbConnect.API.Models.FavoriteArea", b =>
+                {
+                    b.HasOne("ClimbConnect.API.Models.Area", "Area")
+                        .WithMany()
+                        .HasForeignKey("AreaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ClimbConnect.API.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Area");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ClimbConnect.API.Models.Feedback", b =>

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -116,16 +116,15 @@ export class AreasPageComponent implements OnInit {
   }
 
   /**
-   * Favoriten für die Karte. Eigenes Feld statt direkt favoritesService.favoriteIds im
+   * Favoriten für die Karte. computed() statt direkt favoritesService.favoriteIds im
    * Template: der Getter liefert jedes Mal ein neues Array, und die Karte würde bei jeder
-   * Änderungserkennung alle Marker neu zeichnen.
+   * Änderungserkennung alle Marker neu zeichnen. So gibt es nur bei einer Änderung ein neues.
    */
-  favoriteIds: number[] = this.favoritesService.favoriteIds;
+  favoriteIds = computed(() => [...this.favoritesService.ids()]);
 
   toggleFavorite(event: Event, areaId: number): void {
     event.preventDefault();
     event.stopPropagation();
     this.favoritesService.toggle(areaId);
-    this.favoriteIds = this.favoritesService.favoriteIds;
   }
 }

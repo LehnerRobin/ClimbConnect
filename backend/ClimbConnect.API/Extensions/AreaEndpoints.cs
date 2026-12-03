@@ -136,6 +136,8 @@ public static class AreaEndpoints
             // Wandfotos aller Sektoren (#306)
             photoUrls.AddRange(await db.TopoImages.Where(t => t.Sector.AreaId == id).Select(t => t.ImageUrl).ToListAsync());
 
+            // Favoriten ausdrücklich löschen statt auf Cascade zu vertrauen (#181)
+            db.FavoriteAreas.RemoveRange(db.FavoriteAreas.Where(f => f.AreaId == id));
             db.Areas.Remove(area);
             await db.SaveChangesAsync();
             await storage.DeleteUnusedAsync(db, photoUrls, logger);

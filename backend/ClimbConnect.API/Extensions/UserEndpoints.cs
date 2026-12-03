@@ -302,6 +302,7 @@ public static class UserEndpoints
         db.AppointmentUsers.RemoveRange(db.AppointmentUsers.Where(au => au.UserId == userId || ownAppointmentIds.Contains(au.AppointmentId)));
         db.Appointments.RemoveRange(db.Appointments.Where(a => a.CreatedByUserId == userId));
         db.Progresses.RemoveRange(db.Progresses.Where(p => p.UserId == userId));
+        db.FavoriteAreas.RemoveRange(db.FavoriteAreas.Where(f => f.UserId == userId));
         db.Feedback.RemoveRange(feedback);
         db.Reports.RemoveRange(reports);
         db.Users.Remove(await db.Users.FirstAsync(u => u.Id == userId));
