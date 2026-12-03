@@ -53,6 +53,14 @@ public static class ReportEndpoints
         .WithTags("Reports")
         .RequireAuthorization("User");
 
+        // Anzahl der wartenden Reports – für den Zähler im Admin-Menü (#320).
+        // Eigener, schlanker Endpoint, weil das Menü ihn bei jeder Navigation abfragt.
+        app.MapGet("/api/reports/pending-count", async (AppDbContext db) =>
+            Results.Ok(new { Count = await db.Reports.CountAsync(r => r.Status == ReportConst.Pending) }))
+        .WithName("GetPendingReportCount")
+        .WithTags("Reports")
+        .RequireAuthorization("Admin");
+
         // Alle Reports für die Prüfung im Admin-Bereich, optional nach Status gefiltert.
         // Wartende zuerst, danach die neuesten.
         app.MapGet("/api/reports", async (string? status, AppDbContext db) =>

@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { FeedbackService } from '../../services/feedback.service';
+import { PendingReportsService } from '../../services/pending-reports.service';
 
 @Component({
   selector: 'app-menu',
@@ -21,7 +22,8 @@ export class MenuComponent {
   constructor(
     private authService: AuthService,
     private router: Router,
-    private feedbackService: FeedbackService
+    private feedbackService: FeedbackService,
+    private pendingReports: PendingReportsService
   ) {
     // Menü beim Navigieren automatisch schließen (z. B. nach Tap auf einen Link).
     this.router.events.subscribe(event => {
@@ -31,6 +33,8 @@ export class MenuComponent {
       // Nach jeder Navigation prüfen, ob wir auf der Startseite sind.
       if (event instanceof NavigationEnd) {
         this.isHome = this.isHomeUrl(event.urlAfterRedirects);
+        // Admins: Zähler der wartenden Reports aktuell halten (#320)
+        if (this.isAdmin) this.pendingReports.refresh();
       }
     });
   }
@@ -41,6 +45,11 @@ export class MenuComponent {
 
   get isAdmin(): boolean {
     return this.authService.hasRole('admin');
+  }
+
+  /** Wartende Safety-Reports – wird als Zähler am Admin-Link gezeigt (#320). */
+  get pendingReportCount(): number {
+    return this.isAdmin ? this.pendingReports.count() : 0;
   }
 
   get username(): string | null {

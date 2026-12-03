@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { AdminReportsComponent } from './admin-reports.component';
 import { AdminReport } from '../../../services/admin.service';
 import { environment } from '../../../environments/environment';
+import { PendingReportsService } from '../../../services/pending-reports.service';
 
 /** Admin: Safety-Reports prüfen (#224). */
 describe('AdminReportsComponent', () => {
@@ -82,5 +83,15 @@ describe('AdminReportsComponent', () => {
     expect(req.request.body).toEqual({ text: 'Report 1', severity: 'High', sectorId: 12 });
     req.flush({});
     http.expectOne(`${api}/reports`).flush([]);
+  });
+
+  it('hält den Zähler wartender Reports aktuell (#320)', () => {
+    const pending = TestBed.inject(PendingReportsService);
+    expect(pending.count()).toBe(1);
+
+    component.setStatus(component.reports[0], 'Approved');
+    http.expectOne(`${api}/reports/1/status`).flush({});
+    http.expectOne(`${api}/reports`).flush([report(1, 'Approved', areaTarget)]);
+    expect(pending.count()).toBe(0);
   });
 });
