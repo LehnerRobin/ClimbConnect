@@ -30,3 +30,10 @@ Thumbs.db
 
 # VS Code Local History
 .history/
+
+# Topo-Rohmaterial (#313): Wandfotos und Seiten aus Kletterführern – Führer-Seiten sind
+# urheberrechtlich geschützt und dürfen nicht ins öffentliche Repo
+topos/
+
+# Python
+__pycache__/
