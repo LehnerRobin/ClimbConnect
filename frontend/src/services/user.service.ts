@@ -4,6 +4,7 @@ import { Observable, of } from 'rxjs';
 import { catchError, map, shareReplay, tap } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AuthService } from './auth.service';
+import { ClimbingDay } from '../app/user-profile/climbing-days';
 
 /** Besuche eines Users in einem Gebiet (visits = Anzahl verschiedener Klettertage). */
 export interface AreaVisit {
@@ -17,8 +18,8 @@ export interface UserStats {
   openProjects: number;
   /** Gebiet mit den meisten Besuchen, bei Gleichstand mehrere mit Komma getrennt. */
   favoriteArea: string | null;
-  /** rank = Position des Grads in der Schwierigkeits-Reihenfolge (höher = schwerer). */
-  gradeProgression: { month: string; grade: string; rank: number }[];
+  /** Grad-Entwicklung pro Klettertag (#253), nach Datum sortiert. */
+  climbingDays: ClimbingDay[];
   /** Sortiert nach Besuchen, das meistbesuchte Gebiet zuerst. */
   areaVisits: AreaVisit[];
 }

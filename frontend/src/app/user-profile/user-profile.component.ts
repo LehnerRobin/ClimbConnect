@@ -9,6 +9,8 @@ import { Chart, registerables } from 'chart.js';
 import { PageBandComponent } from '../shared/page-band.component';
 import { DudesComponent } from '../shared/dudes.component';
 import { ascentStatusClass, gradeClass as gradeColorClass } from '../shared/design-utils';
+import { Grade, GradeService } from '../../services/grade.service';
+import { ClimbingDay, DayMode, dayChart, rankLabel, routeForPoint } from './climbing-days';
 
 Chart.register(...registerables);
 
@@ -48,7 +50,12 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
   /** Größte Besuchszahl – der Balken dieses Gebiets ist 100 % breit. */
   maxAreaVisits = 1;
 
-  gradeProgression: { month: string; grade: string; rank: number }[] = [];
+  /** Grad-Entwicklung pro Klettertag (#253). */
+  climbingDays: ClimbingDay[] = [];
+  /** Umschalter über dem Diagramm: Durchschnitt (Standard) oder Peak. */
+  dayMode: DayMode = 'average';
+  /** Grad-Tabelle für die Beschriftung der Y-Achse in der Skala des Users. */
+  private grades: Grade[] = [];
   chartReady = false;
   private chart: Chart | null = null;
 
@@ -79,7 +86,8 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
     private userService: UserService,
     private areasService: AreasService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private gradeService: GradeService
   ) {}
 
   ngOnInit(): void {
@@ -92,6 +100,10 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
         this.user.preferredGradeScale = data.preferredGradeScale ?? 'french';
         this.user.memberSince         = data.memberSince;
 
+        this.gradeService.getGrades().subscribe({
+          next: (g) => { this.grades = g; this.buildChart(); },
+          error: () => { /* ohne Tabelle bleiben nur die Achsenbeschriftungen leer */ }
+        });
         this.loadStats();
         this.loadMyProgress();
         this.loadMyAppointments();
@@ -111,11 +123,11 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
         this.stats.totalAscents = s.totalClimbed ?? 0;
         this.stats.openProjects = s.openProjects ?? 0;
         this.stats.favoriteArea = s.favoriteArea ?? '-';
-        this.gradeProgression   = s.gradeProgression ?? [];
+        this.climbingDays       = s.climbingDays ?? [];
         this.areaVisits         = s.areaVisits ?? [];
         this.maxAreaVisits      = Math.max(1, ...this.areaVisits.map(v => v.visits));
 
-        // Das <canvas> existiert erst, nachdem @if(gradeProgression.length > 0)
+        // Das <canvas> existiert erst, nachdem @if(climbingDays.length > 0)
         // neu gerendert wurde. Wir warten daher einen Tick, bis Angular die
         // Änderung verarbeitet und @ViewChild('gradeChart') aufgelöst hat,
         // bevor wir versuchen den Chart darauf zu zeichnen.
@@ -227,26 +239,34 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
     return 'cc-grade ' + gradeColorClass(grade);
   }
 
+  /** Umschalten zwischen Durchschnitt und Peak (#253). */
+  setDayMode(mode: DayMode): void {
+    if (this.dayMode === mode) return;
+    this.dayMode = mode;
+    this.buildChart();
+  }
+
   private buildChart(): void {
-    if (!this.chartReady || this.gradeProgression.length === 0) return;
+    if (!this.chartReady || this.climbingDays.length === 0) return;
     if (!this.gradeChartRef?.nativeElement) return;
 
     if (this.chart) {
       this.chart.destroy();
     }
 
-    // Die Höhe eines Punkts ist der Rang des Grads (höher = schwerer). Beschriftet wird
-    // die Y-Achse genau an den Rängen, die vorkommen – mit dem Grad in der Skala des Users.
-    const gradeByRank = new Map(this.gradeProgression.map(p => [p.rank, p.grade]));
-    const ranks = [...gradeByRank.keys()];
+    // Höhe eines Punkts = Rang in der Grad-Tabelle (höher = schwerer); im Durchschnitt-Modus
+    // eine Kommazahl. Die Y-Achse ist an den ganzen Rängen mit dem Grad in der Skala des Users beschriftet.
+    const data = dayChart(this.climbingDays, this.dayMode);
+    const scale = this.user.preferredGradeScale || 'french';
+    const peak = this.dayMode === 'peak';
 
     this.chart = new Chart(this.gradeChartRef.nativeElement, {
       type: 'line',
       data: {
-        labels: this.gradeProgression.map(p => p.month),
+        labels: data.labels,
         datasets: [{
-          label: 'Höchster Grad',
-          data: this.gradeProgression.map(p => p.rank),
+          label: peak ? 'Höchster Grad' : 'Durchschnittsgrad',
+          data: data.values,
           borderColor: '#A8431B',
           backgroundColor: 'rgba(168, 67, 27, 0.08)',
           pointBackgroundColor: '#FFFDF8',
@@ -259,6 +279,15 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
         }]
       },
       options: {
+        // Im Peak-Modus öffnet ein Klick auf einen Punkt die Route mit dem höchsten Grad des Tages
+        onClick: (_event, elements) => {
+          const id = elements.length ? routeForPoint(this.climbingDays, this.dayMode, elements[0].index) : null;
+          if (id !== null) this.router.navigate(['/routes', id]);
+        },
+        onHover: (event, elements) => {
+          const target = event.native?.target as HTMLElement | undefined;
+          if (target) target.style.cursor = peak && elements.length ? 'pointer' : 'default';
+        },
         plugins: {
           tooltip: {
             backgroundColor: '#1C1A16',
@@ -267,7 +296,7 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
             padding: 10,
             cornerRadius: 8,
             callbacks: {
-              label: (ctx) => this.gradeProgression[ctx.dataIndex]?.grade ?? ''
+              label: (ctx) => data.tooltips[ctx.dataIndex] ?? ''
             }
           },
           legend: { display: false }
@@ -278,17 +307,15 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
             ticks: { color: '#6A6357', font: { family: "'Manrope', sans-serif", size: 12, weight: 700 } }
           },
           y: {
-            min: Math.min(...ranks) - 1,
-            max: Math.max(...ranks) + 1,
-            afterBuildTicks: (axis) => {
-              axis.ticks = ranks.map(value => ({ value }));
-            },
-            grid: { color: 'rgba(23, 21, 15, 0.06)' },
+            min: data.min,
+            max: data.max,
             ticks: {
+              stepSize: 1,
               color: '#6A6357',
               font: { family: "'Fraunces', serif", size: 15, style: 'italic' },
-              callback: (value) => gradeByRank.get(Number(value)) ?? ''
-            }
+              callback: (value) => rankLabel(Number(value), this.grades, scale)
+            },
+            grid: { color: 'rgba(23, 21, 15, 0.06)' }
           }
         }
       }

@@ -77,21 +77,34 @@ public static class UserEndpoints
             var ascents  = progresses.Where(p => p.Status != "Projekt").ToList();
             var projects = progresses.Where(p => p.Status == "Projekt").ToList();
 
-            // Grad-Entwicklung: höchster Rotpunkt-/Flash-/Onsight-Grad pro Monat
+            // Grad-Entwicklung pro Klettertag (#253): ein Tag = alle Begehungen dieses Datums.
+            // Projekte zählen nicht; eine Route, die am selben Tag mehrmals geklettert wurde, zählt einmal.
+            // Durchschnitt und Peak laufen über den Rang in der Grad-Tabelle (höher = schwerer).
             var targetScale = scale ?? "french";
-            var gradeProgression = ascents
+            var climbingDays = ascents
                 .Where(p => GradeConversionService.Rank(p.Route.Grade) >= 0)
-                .GroupBy(p => new { p.Date.Year, p.Date.Month })
-                .OrderBy(g => g.Key.Year).ThenBy(g => g.Key.Month)
+                .GroupBy(p => p.Date)
+                .OrderBy(g => g.Key)
                 .Select(g =>
                 {
-                    var best = g.OrderByDescending(p => GradeConversionService.Rank(p.Route.Grade)).First();
+                    var routes = g.Select(p => p.Route).DistinctBy(r => r.Id).ToList();
+                    var averageRank = routes.Average(r => GradeConversionService.Rank(r.Grade));
+                    var peak = routes
+                        .OrderByDescending(r => GradeConversionService.Rank(r.Grade))
+                        .ThenBy(r => r.Name)
+                        .First();
                     return new
                     {
-                        Month = $"{g.Key.Year:0000}-{g.Key.Month:00}",
-                        Grade = GradeConversionService.Convert(best.Route.Grade, targetScale),
-                        // Rang = Position in der Schwierigkeits-Reihenfolge, damit das Diagramm die Höhe richtig zeichnet
-                        Rank  = GradeConversionService.Rank(best.Route.Grade)
+                        Date          = g.Key.ToString("yyyy-MM-dd"),
+                        Routes        = routes.Count,
+                        // Kommazahl für die Höhe im Diagramm, dazu der nächstliegende Grad zum Anzeigen
+                        AverageRank   = Math.Round(averageRank, 2),
+                        AverageGrade  = GradeConversionService.Convert(
+                            GradeConversionService.GetGrades()[(int)Math.Round(averageRank)].French, targetScale),
+                        PeakRank      = GradeConversionService.Rank(peak.Grade),
+                        PeakGrade     = GradeConversionService.Convert(peak.Grade, targetScale),
+                        PeakRouteId   = peak.Id,
+                        PeakRouteName = peak.Name
                     };
                 })
                 .ToList();
@@ -121,7 +134,7 @@ public static class UserEndpoints
                 TotalClimbed     = ascents.Count,
                 OpenProjects     = projects.Count,
                 FavoriteArea     = favoriteArea,
-                GradeProgression = gradeProgression,
+                ClimbingDays     = climbingDays,
                 AreaVisits       = areaVisits
             });
         })
