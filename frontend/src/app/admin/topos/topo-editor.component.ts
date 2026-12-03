@@ -5,6 +5,7 @@ import { AdminService } from '../../../services/admin.service';
 import { Area, AreasService, ClimbingRoute, Sector } from '../../../services/areas.service';
 import { Grade, GradeService, gradeLabel } from '../../../services/grade.service';
 import { TopoImage, TopoService } from '../../../services/topo.service';
+import { uploadErrorMessage } from '../../shared/image-prepare';
 import { MAX_POINTS, MIN_POINTS, TopoPoint, clamp01, gradeColor, linePath, parsePoints } from '../../shared/topo-geometry';
 
 /** Breite der SVG-Zeichenfläche; die Höhe richtet sich nach dem Seitenverhältnis des Fotos. */
@@ -147,7 +148,7 @@ export class TopoEditorComponent implements OnInit {
         },
         error: () => { this.uploading = false; this.error = 'Wandfoto konnte nicht angelegt werden.'; }
       }),
-      error: () => { this.uploading = false; this.error = 'Upload fehlgeschlagen.'; }
+      error: err => { this.uploading = false; this.error = uploadErrorMessage(err, 'Upload fehlgeschlagen.'); }
     });
   }
 
