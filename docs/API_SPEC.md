@@ -36,6 +36,7 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 | DELETE | `/api/areas/{id}` | Admin | Gebiet samt Sektoren und Routen löschen |
 | GET | `/api/areas/{id}` | öffentlich | Ein Gebiet |
 | PUT | `/api/areas/{id}` | Admin | Gebiet bearbeiten |
+| GET | `/api/areas/{id}/weather` | öffentlich | Wetter jetzt + 7 Tage (Open-Meteo, 30 min zwischengespeichert); 204 ohne Koordinaten, 503 wenn nicht verfügbar (#348) |
 | GET | `/api/areas/{id}/appointments` | öffentlich | Termine eines Gebiets |
 | POST | `/api/areas/{id}/appointments` | angemeldet | Termin anlegen |
 | GET | `/api/areas/{id}/sectors` | öffentlich | Sektoren eines Gebiets |

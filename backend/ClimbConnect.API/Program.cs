@@ -89,6 +89,9 @@ if (!builder.Environment.IsDevelopment() && !builder.Environment.IsEnvironment("
 }
 
 builder.Services.AddSingleton<JwtService>();
+// Wetter beim Gebiet (#348): Open-Meteo, Ergebnis 30 Minuten zwischengespeichert
+builder.Services.AddHttpClient<IWeatherSource, OpenMeteoSource>(c => c.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddSingleton<WeatherService>();
 // E-Mail-Bestätigung (#243): Versand über Brevo, wenn ein API-Schlüssel gesetzt ist – sonst nur ins Log
 builder.Services.AddSingleton<IEmailDomainChecker, DnsEmailDomainChecker>();
 if (!string.IsNullOrWhiteSpace(builder.Configuration["Brevo:ApiKey"]))
