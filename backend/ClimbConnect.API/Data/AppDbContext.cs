@@ -24,6 +24,7 @@ public class AppDbContext : DbContext
     public DbSet<PostReport>      PostReports      => Set<PostReport>();
     public DbSet<TopoImage>       TopoImages       => Set<TopoImage>();
     public DbSet<FavoriteArea>    FavoriteAreas    => Set<FavoriteArea>();
+    public DbSet<ClimbingSession> ClimbingSessions => Set<ClimbingSession>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -41,6 +42,16 @@ public class AppDbContext : DbContext
             .HasOne(f => f.Area).WithMany()
             .HasForeignKey(f => f.AreaId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<FavoriteArea>().Property(f => f.CreatedAtUtc).HasConversion(v => v, v => AsUtc(v));
+
+        // Vergangene Sessions (#242): gehören einem User, verschwinden mit seinem Konto
+        modelBuilder.Entity<ClimbingSession>()
+            .HasOne<User>().WithMany()
+            .HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<ClimbingSession>().HasIndex(s => s.UserId);
+        modelBuilder.Entity<ClimbingSession>().Property(s => s.Date).HasConversion(v => v, v => AsUtc(v));
+        modelBuilder.Entity<ClimbingSession>().Property(s => s.ArchivedAtUtc).HasConversion(v => v, v => AsUtc(v));
+        modelBuilder.Entity<AppointmentUser>().Property(au => au.CheckedOutAtUtc)
+            .HasConversion(v => v, v => v == null ? null : AsUtc(v.Value));
 
         // Termine sind in UTC gespeichert. SQLite kennt keine Zeitzonen und liefert die Zeit ohne
         // Angabe zurück; so wird sie wieder als UTC markiert und im JSON mit "Z" ausgegeben.

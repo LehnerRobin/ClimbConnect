@@ -41,10 +41,19 @@ public static class AreaEndpoints
             var areaIds = areas.Select(a => a.Id).ToList();
             var appointments = await db.Appointments
                 .Where(a => areaIds.Contains(a.AreaId) && a.Date >= todayStartUtc && a.Date < weekEndUtc)
-                .Select(a => new { a.AreaId, a.Date, People = a.AppointmentUsers.Count })
+                .Select(a => new
+                {
+                    a.AreaId, a.Date,
+                    People  = a.AppointmentUsers.Count,
+                    // Noch nicht ausgecheckt (#242)
+                    Present = a.AppointmentUsers.Count(au => au.CheckedOutAtUtc == null)
+                })
                 .ToListAsync();
 
             var today    = appointments.Where(ap => ap.Date < todayEndUtc).ToList();
+            // Läuft gerade = heute schon gestartet (#242)
+            var nowUtc   = DateTime.UtcNow;
+            var running  = today.Where(ap => ap.Date <= nowUtc).ToList();
             var nextWeek = appointments.Where(ap => ap.Date >= todayEndUtc).ToList();
 
             var result = areas.Select(a => new
@@ -52,6 +61,8 @@ public static class AreaEndpoints
                 a.Id, a.Name, a.Location, a.Description, a.ImageUrl, a.Latitude, a.Longitude, a.CreatedAtUtc,
                 TodayVisitors        = today.Where(ap => ap.AreaId == a.Id).Sum(ap => ap.People),
                 TodayAppointments    = today.Count(ap => ap.AreaId == a.Id),
+                // "Jetzt dort": Teilnehmer laufender Termine, die noch nicht ausgecheckt haben (#242)
+                NowVisitors          = running.Where(ap => ap.AreaId == a.Id).Sum(ap => ap.Present),
                 // Leute, die in den nächsten 7 Tagen (ab morgen) kommen wollen (#239)
                 NextWeekVisitors     = nextWeek.Where(ap => ap.AreaId == a.Id).Sum(ap => ap.People),
                 NextWeekAppointments = nextWeek.Count(ap => ap.AreaId == a.Id)

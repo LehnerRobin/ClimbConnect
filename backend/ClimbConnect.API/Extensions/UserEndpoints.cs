@@ -141,6 +141,31 @@ public static class UserEndpoints
         .WithName("GetUserStats")
         .WithTags("Users");
 
+        // Eigene vergangene Sessions (#242) – nur für den User selbst, neueste zuerst
+        app.MapGet("/api/users/me/sessions", async (string? scale, ClaimsPrincipal user, AppDbContext db) =>
+        {
+            if (user.GetUserId() is not int userId)
+                return Results.Unauthorized();
+
+            var targetScale = scale ?? "french";
+            var sessions = await db.ClimbingSessions
+                .Where(s => s.UserId == userId)
+                .OrderByDescending(s => s.Date)
+                .ToListAsync();
+
+            return Results.Ok(sessions.Select(s => new
+            {
+                s.Id, s.Title, s.AreaId, s.AreaName, s.Date, s.MeetingPoint, s.Description,
+                s.ParticipantCount,
+                Participants = s.ParticipantNames.Split(", ", StringSplitOptions.RemoveEmptyEntries),
+                AverageGrade = GradeConversionService.Convert(s.AverageGrade, targetScale),
+                s.WasCreator, s.CheckedOut
+            }));
+        })
+        .WithName("GetMySessions")
+        .WithTags("Users")
+        .RequireAuthorization("User");
+
         // Öffentliches Profil: letzte Begehungen
         app.MapGet("/api/users/{id:int}/profile", async (int id, string? scale, AppDbContext db) =>
         {
@@ -303,6 +328,7 @@ public static class UserEndpoints
         db.Appointments.RemoveRange(db.Appointments.Where(a => a.CreatedByUserId == userId));
         db.Progresses.RemoveRange(db.Progresses.Where(p => p.UserId == userId));
         db.FavoriteAreas.RemoveRange(db.FavoriteAreas.Where(f => f.UserId == userId));
+        db.ClimbingSessions.RemoveRange(db.ClimbingSessions.Where(s => s.UserId == userId));
         db.Feedback.RemoveRange(feedback);
         db.Reports.RemoveRange(reports);
         db.Users.Remove(await db.Users.FirstAsync(u => u.Id == userId));

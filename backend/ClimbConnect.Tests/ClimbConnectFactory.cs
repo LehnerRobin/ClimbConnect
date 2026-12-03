@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ClimbConnect.API.Data;
+using ClimbConnect.API.Services;
 
 namespace ClimbConnect.Tests;
 
@@ -33,6 +34,11 @@ public class ClimbConnectFactory : WebApplicationFactory<Program>
                 .Where(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>))
                 .ToList();
             foreach (var d in toRemove) services.Remove(d);
+
+            // Kein automatisches Löschen vergangener Termine während der Tests (#242) –
+            // die Tests rufen AppointmentArchiveService.ArchiveEndedAsync gezielt selbst auf
+            var archiver = services.Where(d => d.ImplementationType == typeof(AppointmentArchiveService)).ToList();
+            foreach (var d in archiver) services.Remove(d);
 
             // In-Memory-Datenbank mit fixem Namen für diese Factory-Instanz
             services.AddDbContext<AppDbContext>(options =>
