@@ -1,0 +1,87 @@
+@if (current; as t) {
+  <figure class="topo">
+
+    @if (topos.length > 1) {
+      <div class="topo-pager">
+        <button type="button" class="pager-btn" (click)="step(-1)" aria-label="Vorheriges Wandfoto">←</button>
+        <span class="pager-label">{{ t.title || 'Wandfoto' }} · {{ index + 1 }}/{{ topos.length }}</span>
+        <button type="button" class="pager-btn" (click)="step(1)" aria-label="Nächstes Wandfoto">→</button>
+      </div>
+    }
+
+    <div class="topo-stage" (click)="clearSelection()">
+      <img #img [src]="t.imageUrl" [alt]="'Wandfoto ' + (t.title || '') + ' mit eingezeichneten Routen'"
+           (load)="onImageLoad(img)">
+
+      <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" preserveAspectRatio="none" aria-hidden="false"
+           role="group" aria-label="Eingezeichnete Routen">
+        @for (route of drawOrder; track route.routeId) {
+          @let s = start(route);
+          @let e = top(route);
+          @let c = color(route);
+          @let g = gradeText(route);
+          @let bw = badgeWidth(g);
+          @let by = startBadgeY(route);
+          @let tx = topBadgeX(route);
+          <g class="route" [class.active]="route.routeId === activeRouteId" [class.dim]="isDimmed(route)"
+             tabindex="0" role="button" [attr.aria-label]="ariaLabel(route)"
+             [attr.aria-pressed]="route.routeId === selectedRouteId"
+             (mouseenter)="hoveredRouteId = route.routeId" (mouseleave)="hoveredRouteId = null"
+             (focus)="hoveredRouteId = route.routeId" (blur)="hoveredRouteId = null"
+             (click)="select(route, $event)" (keydown.enter)="select(route, $event)"
+             (keydown.space)="select(route, $event)">
+
+            <!-- Breiter, unsichtbarer Strich: macht die Linie am Handy gut antippbar -->
+            <path class="hit" [attr.d]="path(route)" [attr.stroke-width]="22 * unit" />
+            <!-- Heller Rand, damit die Linie auf dunklem und hellem Fels sichtbar ist -->
+            <path class="halo" [attr.d]="path(route)" [attr.stroke-width]="7 * unit" />
+            <path class="line" [attr.d]="path(route)" [attr.stroke]="c" [attr.stroke-width]="3.5 * unit" />
+
+            <!-- Top (Umlenker): Ring und helle Plakette mit dem Grad -->
+            <circle class="halo" [attr.cx]="e.x" [attr.cy]="e.y" [attr.r]="7 * unit" [attr.stroke-width]="6 * unit" />
+            <circle class="ring" [attr.cx]="e.x" [attr.cy]="e.y" [attr.r]="7 * unit"
+                    [attr.stroke]="c" [attr.stroke-width]="3 * unit" />
+            <rect class="top-badge" [attr.x]="tx" [attr.y]="e.y - 10 * unit" [attr.width]="bw"
+                  [attr.height]="20 * unit" [attr.rx]="4 * unit" [attr.stroke]="c" [attr.stroke-width]="1.5 * unit" />
+            <text class="top-text" [attr.x]="tx + bw / 2" [attr.y]="e.y" [attr.font-size]="13 * unit">{{ g }}</text>
+
+            <!-- Start (Einstieg): gefüllte Plakette mit dem Grad, darunter die Nummer -->
+            <rect class="start-badge" [attr.x]="s.x - bw / 2" [attr.y]="by" [attr.width]="bw"
+                  [attr.height]="20 * unit" [attr.rx]="4 * unit" [attr.fill]="c" />
+            <text class="start-text" [attr.x]="s.x" [attr.y]="by + 10 * unit" [attr.font-size]="13 * unit">{{ g }}</text>
+            <text class="number" [attr.x]="s.x" [attr.y]="by + 33 * unit" [attr.font-size]="12 * unit"
+                  [attr.stroke-width]="3 * unit">{{ route.number }}</text>
+
+            @if (showCommunityGrade(route)) {
+              <text class="community" [attr.x]="s.x + bw / 2 + 5 * unit" [attr.y]="by + 10 * unit"
+                    [attr.font-size]="12 * unit" [attr.stroke-width]="3 * unit">· {{ route.communityGrade }}</text>
+            }
+          </g>
+        }
+      </svg>
+    </div>
+
+    <figcaption class="topo-info" aria-live="polite">
+      @if (activeRoute; as r) {
+        <span class="info-number">{{ r.number }}</span>
+        <span class="info-main">
+          <strong>{{ r.name }}</strong>
+          <small>
+            Grad {{ gradeText(r) }}
+            @if (r.communityGrade) { · gefühlt {{ r.communityGrade }} }
+          </small>
+        </span>
+        @if (showRouteLinks && r.routeId !== currentRouteId) {
+          <a class="cc-btn cc-btn-outline cc-btn-sm info-link" [routerLink]="['/routes', r.routeId]">Zur Route →</a>
+        }
+      } @else if (visibleRoutes.length === 0) {
+        <span class="cc-small">Auf diesem Wandfoto ist noch keine Route eingezeichnet.</span>
+      } @else {
+        <span class="cc-small">
+          Tippe auf eine Linie, um die Route hervorzuheben. Die Linien sind eine Orientierung, keine Sicherheitsangabe.
+        </span>
+      }
+    </figcaption>
+
+  </figure>
+}

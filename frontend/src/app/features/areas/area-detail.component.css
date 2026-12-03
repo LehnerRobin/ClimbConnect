@@ -134,6 +134,9 @@
 
 .routes-box { padding: 8px 24px 20px; }
 
+/* Topo über der Routenliste (#307) */
+.sector-topo { margin: 8px 0 16px; }
+
 .mini-loading {
   display: flex;
   align-items: center;

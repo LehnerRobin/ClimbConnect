@@ -96,8 +96,14 @@
                       } @else if (sector.routes.length === 0) {
                         <p class="cc-small">Keine Routen vorhanden.</p>
                       } @else {
+                        @if (sector.topos.length > 0) {
+                          <app-topo-viewer class="sector-topo" [topos]="sector.topos" [scale]="gradeScale"
+                                           [grades]="grades" [highlightedRouteId]="sector.highlightedRouteId" />
+                        }
                         @for (route of sector.routes; track route.id; let ri = $index) {
-                          <a class="route-row" [routerLink]="['/routes', route.id]">
+                          <a class="route-row" [routerLink]="['/routes', route.id]"
+                             (mouseenter)="highlightOnTopo(sector, route)" (mouseleave)="sector.highlightedRouteId = null"
+                             (focus)="highlightOnTopo(sector, route)" (blur)="sector.highlightedRouteId = null">
                             <span class="route-index">{{ pad(ri + 1) }}</span>
                             <span class="route-main">
                               <strong>{{ route.name }}<app-route-badges [warningSeverity]="route.warningSeverity" [hasTopoLine]="route.hasTopoLine" /></strong>

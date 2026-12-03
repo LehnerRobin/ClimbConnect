@@ -54,6 +54,26 @@
     <div class="cc-wrap cc-main">
       <div class="cards">
 
+        <!-- Topo (#307): erst nur diese Linie, auf Wunsch das ganze Sektor-Topo mit der Route hervorgehoben -->
+        @if (topos.length > 0) {
+          <section class="cc-card cc-stack card topo-card" aria-labelledby="topo-title">
+            <div class="topo-head">
+              <div>
+                <p class="cc-eyebrow">Topo · {{ route.sectorName }}</p>
+                <h2 id="topo-title" class="cc-h3 card-title">Wo die Route verläuft</h2>
+              </div>
+              <button type="button" class="cc-btn-outline cc-btn-sm" (click)="toggleWholeSector()"
+                      [attr.aria-pressed]="showWholeSector">
+                {{ showWholeSector ? 'Nur diese Route' : 'Ganzes Sektor-Topo' }}
+              </button>
+            </div>
+            <app-topo-viewer [topos]="topos" [scale]="gradeScale" [grades]="grades"
+                             [onlyRouteId]="showWholeSector ? null : routeId"
+                             [highlightedRouteId]="showWholeSector ? routeId : null"
+                             [showRouteLinks]="showWholeSector" [currentRouteId]="routeId" />
+          </section>
+        }
+
         <!-- Sicherheitsmeldungen zur Route, ihrem Sektor und dem Gebiet (#224) -->
         <app-safety-reports class="card" [routeId]="routeId" />
 

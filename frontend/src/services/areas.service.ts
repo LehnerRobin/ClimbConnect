@@ -45,6 +45,8 @@ export interface ClimbingRoute {
   description?: string | null;
   /** Route ist auf einem Wandfoto eingezeichnet (#317). */
   hasTopoLine?: boolean;
+  /** Wandfoto, auf dem die Route eingezeichnet ist – nur bei GET /api/routes/{id} dabei (#306). */
+  topoImageId?: number | null;
   /** Höchster Schweregrad der freigegebenen Warnungen an der Route, sonst null (#317). */
   warningSeverity?: 'Low' | 'Medium' | 'High' | null;
 }
