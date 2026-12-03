@@ -11,7 +11,9 @@ public static class AuthEndpoints
 {
     public static void MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/api/auth/register", async (RegisterDto dto, AppDbContext db, JwtService jwt) =>
+        app.MapPost("/api/auth/register", async (RegisterDto dto, AppDbContext db, JwtService jwt,
+            IEmailDomainChecker domains, IEmailSender mail, IConfiguration config, HttpRequest request,
+            ILogger<Program> logger) =>
         {
             if (string.IsNullOrWhiteSpace(dto.Username) || string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.Password))
                 return Results.BadRequest(new { error = "Username, Email und Passwort sind erforderlich" });
@@ -25,6 +27,11 @@ public static class AuthEndpoints
             if (await db.Users.AnyAsync(u => u.Username == dto.Username))
                 return Results.Conflict(new { error = "Username bereits vergeben", field = "username" });
 
+            // Kann die Domain überhaupt Mails empfangen? Fängt Tippfehler wie "gmial.com" ab (#243)
+            var domain = dto.Email.Trim().Split('@').Last();
+            if (!await domains.CanReceiveMailAsync(domain))
+                return Results.BadRequest(new { error = $"Die Domain „{domain}“ kann keine E-Mails empfangen – Tippfehler?", field = "email" });
+
             var user = new User
             {
                 Username     = dto.Username.Trim(),
@@ -33,10 +40,21 @@ public static class AuthEndpoints
                 Role         = "user"
             };
 
+            if (!EmailVerification.IsRequired(config))
+            {
+                db.Users.Add(user);
+                await db.SaveChangesAsync();
+                return Results.Ok(new { token = jwt.GenerateToken(user), user.Id, user.Username, user.Email, user.Role });
+            }
+
+            // Konto erst nach Klick auf den Link aktiv (#243) – deshalb hier noch kein Token
+            user.EmailConfirmed = false;
+            var confirmToken = EmailVerification.NewToken(user, DateTime.UtcNow);
             db.Users.Add(user);
             await db.SaveChangesAsync();
 
-            return Results.Ok(new { token = jwt.GenerateToken(user), user.Id, user.Username, user.Email, user.Role });
+            var emailSent = await TrySendAsync(mail, user, confirmToken, EmailVerification.PublicUrl(config, request), logger);
+            return Results.Ok(new { confirmationRequired = true, user.Email, emailSent });
         })
         .WithName("Register")
         .WithTags("Auth")
@@ -51,10 +69,75 @@ public static class AuthEndpoints
             if (user is null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
                 return Results.Unauthorized();
 
+            // Erst nach dem Passwort prüfen – sonst verrät die Antwort, welche Adressen registriert sind
+            if (!user.EmailConfirmed)
+                return Results.Json(new
+                {
+                    error = "Bitte bestätige zuerst deine E-Mail-Adresse – schau in dein Postfach (auch im Spam-Ordner).",
+                    code  = "email_not_confirmed"
+                }, statusCode: StatusCodes.Status403Forbidden);
+
             return Results.Ok(new { token = jwt.GenerateToken(user), user.Id, user.Username, user.Email, user.Role });
         })
         .WithName("Login")
         .WithTags("Auth")
         .RequireRateLimiting(RateLimitPolicies.Auth);
+
+        // Link aus der Bestätigungs-Mail (#243): bestätigt die Adresse und meldet direkt an
+        app.MapPost("/api/auth/confirm-email", async (ConfirmEmailDto dto, AppDbContext db, JwtService jwt) =>
+        {
+            var hash = EmailVerification.Hash(dto.Token.Trim());
+            var user = await db.Users.FirstOrDefaultAsync(u => u.EmailConfirmationTokenHash == hash);
+            if (user is null)
+                return Results.BadRequest(new { error = "Der Link ist ungültig oder wurde schon benutzt.", code = "invalid" });
+            if (user.EmailConfirmationExpiresUtc < DateTime.UtcNow)
+                return Results.BadRequest(new { error = "Der Link ist abgelaufen. Fordere einen neuen an.", code = "expired", user.Email });
+
+            user.EmailConfirmed              = true;
+            user.EmailConfirmationTokenHash  = null;
+            user.EmailConfirmationExpiresUtc = null;
+            await db.SaveChangesAsync();
+
+            return Results.Ok(new { token = jwt.GenerateToken(user), user.Id, user.Username, user.Email, user.Role });
+        })
+        .WithName("ConfirmEmail")
+        .WithTags("Auth")
+        .RequireRateLimiting(RateLimitPolicies.Auth);
+
+        // Bestätigungs-Mail erneut senden (#243). Antwortet immer gleich, damit man damit
+        // nicht herausfinden kann, welche Adressen registriert sind.
+        app.MapPost("/api/auth/resend-confirmation", async (ResendConfirmationDto dto, AppDbContext db,
+            IEmailSender mail, IConfiguration config, HttpRequest request, ILogger<Program> logger) =>
+        {
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Email == dto.Email.ToLower().Trim());
+            if (user is { EmailConfirmed: false })
+            {
+                var token = EmailVerification.NewToken(user, DateTime.UtcNow);
+                await db.SaveChangesAsync();
+                await TrySendAsync(mail, user, token, EmailVerification.PublicUrl(config, request), logger);
+            }
+            return Results.Ok(new { message = "Falls ein unbestätigtes Konto mit dieser Adresse existiert, ist eine neue E-Mail unterwegs." });
+        })
+        .WithName("ResendConfirmation")
+        .WithTags("Auth")
+        .RequireRateLimiting(RateLimitPolicies.Auth);
+    }
+
+    /// <summary>
+    /// Bestätigungs-Mail schicken; ein Fehler beim Versand bricht die Registrierung nicht ab –
+    /// man kann die Mail ja erneut anfordern.
+    /// </summary>
+    private static async Task<bool> TrySendAsync(IEmailSender mail, User user, string token, string publicUrl, ILogger logger)
+    {
+        try
+        {
+            await EmailVerification.SendAsync(mail, user, token, publicUrl);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Bestätigungs-Mail an User {UserId} konnte nicht verschickt werden.", user.Id);
+            return false;
+        }
     }
 }

@@ -13,88 +13,103 @@
         <span class="cc-hand auth-note" aria-hidden="true">los geht’s!</span>
         <h2 class="cc-h2 auth-title">Registrieren</h2>
 
-        <form
-          class="auth-form"
-          novalidate
-          (submit)="register(username.value, email.value, password.value, confirmPassword.value); $event.preventDefault()">
-
-          <div class="cc-field">
-            <label for="username">Benutzername</label>
-            <input
-              id="username"
-              class="cc-input"
-              #username
-              type="text"
-              placeholder="Dein Benutzername"
-              autocomplete="username"
-              [class.invalid]="fieldErrors.username">
-            @if (fieldErrors.username) {
-              <small class="field-error">{{ fieldErrors.username }}</small>
+        @if (pendingEmail) {
+          <!-- Nach der Registrierung (#243): erst die E-Mail bestätigen -->
+          <div class="confirm-pending" role="status">
+            <p><strong>Fast geschafft!</strong></p>
+            @if (emailSent) {
+              <p>Wir haben dir eine E-Mail an <strong>{{ pendingEmail }}</strong> geschickt. Klick auf den Link darin,
+                um dein Konto zu aktivieren. Der Link gilt 24 Stunden – schau auch im Spam-Ordner nach.</p>
+            } @else {
+              <p>Dein Konto ist angelegt, aber die Bestätigungs-E-Mail an <strong>{{ pendingEmail }}</strong>
+                konnte gerade nicht verschickt werden. Versuch es gleich noch einmal:</p>
             }
+            <app-resend-confirmation [email]="pendingEmail" />
           </div>
+        } @else {
+          <form
+            class="auth-form"
+            novalidate
+            (submit)="register(username.value, email.value, password.value, confirmPassword.value); $event.preventDefault()">
 
-          <div class="cc-field">
-            <label for="email">E-Mail</label>
-            <input
-              id="email"
-              class="cc-input"
-              #email
-              type="email"
-              placeholder="deine.email@example.com"
-              autocomplete="email"
-              [class.invalid]="fieldErrors.email">
-            @if (fieldErrors.email) {
-              <small class="field-error">{{ fieldErrors.email }}</small>
-            }
-          </div>
-
-          <div class="cc-field">
-            <label for="password">Passwort</label>
-            <input
-              id="password"
-              class="cc-input"
-              #password
-              type="password"
-              placeholder="Mindestens 8 Zeichen"
-              autocomplete="new-password"
-              [class.invalid]="fieldErrors.password">
-            @if (fieldErrors.password) {
-              <small class="field-error">{{ fieldErrors.password }}</small>
-            }
-          </div>
-
-          <div class="cc-field">
-            <label for="confirmPassword">Passwort wiederholen</label>
-            <input
-              id="confirmPassword"
-              class="cc-input"
-              #confirmPassword
-              type="password"
-              placeholder="Passwort erneut eingeben"
-              autocomplete="new-password"
-              [class.invalid]="fieldErrors.confirmPassword">
-            @if (fieldErrors.confirmPassword) {
-              <small class="field-error">{{ fieldErrors.confirmPassword }}</small>
-            }
-          </div>
-
-          @if (errorMessage) {
-            <div class="cc-msg cc-msg-error" role="alert">
-              {{ errorMessage }}
+            <div class="cc-field">
+              <label for="username">Benutzername</label>
+              <input
+                id="username"
+                class="cc-input"
+                #username
+                type="text"
+                placeholder="Dein Benutzername"
+                autocomplete="username"
+                [class.invalid]="fieldErrors.username">
+              @if (fieldErrors.username) {
+                <small class="field-error">{{ fieldErrors.username }}</small>
+              }
             </div>
-          }
 
-          <button type="submit" class="cc-btn auth-button">
-            Konto erstellen
-          </button>
+            <div class="cc-field">
+              <label for="email">E-Mail</label>
+              <input
+                id="email"
+                class="cc-input"
+                #email
+                type="email"
+                placeholder="deine.email@example.com"
+                autocomplete="email"
+                [class.invalid]="fieldErrors.email">
+              @if (fieldErrors.email) {
+                <small class="field-error">{{ fieldErrors.email }}</small>
+              }
+            </div>
 
-          <!-- Hinweis auf die Datenschutzerklärung (#231) -->
-          <p class="auth-privacy">
-            Mit der Registrierung speichern wir Benutzername, E-Mail-Adresse und was du einträgst –
-            mehr dazu in der <a routerLink="/datenschutz">Datenschutzerklärung</a>.
-          </p>
+            <div class="cc-field">
+              <label for="password">Passwort</label>
+              <input
+                id="password"
+                class="cc-input"
+                #password
+                type="password"
+                placeholder="Mindestens 8 Zeichen"
+                autocomplete="new-password"
+                [class.invalid]="fieldErrors.password">
+              @if (fieldErrors.password) {
+                <small class="field-error">{{ fieldErrors.password }}</small>
+              }
+            </div>
 
-        </form>
+            <div class="cc-field">
+              <label for="confirmPassword">Passwort wiederholen</label>
+              <input
+                id="confirmPassword"
+                class="cc-input"
+                #confirmPassword
+                type="password"
+                placeholder="Passwort erneut eingeben"
+                autocomplete="new-password"
+                [class.invalid]="fieldErrors.confirmPassword">
+              @if (fieldErrors.confirmPassword) {
+                <small class="field-error">{{ fieldErrors.confirmPassword }}</small>
+              }
+            </div>
+
+            @if (errorMessage) {
+              <div class="cc-msg cc-msg-error" role="alert">
+                {{ errorMessage }}
+              </div>
+            }
+
+            <button type="submit" class="cc-btn auth-button">
+              Konto erstellen
+            </button>
+
+            <!-- Hinweis auf die Datenschutzerklärung (#231) -->
+            <p class="auth-privacy">
+              Mit der Registrierung speichern wir Benutzername, E-Mail-Adresse und was du einträgst –
+              mehr dazu in der <a routerLink="/datenschutz">Datenschutzerklärung</a>.
+            </p>
+
+          </form>
+        }
 
         <p class="auth-switch">
           Du hast schon ein Konto?

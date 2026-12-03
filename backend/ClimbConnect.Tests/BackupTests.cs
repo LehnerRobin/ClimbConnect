@@ -3,10 +3,12 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using ClimbConnect.API.Data;
+using ClimbConnect.API.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ClimbConnect.Tests;
@@ -23,10 +25,20 @@ public class SqliteFactory : WebApplicationFactory<Program>
     {
         builder.UseSetting("RateLimit:AuthPermitLimit", "10000");
         builder.UseSetting("Storage:UploadsPath", Path.Combine(TempDir, "uploads"));
+        // Wie ClimbConnectFactory: E-Mail-Bestätigung aus, kein Versand, kein DNS (#243)
+        builder.ConfigureAppConfiguration(config => config.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["EmailVerification:Required"] = "false"
+        }));
         builder.ConfigureServices(services =>
         {
             var toRemove = services.Where(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>)).ToList();
             foreach (var d in toRemove) services.Remove(d);
+            foreach (var d in services.Where(d => d.ServiceType == typeof(IEmailSender) || d.ServiceType == typeof(IEmailDomainChecker)
+                                               || d.ImplementationType == typeof(AppointmentArchiveService)).ToList())
+                services.Remove(d);
+            services.AddSingleton<IEmailSender>(new FakeEmailSender());
+            services.AddSingleton<IEmailDomainChecker>(new FakeDomainChecker([]));
             services.AddDbContext<AppDbContext>(o =>
                 o.UseSqlite($"Data Source={Path.Combine(TempDir, "test.db")};Pooling=False"));
         });

@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../../../services/auth.service';
+import { AuthService, needsConfirmation } from '../../../../services/auth.service';
+import { ResendConfirmationComponent } from '../resend-confirmation.component';
 import { PageBandComponent } from '../../../shared/page-band.component';
 
 /** Einfache Prüfung auf das Format name@domain.tld */
@@ -18,7 +19,7 @@ interface FieldErrors {
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [RouterLink, PageBandComponent],
+  imports: [RouterLink, PageBandComponent, ResendConfirmationComponent],
   templateUrl: './register.component.html',
   styleUrl: '../auth.css'
 })
@@ -27,6 +28,11 @@ export class RegisterComponent {
   /** Allgemeine Meldung über dem Button (z. B. Server nicht erreichbar). */
   errorMessage = '';
   fieldErrors: FieldErrors = {};
+
+  /** Nach der Registrierung: an diese Adresse ging der Bestätigungs-Link (#243). */
+  pendingEmail = '';
+  /** false, wenn der Versand fehlgeschlagen ist. */
+  emailSent = true;
 
   constructor(
     private authService: AuthService,
@@ -65,7 +71,15 @@ export class RegisterComponent {
     if (Object.keys(errors).length > 0) return;
 
     this.authService.register({ username, email, password }).subscribe({
-      next: () => this.router.navigate(['/home']),
+      next: (response) => {
+        if (needsConfirmation(response)) {
+          // Konto angelegt, aber erst nach Klick auf den Link aktiv (#243)
+          this.pendingEmail = response.email;
+          this.emailSent = response.emailSent;
+        } else {
+          this.router.navigate(['/home']);
+        }
+      },
       error: (error: HttpErrorResponse) => {
         const message: string | undefined = error.error?.error;
         const field: string | undefined = error.error?.field;

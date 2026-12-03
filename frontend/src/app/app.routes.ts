@@ -109,6 +109,11 @@ export const routes: Routes = [
   },
 
   {
+    // Link aus der Bestätigungs-Mail (#243)
+    path: 'confirm-email',
+    loadComponent: () => import('./features/auth/confirm-email/confirm-email.component').then(m => m.ConfirmEmailComponent)
+  },
+  {
     path: 'register',
     loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent)
   },
