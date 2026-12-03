@@ -1,0 +1,99 @@
+<section class="cc-card cc-stack reports-card" aria-labelledby="reports-title">
+  <div class="cc-section-head">
+    <div>
+      <p class="cc-eyebrow">Sicherheit</p>
+      <h2 id="reports-title" class="cc-h3 reports-title">Sicherheits<em>meldungen</em></h2>
+    </div>
+    @if (isLoggedIn) {
+      <button type="button" class="cc-btn-outline cc-btn-sm" (click)="toggleForm()">
+        {{ showForm ? 'Abbrechen' : 'Problem melden' }}
+      </button>
+    }
+  </div>
+
+  @if (sent) {
+    <p class="cc-msg cc-msg-success" role="status">
+      Danke! Wir prüfen deine Meldung und zeigen sie danach als Warnung an.
+    </p>
+  }
+
+  @if (showForm) {
+    <div class="report-form">
+      @if (areaId && !routeId && sectors.length > 0) {
+        <div class="cc-field">
+          <label for="report-target">Betrifft</label>
+          <select id="report-target" class="cc-input" [(ngModel)]="target">
+            <option value="area">Das ganze Gebiet</option>
+            @for (sector of sectors; track sector.id) {
+              <option [value]="'' + sector.id">Sektor {{ sector.name }}</option>
+            }
+          </select>
+        </div>
+      }
+      <div class="cc-field">
+        <label for="report-text">Was ist das Problem?</label>
+        <textarea id="report-text" class="cc-input" maxlength="2000" [(ngModel)]="text"
+                  placeholder="z. B. lockerer Griff in der 2. Hakenreihe, Steinschlag am Zustieg …"></textarea>
+      </div>
+      <div class="cc-field">
+        <label for="report-severity">Schweregrad</label>
+        <select id="report-severity" class="cc-input" [(ngModel)]="severity">
+          <option value="Low">Niedrig – Hinweis</option>
+          <option value="Medium">Mittel – Vorsicht</option>
+          <option value="High">Hoch – Gefahr</option>
+        </select>
+      </div>
+      <label class="file-field">
+        <span>Foto anhängen (optional)</span>
+        <input type="file" accept="image/*" (change)="onPhotoSelected($event)">
+      </label>
+      <p class="cc-small">Das Team prüft jede Meldung, bevor sie öffentlich angezeigt wird.</p>
+      @if (error) { <p class="cc-msg cc-msg-error" role="alert">{{ error }}</p> }
+      <button type="button" class="cc-btn-dark form-submit" (click)="submit()" [disabled]="sending || !text.trim()">
+        {{ sending ? 'Wird gesendet …' : 'Meldung abschicken' }}
+      </button>
+    </div>
+  }
+
+  @if (loadError) {
+    <p class="cc-msg cc-msg-error" role="alert">{{ loadError }}</p>
+  } @else if (warnings.length === 0) {
+    <p class="cc-small">Keine bekannten Probleme.</p>
+  }
+
+  @for (report of warnings; track report.id) {
+    <article class="report-item" [class]="severityClass(report.severity)">
+      <span class="report-severity-badge">⚠ {{ severityLabel(report.severity) }}</span>
+      <div class="report-body">
+        @if (targetLabel(report); as label) {
+          @if (report.target?.type === 'route' && !routeId) {
+            <a class="report-target" [routerLink]="['/routes', report.target!.id]">{{ label }}</a>
+          } @else {
+            <span class="report-target">{{ label }}</span>
+          }
+        }
+        <p class="report-text">{{ report.text }}</p>
+        @if (report.photoUrl) {
+          <img [src]="report.photoUrl" alt="Foto zur Meldung" class="report-photo" loading="lazy">
+        }
+        <small>Geprüft am {{ (report.reviewedAtUtc ?? report.createdAtUtc) | date:'dd.MM.yyyy' }}</small>
+      </div>
+    </article>
+  }
+
+  @if (pending.length > 0) {
+    <div class="pending">
+      <p class="cc-eyebrow">Deine Meldungen</p>
+      @for (report of pending; track report.id) {
+        <article class="report-item report-pending">
+          <span class="report-severity-badge">Wird geprüft</span>
+          <div class="report-body">
+            @if (targetLabel(report); as label) { <span class="report-target">{{ label }}</span> }
+            <p class="report-text">{{ report.text }}</p>
+            <small>Gemeldet am {{ report.createdAtUtc | date:'dd.MM.yyyy' }} · nur für dich sichtbar</small>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

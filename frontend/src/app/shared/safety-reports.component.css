@@ -1,0 +1,105 @@
+/* Sicherheitsmeldungen (#224) – gemeinsame Karte für Gebiets- und Routenseite.
+   Gemeinsame Bausteine (cc-…) kommen aus src/design.css. */
+
+:host { display: block; min-width: 0; }
+
+.reports-card { gap: 20px; }
+
+.reports-title { font-size: 34px; }
+
+.report-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-submit { align-self: flex-end; }
+
+.file-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1.5px dashed #D2C7B2;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--cc-soft);
+}
+
+.file-field input { font-size: 13.5px; }
+
+.report-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--cc-line);
+  background: #FBF7EE;
+}
+
+.report-severity-badge {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: #D7ECEC;
+  color: #1F5E63;
+}
+
+.severity-medium { background: #FBF1E4; border-color: #EBCB9C; }
+.severity-medium .report-severity-badge { background: #F6E5C4; color: #7A4E0F; }
+
+.severity-high { background: #FBEDE6; border-color: #E3B7A3; }
+.severity-high .report-severity-badge { background: #F4DCD2; color: #8A3417; }
+
+/* Eigene, noch nicht geprüfte Meldung: zurückhaltend grau */
+.report-pending { background: transparent; border-style: dashed; }
+.report-pending .report-severity-badge { background: #ECE6DA; color: var(--cc-soft); }
+
+.report-body {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.report-target {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--cc-soft);
+}
+
+a.report-target { color: inherit; text-decoration: underline; }
+
+.report-text {
+  margin: 0;
+  font-family: var(--cc-serif);
+  font-size: 18px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.report-body small { color: var(--cc-soft); }
+
+.report-photo {
+  max-width: 240px;
+  width: 100%;
+  border-radius: 12px;
+}
+
+.pending {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .reports-title { font-size: 28px; }
+}

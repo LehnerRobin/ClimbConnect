@@ -54,64 +54,8 @@
     <div class="cc-wrap cc-main">
       <div class="cards">
 
-        <!-- Safety Reports -->
-        <section class="cc-card cc-stack card" aria-labelledby="reports-title">
-          <div class="cc-section-head">
-            <div>
-              <p class="cc-eyebrow">Sicherheit</p>
-              <h2 id="reports-title" class="cc-h3 card-title">Sicherheits<em>meldungen</em></h2>
-            </div>
-            @if (isLoggedIn) {
-              <button type="button" class="cc-btn-outline cc-btn-sm" (click)="showReportForm = !showReportForm">
-                {{ showReportForm ? 'Abbrechen' : '+ Meldung erstellen' }}
-              </button>
-            }
-          </div>
-
-          @if (showReportForm) {
-            <div class="inline-form">
-              <div class="cc-field">
-                <label for="report-text">Beschreibung</label>
-                <textarea id="report-text" class="cc-input" [(ngModel)]="reportText" placeholder="Beschreibe das Problem..."></textarea>
-              </div>
-              <div class="cc-field">
-                <label for="report-severity">Schweregrad</label>
-                <select id="report-severity" class="cc-input" [(ngModel)]="reportSeverity">
-                  <option value="Low">Niedrig</option>
-                  <option value="Medium">Mittel</option>
-                  <option value="High">Hoch</option>
-                </select>
-              </div>
-              <label class="file-field">
-                <span>Foto anhängen (optional)</span>
-                <input type="file" accept="image/*" (change)="onReportPhotoSelected($event)">
-              </label>
-              @if (reportError) { <p class="cc-msg cc-msg-error">{{ reportError }}</p> }
-              <button type="button" class="cc-btn-dark form-submit" (click)="submitReport()" [disabled]="reportSending || !reportText.trim()">
-                {{ reportSending ? 'Wird gesendet...' : 'Meldung abschicken' }}
-              </button>
-            </div>
-          }
-
-          @if (reportsLoadError) {
-            <p class="cc-msg cc-msg-error" role="alert">{{ reportsLoadError }}</p>
-          } @else if (reports.length === 0) {
-            <p class="cc-small">Keine offenen Sicherheitsmeldungen.</p>
-          }
-
-          @for (report of reports; track report.id) {
-            <article class="report-item" [class]="severityClass(report.severity)">
-              <span class="report-severity-badge">{{ report.severity }}</span>
-              <div class="report-body">
-                <p class="report-text">{{ report.text }}</p>
-                @if (report.photoUrl) {
-                  <img [src]="report.photoUrl" alt="Foto zur Meldung" class="report-photo">
-                }
-                <small>{{ report.authorName }} · {{ report.createdAtUtc | date:'dd.MM.yyyy' }}</small>
-              </div>
-            </article>
-          }
-        </section>
+        <!-- Sicherheitsmeldungen zur Route, ihrem Sektor und dem Gebiet (#224) -->
+        <app-safety-reports class="card" [routeId]="routeId" />
 
         <!-- Öffentliche Kommentare gibt es nicht mehr (#244) – Hinweise gehen als Feedback ans Team -->
         <section class="cc-card cc-stack card" aria-labelledby="feedback-title">

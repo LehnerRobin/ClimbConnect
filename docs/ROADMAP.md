@@ -102,11 +102,11 @@ andere Robin Lehner.
 
 ## Sprint 3 – läuft
 
-GitHub-Meilenstein **„Sprint 3"** – 15 Issues, 51 SP, davon 8 erledigt (✅).
+GitHub-Meilenstein **„Sprint 3"** – 15 Issues, 51 SP, davon 10 erledigt (✅).
 
 | Issue | Thema | SP | Zuständig |
 |---|---|---|---|
-| #224 | Safety-Reports für Gebiet, Sektor und Route mit Freigabe durch den Admin | 5 | Robin, Faru |
+| ✅ #224 | Safety-Reports für Gebiet, Sektor und Route mit Freigabe durch den Admin: gemeinsame Karte „Sicherheitsmeldungen“ auf Gebiets- und Routenseite, Admin-Reiter „Reports“ mit Prüfen, Anpassen, Freigeben, Ablehnen, Behoben | 5 | Robin, Faru |
 | ✅ #244 | Feedback-Knopf statt öffentlicher Kommentare | 3 | Robin, Mohamed |
 | ✅ #223 | Admin verwaltet alle Termine: Reiter „Termine“ mit Filter nach Gebiet und Ersteller, Admin löscht Pinnwand-Beiträge | 3 | Robin, Mohamed |
 | ✅ #230 | Termin-Kalender mit Anzahl der Leute pro Tag (nach #229), Seite „Termine“ | 5 | Robin, Faru |
@@ -117,7 +117,7 @@ GitHub-Meilenstein **„Sprint 3"** – 15 Issues, 51 SP, davon 8 erledigt (✅)
 | ✅ #240 | Routen nach Grad (von–bis), Stil und Länge filtern, Filter bleiben beim Zurücknavigieren – aus dem Backlog nachgezogen | 3 | Robin, Mohamed |
 | ✅ #237 | Mehrere Admins: Reiter „Benutzer“, Admin-Rechte vergeben und entziehen, letzter Admin bleibt – aus dem Backlog nachgezogen | 3 | Robin, Mohamed |
 | ✅ #235 | Bilder vor dem Upload verkleinern (lange Seite max. 2000 px, JPEG 85 %), GPS- und andere EXIF-Daten entfernen – Voraussetzung für Topos | 3 | Robin |
-| #306 | Topos: Wandfotos pro Sektor und Routenlinie (Backend) | 3 | Robin |
+| ✅ #306 | Topos: Wandfotos pro Sektor und Routenlinie (Backend) | 3 | Robin |
 | #307 | Topos: Wandfoto mit eingezeichneten Routen anzeigen | 3 | Mohamed |
 | #308 | Topos: Editor zum Einzeichnen der Routenlinien (Admin) | 5 | Faru |
 | #309 | Eigene Fotos von Gebieten und Wänden machen | 3 | Team |

@@ -1,12 +1,13 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AdminReport, AdminService, AreaSaveRequest, RouteSaveRequest, SectorSaveRequest } from '../../services/admin.service';
+import { AdminService, AreaSaveRequest, RouteSaveRequest, SectorSaveRequest } from '../../services/admin.service';
 import { Area, AreasService, ClimbingRoute, Sector } from '../../services/areas.service';
 import { Grade, GradeService, gradeLabel } from '../../services/grade.service';
 import { ActivatedRoute } from '@angular/router';
 import { CaseListComponent } from './moderation/case-list.component';
 import { FeedbackListComponent } from './feedback/feedback-list.component';
+import { AdminReportsComponent } from './reports/admin-reports.component';
 import { AdminAppointmentsComponent } from './appointments/admin-appointments.component';
 import { AdminUsersComponent } from './users/admin-users.component';
 import { PageBandComponent } from '../shared/page-band.component';
@@ -19,7 +20,7 @@ const ADMIN_TABS: AdminTab[] = ['areas', 'sectors', 'routes', 'appointments', 'u
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule, CaseListComponent, FeedbackListComponent, AdminAppointmentsComponent, AdminUsersComponent, PageBandComponent],
+  imports: [CommonModule, FormsModule, CaseListComponent, FeedbackListComponent, AdminReportsComponent, AdminAppointmentsComponent, AdminUsersComponent, PageBandComponent],
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.css']
 })
@@ -81,7 +82,6 @@ export class AdminComponent implements OnInit {
     this.activeTab = tab;
     this.clearMessages();
     this.resetForms();
-    if (tab === 'reports') this.loadReports();
   }
 
   // ── Backup ─────────────────────────────────────────────────────────────────
@@ -345,36 +345,6 @@ export class AdminComponent implements OnInit {
       },
       error: (err) => { this.errorMsg = err?.error?.error ?? 'Fehler beim Löschen.'; }
     });
-  }
-
-  // ── Reports ────────────────────────────────────────────────────────────────
-
-  reports: AdminReport[] = [];
-  showResolvedReports = false;
-
-  loadReports(): void {
-    this.clearMessages();
-    this.adminService.getReports().subscribe({
-      next: (data) => { this.reports = data; },
-      error: () => { this.errorMsg = 'Reports konnten nicht geladen werden.'; }
-    });
-  }
-
-  resolveReport(report: AdminReport): void {
-    this.clearMessages();
-    this.adminService.resolveReport(report.id).subscribe({
-      next: () => {
-        report.status = 'Resolved';
-        this.successMsg = 'Report als erledigt markiert.';
-      },
-      error: () => { this.errorMsg = 'Fehler beim Aktualisieren des Reports.'; }
-    });
-  }
-
-  get visibleReports(): AdminReport[] {
-    return this.showResolvedReports
-      ? this.reports
-      : this.reports.filter(r => r.status !== 'Resolved');
   }
 
   severityClass(severity: string): string {

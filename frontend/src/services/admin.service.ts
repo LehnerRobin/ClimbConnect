@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
-import { Appointment, Area, ClimbingRoute, Sector } from './areas.service';
+import { Appointment, Area, ClimbingRoute, ReportTarget, Sector } from './areas.service';
 
 /** Formulardaten zum Anlegen oder Bearbeiten eines Gebiets. */
 export interface AreaSaveRequest {
@@ -30,18 +30,35 @@ export interface RouteSaveRequest {
   description?: string | null;
 }
 
-/** Ein Safety-Report, wie ihn GET /api/reports für die Admin-Liste liefert. */
+/** Status eines Safety-Reports (#224). */
+export type ReportStatus = 'Pending' | 'Approved' | 'Rejected' | 'Resolved';
+
+/** Ein Safety-Report, wie ihn GET /api/reports für die Prüfung im Admin-Bereich liefert. */
 export interface AdminReport {
   id: number;
   userId: number;
   areaId?: number | null;
+  sectorId?: number | null;
   routeId?: number | null;
   text: string;
   photoUrl?: string | null;
   severity: string;
-  status: string;
+  status: ReportStatus;
   createdAtUtc: string;
+  reviewedAtUtc?: string | null;
+  resolvedAtUtc?: string | null;
+  resolutionNote?: string | null;
   user?: { id: number; username: string } | null;
+  target: ReportTarget;
+}
+
+/** Änderungen des Admins vor der Freigabe: genau eines von areaId, sectorId oder routeId. */
+export interface ReportUpdateRequest {
+  text: string;
+  severity: string;
+  areaId?: number | null;
+  sectorId?: number | null;
+  routeId?: number | null;
 }
 
 /** Rolle eines Benutzers. */
@@ -120,12 +137,25 @@ export class AdminService {
 
   // ── Reports ────────────────────────────────────────────────────────────────
 
-  getReports(): Observable<AdminReport[]> {
-    return this.http.get<AdminReport[]>(`${this.api}/reports`);
+  /** Alle Reports, optional nur mit einem Status. Wartende kommen zuerst. */
+  getReports(status?: ReportStatus): Observable<AdminReport[]> {
+    const query = status ? `?status=${status}` : '';
+    return this.http.get<AdminReport[]>(`${this.api}/reports${query}`);
   }
 
-  resolveReport(id: number): Observable<void> {
-    return this.http.put<void>(`${this.api}/reports/${id}/status`, { status: 'Resolved' });
+  /** Text, Schweregrad und Zuordnung anpassen (#224). */
+  updateReport(id: number, data: ReportUpdateRequest): Observable<void> {
+    return this.http.put<void>(`${this.api}/reports/${id}`, data);
+  }
+
+  /** Freigeben, ablehnen, als behoben schließen (mit Notiz) oder zurück auf wartend. */
+  setReportStatus(id: number, status: ReportStatus, note?: string | null): Observable<void> {
+    return this.http.put<void>(`${this.api}/reports/${id}/status`, { status, note: note ?? null });
+  }
+
+  /** Report endgültig löschen, samt Foto. */
+  deleteReport(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.api}/reports/${id}`);
   }
 
   // ── Benutzer und Rollen (#237) ─────────────────────────────────────────────
