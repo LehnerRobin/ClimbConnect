@@ -11,6 +11,7 @@ import { AdminReportsComponent } from './reports/admin-reports.component';
 import { AdminAppointmentsComponent } from './appointments/admin-appointments.component';
 import { AdminUsersComponent } from './users/admin-users.component';
 import { PageBandComponent } from '../shared/page-band.component';
+import { PendingReportsService } from '../../services/pending-reports.service';
 
 type AdminTab = 'areas' | 'sectors' | 'routes' | 'appointments' | 'users' | 'reports' | 'moderation' | 'feedback';
 
@@ -30,6 +31,8 @@ export class AdminComponent implements OnInit {
   private areasService = inject(AreasService);
   private gradeService = inject(GradeService);
   private route = inject(ActivatedRoute);
+  /** Zähler wartender Reports für den Reiter (#320) – wird vom Menü aktuell gehalten. */
+  readonly pendingReports = inject(PendingReportsService);
 
   /** Grad-Tabelle aus dem Backend (GET /api/grades) für die Grad-Auswahl bei Routen. */
   grades: Grade[] = [];

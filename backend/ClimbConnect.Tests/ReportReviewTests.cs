@@ -171,7 +171,31 @@ public class ReportReviewTests : IClassFixture<SqliteFactory>
         Assert.DoesNotContain(all.EnumerateArray(), r => r.GetProperty("id").GetInt32() == id);
     }
 
+    [Fact]
+    public async Task WartendeZaehler_SteigtBeiNeuemReport_SinktNachPruefung()
+    {
+        var admin = await AdminAsync();
+        var tree  = await CreateTreeAsync("Report-Zaehler");
+        var user  = await RegisterAsync("melder9");
+
+        // Tests dieser Klasse laufen nacheinander – deshalb reicht der Vergleich mit dem Startwert
+        var before = await PendingCountAsync(admin);
+        var id = await CreateReportAsync(user, new { routeId = tree.RouteId, text = "Griff wackelt", severity = "Low" });
+        Assert.Equal(before + 1, await PendingCountAsync(admin));
+
+        await SetStatusAsync(admin, id, "Rejected");
+        Assert.Equal(before, await PendingCountAsync(admin));
+
+        // Nur für Admins
+        var forUser = await SendAsync(HttpMethod.Get, "/api/reports/pending-count", user, null);
+        Assert.Equal(HttpStatusCode.Forbidden, forUser.StatusCode);
+    }
+
     // Hilfsmethoden
+
+    private async Task<int> PendingCountAsync(string admin) =>
+        (await (await SendAsync(HttpMethod.Get, "/api/reports/pending-count", admin, null))
+            .Content.ReadFromJsonAsync<JsonElement>()).GetProperty("count").GetInt32();
 
     private async Task<List<JsonElement>> PublicAsync(string url, string? token)
     {

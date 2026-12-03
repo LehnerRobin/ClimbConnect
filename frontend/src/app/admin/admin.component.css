@@ -304,3 +304,16 @@
   justify-content: flex-end;
   margin-bottom: 12px;
 }
+
+/* Zähler wartender Safety-Reports am Reiter (#320) */
+.tab-badge {
+  min-width: 1.2rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: #c0392b;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2rem;
+  text-align: center;
+}

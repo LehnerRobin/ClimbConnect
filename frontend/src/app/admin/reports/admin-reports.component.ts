@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AdminReport, AdminService, ReportStatus } from '../../../services/admin.service';
 import { Area, AreasService, ClimbingRoute, Sector } from '../../../services/areas.service';
+import { PendingReportsService } from '../../../services/pending-reports.service';
 
 /** Filter oben in der Liste – "all" zeigt alles. */
 type ReportFilter = ReportStatus | 'all';
@@ -33,6 +34,7 @@ interface ReportDraft {
 export class AdminReportsComponent implements OnInit {
   private readonly adminService = inject(AdminService);
   private readonly areasService = inject(AreasService);
+  private readonly pendingReports = inject(PendingReportsService);
 
   readonly filters: { value: ReportFilter; label: string }[] = [
     { value: 'Pending',  label: 'Wartet auf Prüfung' },
@@ -74,7 +76,12 @@ export class AdminReportsComponent implements OnInit {
     this.loading = true;
     this.error = '';
     this.adminService.getReports().subscribe({
-      next: reports => { this.reports = reports; this.loading = false; },
+      next: reports => {
+        this.reports = reports;
+        this.loading = false;
+        // Menü- und Reiter-Zähler mitziehen, z. B. nach Freigabe oder Ablehnung (#320)
+        this.pendingReports.count.set(this.pendingCount);
+      },
       error: () => { this.error = 'Reports konnten nicht geladen werden.'; this.loading = false; }
     });
   }

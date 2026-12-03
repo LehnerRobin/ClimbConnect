@@ -36,6 +36,7 @@
 - GET /api/areas/{id}/reports  – freigegebene Warnungen zu Gebiet, Sektoren und Routen + eigene wartende
 - GET /api/routes/{id}/reports – freigegebene Warnungen zu Route, Sektor und Gebiet + eigene wartende
 - GET /api/reports?status=  (Admin; mit Ziel-Pfad "Gebiet › Sektor › Route")
+- GET /api/reports/pending-count  (Admin; { count } der wartenden Reports für den Menü-Zähler, #320)
 - PUT /api/reports/{id}  (Admin; text, severity, Zuordnung)
 - PUT /api/reports/{id}/status  (Admin; Pending | Approved | Rejected | Resolved, note?)
 - DELETE /api/reports/{id}  (Admin)
