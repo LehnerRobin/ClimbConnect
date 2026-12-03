@@ -27,7 +27,7 @@ public static class AppointmentEndpoints
             var cutoff = (all == true) ? DateTime.MinValue : DateTime.UtcNow;
 
             // Der Endpoint ist öffentlich; ist jemand eingeloggt, wird mitgeliefert ob er teilnimmt
-            int? currentUserId = int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : null;
+            int? currentUserId = user.GetUserId();
 
             var appointments = await db.Appointments
                 .Where(a => a.AreaId == id && a.Date >= cutoff)
@@ -53,7 +53,7 @@ public static class AppointmentEndpoints
             var take = Math.Clamp(limit ?? 10, 1, 50);
 
             // Öffentlich; ist jemand eingeloggt, wird mitgeliefert ob er teilnimmt
-            int? currentUserId = int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : null;
+            int? currentUserId = user.GetUserId();
 
             var appointments = await db.Appointments
                 .Where(a => a.Date >= DateTime.UtcNow)
@@ -90,7 +90,7 @@ public static class AppointmentEndpoints
             var toUtc   = to.Value.UtcDateTime;
 
             // Öffentlich; ist jemand eingeloggt, wird mitgeliefert ob er teilnimmt
-            int? currentUserId = int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : null;
+            int? currentUserId = user.GetUserId();
 
             var appointments = await db.Appointments
                 .Where(a => a.Date >= fromUtc && a.Date < toUtc)
@@ -140,7 +140,7 @@ public static class AppointmentEndpoints
         // Eigene Termine: selbst erstellte UND beigetretene (für das Profil)
         app.MapGet("/api/appointments/me", async (bool? all, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             // Standardmäßig nur zukünftige Termine; mit ?all=true auch vergangene
@@ -226,9 +226,9 @@ public static class AppointmentEndpoints
         .WithName("GetAppointmentById")
         .WithTags("Appointments");
 
-        app.MapPost("/api/areas/{id:int}/appointments", async (int id, AppointmentCreateDto dto, ClaimsPrincipal user, AppDbContext db) =>
+        app.MapPost("/api/areas/{id:int}/appointments", async (int id, AppointmentDto dto, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             if (!await db.Areas.AnyAsync(a => a.Id == id)) return Results.NotFound();
@@ -274,9 +274,9 @@ public static class AppointmentEndpoints
         .WithTags("Appointments")
         .RequireAuthorization("User");
 
-        app.MapPut("/api/appointments/{id:int}", async (int id, AppointmentUpdateDto dto, ClaimsPrincipal user, AppDbContext db) =>
+        app.MapPut("/api/appointments/{id:int}", async (int id, AppointmentDto dto, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             var appointment = await db.Appointments.FindAsync(id);
@@ -309,7 +309,7 @@ public static class AppointmentEndpoints
 
         app.MapDelete("/api/appointments/{id:int}", async (int id, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             var appointment = await db.Appointments.FindAsync(id);
@@ -332,7 +332,7 @@ public static class AppointmentEndpoints
 
         app.MapPost("/api/appointments/{id:int}/subscribe", async (int id, AppointmentSubscribeDto dto, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             var appointment = await db.Appointments
@@ -362,7 +362,7 @@ public static class AppointmentEndpoints
 
         app.MapDelete("/api/appointments/{id:int}/subscribe", async (int id, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             var subscription = await db.AppointmentUsers

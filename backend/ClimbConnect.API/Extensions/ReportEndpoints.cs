@@ -21,7 +21,7 @@ public static class ReportEndpoints
     {
         app.MapPost("/api/reports", async (ReportCreateDto dto, ClaimsPrincipal user, AppDbContext db, UploadStorage storage) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             if (!ReportConst.Severities.Contains(dto.Severity))
@@ -168,7 +168,7 @@ public static class ReportEndpoints
         app.MapGet("/api/areas/{id:int}/reports", async (int id, ClaimsPrincipal user, AppDbContext db) =>
         {
             if (!await db.Areas.AnyAsync(a => a.Id == id)) return Results.NotFound();
-            var userId = CurrentUserId(user);
+            var userId = user.GetUserId();
 
             var reports = await WithTargets(db.Reports)
                 .Where(r => r.AreaId == id
@@ -187,7 +187,7 @@ public static class ReportEndpoints
         {
             var route = await db.Routes.Include(r => r.Sector).FirstOrDefaultAsync(r => r.Id == id);
             if (route is null) return Results.NotFound();
-            var userId = CurrentUserId(user);
+            var userId = user.GetUserId();
 
             var reports = await WithTargets(db.Reports)
                 .Where(r => r.RouteId == id || r.SectorId == route.SectorId || r.AreaId == route.Sector.AreaId)
@@ -254,8 +254,4 @@ public static class ReportEndpoints
             IsOwn  = userId is not null && r.UserId == userId,
             Target = DescribeTarget(r)
         });
-
-    /// <summary>Id des eingeloggten Users oder null – die Lese-Endpoints sind auch ohne Login erreichbar.</summary>
-    private static int? CurrentUserId(ClaimsPrincipal user) =>
-        int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
 }

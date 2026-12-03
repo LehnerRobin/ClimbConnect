@@ -19,7 +19,7 @@ public static class ModerationEndpoints
         // Beitrag melden – nur Teilnehmer des Termins, nicht den eigenen Beitrag
         app.MapPost("/api/posts/{id:int}/reports", async (int id, PostReportCreateDto dto, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             var post = await db.PinnwandPosts

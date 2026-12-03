@@ -26,8 +26,7 @@ public static class RouteEndpoints
             var filterError = ValidateFilter(minGrade, maxGrade, minLength, maxLength);
             if (filterError is not null) return Results.BadRequest(new { error = filterError });
 
-            var p  = Math.Max(1, page ?? 1);
-            var ps = Math.Clamp(pageSize ?? 20, 1, 100);
+            var (p, ps) = Paging.Normalize(page, pageSize);
 
             var query = db.Routes
                 .Include(r => r.Sector)
@@ -66,8 +65,7 @@ public static class RouteEndpoints
             var total  = await query.CountAsync();
             var routes = await query
                 .OrderBy(r => r.Name)
-                .Skip((p - 1) * ps)
-                .Take(ps)
+                .TakePage(p, ps)
                 .ToListAsync();
             var warnings = await WarningSeveritiesAsync(db, routes.Select(r => r.Id).ToList());
 
@@ -165,7 +163,7 @@ public static class RouteEndpoints
         .WithName("GetRouteById")
         .WithTags("Routes");
 
-        app.MapPost("/api/sectors/{id:int}/routes", async (int id, RouteCreateDto dto, AppDbContext db) =>
+        app.MapPost("/api/sectors/{id:int}/routes", async (int id, RouteDto dto, AppDbContext db) =>
         {
             if (!await db.Sectors.AnyAsync(s => s.Id == id)) return Results.NotFound();
             if (string.IsNullOrWhiteSpace(dto.Name))
@@ -188,7 +186,7 @@ public static class RouteEndpoints
         .WithTags("Routes")
         .RequireAuthorization("Admin");
 
-        app.MapPut("/api/routes/{id:int}", async (int id, RouteUpdateDto dto, AppDbContext db) =>
+        app.MapPut("/api/routes/{id:int}", async (int id, RouteDto dto, AppDbContext db) =>
         {
             var route = await db.Routes.FindAsync(id);
             if (route is null) return Results.NotFound();

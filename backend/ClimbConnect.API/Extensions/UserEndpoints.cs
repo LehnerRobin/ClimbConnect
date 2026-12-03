@@ -16,7 +16,7 @@ public static class UserEndpoints
         // Eigenes Profil abrufen
         app.MapGet("/api/users/me", async (ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             var u = await db.Users.FindAsync(userId);
@@ -36,7 +36,7 @@ public static class UserEndpoints
         // Eigenes Profil bearbeiten (Bio und bevorzugte Gradskala)
         app.MapPut("/api/users/me/profile", async (UserProfileUpdateDto dto, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             var u = await db.Users.FindAsync(userId);
@@ -167,7 +167,7 @@ public static class UserEndpoints
         // Passwort ändern
         app.MapPut("/api/users/me/password", async (ChangePasswordDto dto, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             var u = await db.Users.FindAsync(userId);
@@ -188,7 +188,7 @@ public static class UserEndpoints
         app.MapDelete("/api/users/me", async ([FromBody] DeleteAccountDto dto, ClaimsPrincipal user,
             AppDbContext db, UploadStorage storage, ILogger<Program> logger) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             var u = await db.Users.FindAsync(userId);
