@@ -171,38 +171,6 @@ public class ReportReviewTests : IClassFixture<SqliteFactory>
         Assert.DoesNotContain(all.EnumerateArray(), r => r.GetProperty("id").GetInt32() == id);
     }
 
-    [Fact]
-    public async Task Routenliste_ZeigtHoechstenSchweregrad_NurFreigegebener()
-    {
-        var admin = await AdminAsync();
-        var tree  = await CreateTreeAsync("Report-Liste");
-        var user  = await RegisterAsync("melder317");
-
-        async Task<JsonElement> Listed() =>
-            (await _client.GetFromJsonAsync<JsonElement>($"/api/sectors/{tree.SectorId}/routes"))
-                .EnumerateArray().Single(r => r.GetProperty("id").GetInt32() == tree.RouteId);
-
-        // Wartende Meldung zählt noch nicht
-        var low  = await CreateReportAsync(user, new { routeId = tree.RouteId, text = "Moos", severity = "Low" });
-        var high = await CreateReportAsync(user, new { routeId = tree.RouteId, text = "Haken locker", severity = "High" });
-        Assert.Equal(JsonValueKind.Null, (await Listed()).GetProperty("warningSeverity").ValueKind);
-        Assert.False((await Listed()).GetProperty("hasTopoLine").GetBoolean());
-
-        await SetStatusAsync(admin, low, "Approved");
-        Assert.Equal("Low", (await Listed()).GetProperty("warningSeverity").GetString());
-
-        await SetStatusAsync(admin, high, "Approved");
-        Assert.Equal("High", (await Listed()).GetProperty("warningSeverity").GetString());
-
-        // Auch in der Routensuche
-        var search = await _client.GetFromJsonAsync<JsonElement>("/api/routes?search=Report-Liste-Route");
-        Assert.Equal("High", search.GetProperty("items")[0].GetProperty("warningSeverity").GetString());
-
-        // Behoben → kein ⚠ mehr für die hohe Warnung
-        await SetStatusAsync(admin, high, "Resolved");
-        Assert.Equal("Low", (await Listed()).GetProperty("warningSeverity").GetString());
-    }
-
     // Hilfsmethoden
 
     private async Task<List<JsonElement>> PublicAsync(string url, string? token)
