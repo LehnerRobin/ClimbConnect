@@ -22,6 +22,23 @@ public class Area
     /// <summary>Längengrad des Gebiets für die Kartenanzeige (z.B. 14.1272).</summary>
     public double? Longitude { get; set; }
 
+    // ── Gebietsinfos (#349), alle optional ──────────────────────────────
+
+    /// <summary>Zustieg, z. B. "15 min vom Parkplatz, leicht ansteigend".</summary>
+    public string? Approach { get; set; }
+
+    /// <summary>Parken, z. B. "Wanderparkplatz an der Straße, kostenlos".</summary>
+    public string? Parking { get; set; }
+
+    /// <summary>Ausrichtung mit Sonne/Schatten, z. B. "Süd – Sonne ab Mittag".</summary>
+    public string? Orientation { get; set; }
+
+    /// <summary>Fels, z. B. "Kalk, griffig".</summary>
+    public string? Rock { get; set; }
+
+    /// <summary>Beste Jahreszeit, z. B. "Frühling und Herbst".</summary>
+    public string? BestSeason { get; set; }
+
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
     // Navigation

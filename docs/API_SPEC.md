@@ -32,10 +32,10 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 | Methode | Pfad | Zugriff | Beschreibung |
 |---|---|---|---|
 | GET | `/api/areas` | öffentlich | Gebiete mit Suche (`?search=`) und Paginierung, inkl. „heute dort / geplant“. Sortierung `?sort=easy` (Standard, Ø-Schwierigkeit leicht → schwer) / `hard` / `name`; liefert `averageGrade` (in `?scale=`), `averageRank` und `gradeGroups` (Routen je 5er/6er/7er …), #360 |
-| POST | `/api/areas` | Admin | Gebiet anlegen |
+| POST | `/api/areas` | Admin | Gebiet anlegen, optional mit Gebietsinfos `approach`, `parking`, `orientation`, `rock`, `bestSeason` (#349) |
 | DELETE | `/api/areas/{id}` | Admin | Gebiet samt Sektoren und Routen löschen |
 | GET | `/api/areas/{id}` | öffentlich | Ein Gebiet |
-| PUT | `/api/areas/{id}` | Admin | Gebiet bearbeiten |
+| PUT | `/api/areas/{id}` | Admin | Gebiet bearbeiten (ersetzt alle Felder inkl. Gebietsinfos, #349) |
 | GET | `/api/areas/{id}/weather` | öffentlich | Wetter jetzt + 7 Tage (Open-Meteo, 30 min zwischengespeichert); 204 ohne Koordinaten, 503 wenn nicht verfügbar (#348) |
 | GET | `/api/areas/{id}/appointments` | öffentlich | Termine eines Gebiets |
 | POST | `/api/areas/{id}/appointments` | angemeldet | Termin anlegen |

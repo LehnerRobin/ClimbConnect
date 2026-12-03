@@ -13,6 +13,13 @@ export interface AreaSaveRequest {
   /** Ohne Koordinaten erscheint das Gebiet nicht auf der Karte. */
   latitude?: number | null;
   longitude?: number | null;
+  /** Gebietsinfos (#349), alle optional. */
+  approach?: string | null;
+  parking?: string | null;
+  /** Ausrichtung mit Sonne/Schatten, z. B. "Süd – Sonne ab Mittag". */
+  orientation?: string | null;
+  rock?: string | null;
+  bestSeason?: string | null;
 }
 
 /** Formulardaten zum Anlegen oder Bearbeiten eines Sektors. */

@@ -151,6 +151,7 @@ public static class AreaEndpoints
                 Latitude    = dto.Latitude,
                 Longitude   = dto.Longitude
             };
+            ApplyInfos(area, dto);
             db.Areas.Add(area);
             await db.SaveChangesAsync();
             return Results.Created($"/api/areas/{area.Id}", area);
@@ -176,6 +177,7 @@ public static class AreaEndpoints
             area.ImageUrl    = string.IsNullOrWhiteSpace(dto.ImageUrl)    ? null : dto.ImageUrl.Trim();
             area.Latitude    = dto.Latitude;
             area.Longitude   = dto.Longitude;
+            ApplyInfos(area, dto);
 
             await db.SaveChangesAsync();
             if (oldImageUrl != area.ImageUrl)
@@ -211,6 +213,17 @@ public static class AreaEndpoints
         .WithName("DeleteArea")
         .WithTags("Areas")
         .RequireAuthorization("Admin");
+    }
+
+    /// <summary>Übernimmt die Gebietsinfos (#349); leerer Text wird zu null.</summary>
+    private static void ApplyInfos(Area area, AreaDto dto)
+    {
+        static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+        area.Approach    = Clean(dto.Approach);
+        area.Parking     = Clean(dto.Parking);
+        area.Orientation = Clean(dto.Orientation);
+        area.Rock        = Clean(dto.Rock);
+        area.BestSeason  = Clean(dto.BestSeason);
     }
 
     /// <summary>Ø-Rang der Routen eines Gebiets und Anzahl je Gradbereich (#360).</summary>

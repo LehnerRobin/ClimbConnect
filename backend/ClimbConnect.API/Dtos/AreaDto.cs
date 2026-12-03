@@ -9,5 +9,11 @@ public record AreaDto(
     [MaxLength(2000)]                                 string? Description,
     [MaxLength(500)]                                  string? ImageUrl,
     [Range(-90, 90)]                                  double? Latitude,
-    [Range(-180, 180)]                                double? Longitude
+    [Range(-180, 180)]                                double? Longitude,
+    // Gebietsinfos (#349) – optional, damit ältere Aufrufer weiter funktionieren
+    [MaxLength(500)]                                  string? Approach    = null,
+    [MaxLength(500)]                                  string? Parking     = null,
+    [MaxLength(200)]                                  string? Orientation = null,
+    [MaxLength(200)]                                  string? Rock        = null,
+    [MaxLength(200)]                                  string? BestSeason  = null
 );
