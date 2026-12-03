@@ -2,7 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ClimbConnect.API.Dtos;
 
-public record AppointmentCreateDto(
+/// <summary>Daten zum Anlegen und Bearbeiten (POST und PUT sind gleich, #199).</summary>
+public record AppointmentDto(
     [Required] [StringLength(200, MinimumLength = 1)] string   Title,
     [Required]                                        DateTime Date,
     [MaxLength(500)]                                  string?  MeetingPoint,

@@ -4,6 +4,8 @@ using ClimbConnect.API.Dtos;
 using ClimbConnect.API.Models;
 using Microsoft.EntityFrameworkCore;
 
+using ClimbConnect.API.Services;
+
 namespace ClimbConnect.API.Extensions;
 
 /// <summary>Endpoints für Fortschrittseinträge (Begehungen) des eingeloggten Users.</summary>
@@ -13,11 +15,10 @@ public static class ProgressEndpoints
     {
         app.MapGet("/api/progress/me", async (ClaimsPrincipal user, int? page, int? pageSize, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
-            var p  = Math.Max(1, page ?? 1);
-            var ps = Math.Clamp(pageSize ?? 20, 1, 100);
+            var (p, ps) = Paging.Normalize(page, pageSize);
 
             var query = db.Progresses
                 .Where(e => e.UserId == userId)
@@ -26,8 +27,7 @@ public static class ProgressEndpoints
 
             var total   = await query.CountAsync();
             var entries = await query
-                .Skip((p - 1) * ps)
-                .Take(ps)
+                .TakePage(p, ps)
                 .ToListAsync();
 
             return Results.Ok(new { Total = total, Page = p, PageSize = ps, Items = entries });
@@ -38,7 +38,7 @@ public static class ProgressEndpoints
 
         app.MapGet("/api/progress/{id:int}", async (int id, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             var progress = await db.Progresses
@@ -55,7 +55,7 @@ public static class ProgressEndpoints
 
         app.MapPost("/api/progress", async (ProgressCreateDto dto, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             if (!ProgressConst.Statuses.Contains(dto.Status))
@@ -91,7 +91,7 @@ public static class ProgressEndpoints
 
         app.MapPut("/api/progress/{id:int}", async (int id, ProgressUpdateDto dto, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             var progress = await db.Progresses.FindAsync(id);
@@ -124,7 +124,7 @@ public static class ProgressEndpoints
 
         app.MapDelete("/api/progress/{id:int}", async (int id, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             var progress = await db.Progresses.FindAsync(id);

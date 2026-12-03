@@ -18,8 +18,7 @@ public static class AreaEndpoints
             var (todayStartUtc, todayEndUtc) = AppTime.TodayInViennaUtc();
             var (_, weekEndUtc)              = AppTime.NextWeekInViennaUtc();
 
-            var p  = Math.Max(1, page ?? 1);
-            var ps = Math.Clamp(pageSize ?? 20, 1, 100);
+            var (p, ps) = Paging.Normalize(page, pageSize);
 
             var query = db.Areas.AsQueryable();
             if (!string.IsNullOrWhiteSpace(search))
@@ -34,8 +33,7 @@ public static class AreaEndpoints
             var total = await query.CountAsync();
             var areas = await query
                 .OrderBy(a => a.Name)
-                .Skip((p - 1) * ps)
-                .Take(ps)
+                .TakePage(p, ps)
                 .ToListAsync();
 
             // Eine Abfrage für heute bis Ende der Woche – nur Gebiet, Datum und Teilnehmerzahl,
@@ -74,7 +72,7 @@ public static class AreaEndpoints
         .WithName("GetAreaById")
         .WithTags("Areas");
 
-        app.MapPost("/api/areas", async (AreaCreateDto dto, AppDbContext db) =>
+        app.MapPost("/api/areas", async (AreaDto dto, AppDbContext db) =>
         {
             if (string.IsNullOrWhiteSpace(dto.Name))
                 return Results.BadRequest(new { error = "Name ist erforderlich" });
@@ -96,7 +94,7 @@ public static class AreaEndpoints
         .WithTags("Areas")
         .RequireAuthorization("Admin");
 
-        app.MapPut("/api/areas/{id:int}", async (int id, AreaUpdateDto dto, AppDbContext db,
+        app.MapPut("/api/areas/{id:int}", async (int id, AreaDto dto, AppDbContext db,
             UploadStorage storage, ILogger<Program> logger) =>
         {
             var area = await db.Areas.FindAsync(id);

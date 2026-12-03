@@ -20,7 +20,7 @@ public static class PinnwandEndpoints
         // Beiträge eines Termins, älteste zuerst
         app.MapGet("/api/appointments/{id:int}/posts", async (int id, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
             if (!await db.Appointments.AnyAsync(a => a.Id == id)) return Results.NotFound();
 
@@ -45,7 +45,7 @@ public static class PinnwandEndpoints
         // Neuer Beitrag – nur Teilnehmer und Ersteller
         app.MapPost("/api/appointments/{id:int}/posts", async (int id, PinnwandPostCreateDto dto, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
             if (!await db.Appointments.AnyAsync(a => a.Id == id)) return Results.NotFound();
             if (!await IsParticipantAsync(db, id, userId))
@@ -73,7 +73,7 @@ public static class PinnwandEndpoints
         // Beitrag löschen – Verfasser oder Admin. Auf der Pinnwand ist der Beitrag danach wirklich weg.
         app.MapDelete("/api/posts/{id:int}", async (int id, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
 
             var post = await db.PinnwandPosts.FindAsync(id);

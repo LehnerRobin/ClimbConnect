@@ -35,7 +35,7 @@ public static class SectorEndpoints
         .WithName("GetSectorById")
         .WithTags("Sectors");
 
-        app.MapPost("/api/areas/{id:int}/sectors", async (int id, SectorCreateDto dto, AppDbContext db) =>
+        app.MapPost("/api/areas/{id:int}/sectors", async (int id, SectorDto dto, AppDbContext db) =>
         {
             if (!await db.Areas.AnyAsync(a => a.Id == id)) return Results.NotFound();
             if (string.IsNullOrWhiteSpace(dto.Name))
@@ -55,7 +55,7 @@ public static class SectorEndpoints
         .WithTags("Sectors")
         .RequireAuthorization("Admin");
 
-        app.MapPut("/api/sectors/{id:int}", async (int id, SectorUpdateDto dto, AppDbContext db) =>
+        app.MapPut("/api/sectors/{id:int}", async (int id, SectorDto dto, AppDbContext db) =>
         {
             var sector = await db.Sectors.FindAsync(id);
             if (sector is null) return Results.NotFound();

@@ -29,7 +29,7 @@ public static class FeedbackEndpoints
         // Feedback schreiben – alle eingeloggten User
         app.MapPost("/api/feedback", async (FeedbackCreateDto dto, ClaimsPrincipal user, AppDbContext db, UploadStorage storage) =>
         {
-            if (!int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            if (user.GetUserId() is not int userId)
                 return Results.Unauthorized();
             if (string.IsNullOrWhiteSpace(dto.Text))
                 return Results.BadRequest(new { error = "Bitte schreib, worum es geht." });
