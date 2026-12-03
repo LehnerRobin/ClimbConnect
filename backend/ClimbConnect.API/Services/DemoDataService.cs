@@ -55,6 +55,7 @@ public class DemoDataService(AppDbContext db, UploadStorage storage, ILogger<Dem
               || (r.RouteId != null && routeIds.Contains(r.RouteId.Value)));
 
         // Von oben nach unten löschen: Gebiet nimmt Sektoren und Routen mit (Kaskade)
+        db.FavoriteAreas.RemoveRange(db.FavoriteAreas.Where(f => areaIds.Contains(f.AreaId)));
         db.Areas.RemoveRange(plan.Areas);
         db.Sectors.RemoveRange(plan.Sectors.Where(s => !areaIds.Contains(s.AreaId)));
         db.Routes.RemoveRange(plan.Routes.Where(r => !sectorIds.Contains(r.SectorId)));

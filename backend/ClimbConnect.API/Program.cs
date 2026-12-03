@@ -275,6 +275,7 @@ api.MapBackupEndpoints();
 api.MapDemoDataEndpoints();
 api.MapPinnwandEndpoints();
 api.MapModerationEndpoints();
+api.MapFavoriteEndpoints();
 
 app.Run();
 

@@ -1,14 +1,20 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { AreasPageComponent } from './areas-page.component';
 import { Area, AreasService } from '../../../services/areas.service';
+import { FavoritesService } from '../../../services/favorites.service';
 
 describe('AreasPageComponent – nächste 7 Tage (#239)', () => {
   function create(): AreasPageComponent {
     TestBed.configureTestingModule({
       imports: [AreasPageComponent],
-      providers: [provideRouter([]), { provide: AreasService, useValue: { getAreas: () => of([]) } }]
+      providers: [
+        provideRouter([]),
+        { provide: AreasService, useValue: { getAreas: () => of([]) } },
+        { provide: FavoritesService, useValue: { ids: signal(new Set<number>()), isFavorite: () => false, toggle: () => {} } }
+      ]
     });
     return TestBed.createComponent(AreasPageComponent).componentInstance;
   }
