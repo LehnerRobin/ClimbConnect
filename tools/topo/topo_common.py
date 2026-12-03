@@ -3,7 +3,7 @@ Gemeinsame Hilfen für die Topo-Werkzeuge (#313).
 
 Die Werkzeuge sind nicht Teil der App, sondern helfen beim Einpflegen:
 Wandfoto + Topo aus dem Kletterführer → topo.json (Linien als Punkte 0–1) → Import in die App.
-Benötigt nur Pillow (Bilder) und für den Import requests.
+Benötigt Pillow (Bilder), pillow-heif (iPhone-Fotos im HEIC-Format) und für den Import requests.
 """
 
 from __future__ import annotations
@@ -19,6 +19,15 @@ for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
         stream.reconfigure(encoding="utf-8")
 
+# iPhone-Fotos (HEIC/HEIF) öffnen können – das iPhone speichert standardmäßig so.
+# Ohne pillow-heif funktioniert alles andere weiter, nur HEIC nicht (siehe load_photo).
+try:
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+    HEIC_SUPPORT = True
+except ImportError:
+    HEIC_SUPPORT = False
+
 # Gleiche Grenze wie im Frontend (#235): lange Seite höchstens 2000 px
 MAX_IMAGE_SIDE = 2000
 
@@ -29,6 +38,11 @@ def load_photo(path: Path, max_side: int | None = None) -> Image.Image:
     Ohne das läge ein Hochformat-Foto seitlich und die Punkte würden nicht passen –
     der Browser dreht Fotos beim Anzeigen genauso.
     """
+    if not HEIC_SUPPORT and path.suffix.lower() in (".heic", ".heif"):
+        sys.exit(
+            f"{path.name} ist ein iPhone-Foto im HEIC-Format. Einmalig installieren:\n"
+            "    pip install -r tools/topo/requirements.txt\n"
+            "oder am iPhone: Einstellungen → Kamera → Formate → „Maximale Kompatibilität“.")
     image = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
     if max_side and max(image.size) > max_side:
         image.thumbnail((max_side, max_side), Image.LANCZOS)

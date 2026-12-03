@@ -42,6 +42,21 @@ export function targetSize(width: number, height: number, maxSide = MAX_IMAGE_SI
  * zurück. Kann der Browser die Datei nicht lesen, kommt die Originaldatei zurück – das
  * Backend prüft den Dateiinhalt ohnehin und lehnt ungültige Dateien ab.
  */
+/** Hinweis, wenn ein iPhone-Foto im HEIC-Format nicht gelesen werden kann. */
+export const HEIC_HINT =
+  'Dieses iPhone-Foto ist im HEIC-Format, das dieser Browser nicht lesen kann. Lade es direkt am ' +
+  'iPhone hoch oder stell am iPhone unter Einstellungen → Kamera → Formate auf „Maximale Kompatibilität“.';
+
+/** Erkennt HEIC/HEIF (Standardformat der iPhone-Kamera) an Dateityp oder Endung. */
+export function isHeic(file: File): boolean {
+  return /^image\/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
+}
+
+/** Fehlermeldung für einen gescheiterten Foto-Upload: der HEIC-Hinweis oder die übergebene Meldung. */
+export function uploadErrorMessage(err: unknown, fallback: string): string {
+  return err instanceof Error && err.message === HEIC_HINT ? HEIC_HINT : fallback;
+}
+
 export async function prepareImageForUpload(file: File): Promise<File> {
   let bitmap: ImageBitmap;
   try {
@@ -49,6 +64,9 @@ export async function prepareImageForUpload(file: File): Promise<File> {
     // bevor sie beim Neuzeichnen verloren gehen – sonst lägen Handyfotos seitlich.
     bitmap = await createImageBitmap(file);
   } catch {
+    // iPhone-Format HEIC: Safari kann es lesen, Chrome unter Windows nicht – und das Backend
+    // nimmt es ohnehin nicht an. Lieber gleich verständlich erklären als „Upload fehlgeschlagen“.
+    if (isHeic(file)) throw new Error(HEIC_HINT);
     return file;
   }
 

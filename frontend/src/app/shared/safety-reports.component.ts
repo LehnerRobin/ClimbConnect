@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AreasService, ReportCreateRequest, SafetyReport } from '../../services/areas.service';
 import { AuthService } from '../../services/auth.service';
-import { MAX_INPUT_BYTES } from './image-prepare';
+import { MAX_INPUT_BYTES, uploadErrorMessage } from './image-prepare';
 
 /** Ein Sektor, den man auf der Gebietsseite als Ziel einer Meldung wählen kann. */
 export interface ReportSectorOption {
@@ -173,9 +173,9 @@ export class SafetyReportsComponent implements OnChanges {
     if (this.photoFile) {
       this.areasService.uploadImage(this.photoFile).subscribe({
         next: res => post(res.url),
-        error: () => {
+        error: err => {
           this.sending = false;
-          this.error = 'Foto-Upload fehlgeschlagen.';
+          this.error = uploadErrorMessage(err, 'Foto-Upload fehlgeschlagen.');
         }
       });
     } else {

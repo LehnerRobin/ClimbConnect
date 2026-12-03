@@ -37,6 +37,16 @@ Vorhandene Gebiete (gleicher Name) werden nur ergänzt, nie überschrieben.
 - Wenn möglich: Fotos direkt vom Einstieg der markantesten Routen (z. B. erster Haken, Kante, Riss),
   das hilft beim Abgleich.
 
+**iPhone-Fotos**
+
+- Das iPhone speichert standardmäßig als **HEIC**. Die Werkzeuge können das (`pillow-heif` aus
+  `tools/topo/requirements.txt`), einfacher ist aber: *Einstellungen → Kamera → Formate →
+  „Maximale Kompatibilität“* – dann sind es gleich JPEGs.
+- **In der App** direkt am iPhone hochladen ist immer problemlos: iOS wandelt beim Hochladen in
+  JPEG um. Am Windows-PC kann Chrome HEIC nicht lesen – die App sagt das dann auch.
+- Fotos **nicht über WhatsApp** schicken (verkleinert stark). Besser Kabel, iCloud oder AirDrop –
+  für genaue Linien zählt die volle Auflösung.
+
 ## 2. Ordner anlegen (ihr)
 
 Im Projekt gibt es den Ordner `topos/`. Er ist in `.gitignore`, landet also **nie** auf GitHub.
