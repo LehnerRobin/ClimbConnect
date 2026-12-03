@@ -83,13 +83,14 @@ erDiagram
         string Comment "nullable"
         datetime JoinedAtUtc
     }
-    COMMENT {
+    FEEDBACK {
         int Id PK
         int UserId FK
         int AreaId FK "nullable"
         int RouteId FK "nullable"
         string Text
         string PhotoUrl "nullable"
+        bool IsRead
         datetime CreatedAtUtc
     }
     REPORT {
@@ -107,6 +108,41 @@ erDiagram
         datetime ResolvedAtUtc "nullable"
         string ResolutionNote "nullable"
     }
+    PINNWAND_POST {
+        int Id PK
+        int AppointmentId FK
+        int UserId FK
+        string Text
+        datetime CreatedAtUtc
+    }
+    MODERATION_CASE {
+        int Id PK
+        int AppointmentId "unique, bewusst kein FK"
+        string AppointmentTitle "Kopie"
+        datetime AppointmentDate "Kopie"
+        string AreaName "nullable, Kopie"
+        datetime CreatedAtUtc
+        datetime LastReportAtUtc
+    }
+    CASE_POST {
+        int Id PK
+        int CaseId FK
+        int OriginalPostId "kein FK"
+        int AuthorId
+        string AuthorUsername "Kopie"
+        string Text "Kopie"
+        datetime CreatedAtUtc
+        bool DeletedByAuthor
+    }
+    POST_REPORT {
+        int Id PK
+        int CasePostId FK
+        int ReporterId
+        string ReporterUsername "Kopie"
+        string Reason
+        string Comment "nullable"
+        datetime CreatedAtUtc
+    }
 
     AREA ||--o{ SECTOR : "hat"
     SECTOR ||--o{ ROUTE : "hat"
@@ -118,13 +154,17 @@ erDiagram
     USER ||--o{ APPOINTMENT_USER : "nimmt teil"
     USER ||--o{ PROGRESS : "erfasst"
     ROUTE ||--o{ PROGRESS : "hat"
-    USER ||--o{ COMMENT : "schreibt"
-    AREA |o--o{ COMMENT : "hat"
-    ROUTE |o--o{ COMMENT : "hat"
+    USER ||--o{ FEEDBACK : "schreibt"
+    AREA |o--o{ FEEDBACK : "betrifft"
+    ROUTE |o--o{ FEEDBACK : "betrifft"
     USER ||--o{ REPORT : "meldet"
     AREA |o--o{ REPORT : "betrifft"
     SECTOR |o--o{ REPORT : "betrifft"
     ROUTE |o--o{ REPORT : "betrifft"
+    APPOINTMENT ||--o{ PINNWAND_POST : "hat Pinnwand"
+    USER ||--o{ PINNWAND_POST : "schreibt"
+    MODERATION_CASE ||--o{ CASE_POST : "enthält Kopien"
+    CASE_POST ||--o{ POST_REPORT : "wurde gemeldet"
 ```
 
 ## Erläuterungen
@@ -134,8 +174,10 @@ erDiagram
 | **Hierarchie** | `Area` → `Sector` → `Route`. Eine Route gehört immer zu genau einem Sektor. |
 | **Topos (#306)** | Ein Sektor hat beliebig viele Wandfotos (`TopoImage`). Eine Route kann auf einem davon eingezeichnet sein: `TopoImageId` + `TopoLine` (JSON-Liste von Punkten `[x, y]`, relativ zur Bildgröße 0–1, erster Punkt = Einstieg, letzter = Umlenker). Die Nummer im Topo wird nicht gespeichert, sondern von links nach rechts nach dem Einstieg berechnet. Wird ein Wandfoto gelöscht, bleibt die Route und verliert nur ihre Linie; mit dem Sektor verschwinden auch seine Wandfotos. |
 | **AppointmentUser** | Zwischentabelle (n:m) zwischen `User` und `Appointment`, zusammengesetzter Primärschlüssel `(AppointmentId, UserId)`. |
-| **Feedback / Report** | Feedback hängt optional an Gebiet **oder** Route. Ein Report hängt an **genau einem** von Gebiet, Sektor oder Route (#224), daher alle drei FKs nullable. |
-| **Cascade Delete** | Wird ein Gebiet oder eine Route gelöscht, werden zugehörige Kommentare und Meldungen mitgelöscht. |
+| **Feedback / Report** | Feedback (#244, ersetzt die früheren öffentlichen Kommentare) geht nur an den Admin und hängt optional an Gebiet **oder** Route. Ein Report hängt an **genau einem** von Gebiet, Sektor oder Route (#224), daher alle drei FKs nullable. |
+| **Cascade Delete** | Wird ein Gebiet oder eine Route gelöscht, werden zugehöriges Feedback und Meldungen mitgelöscht. Mit einem Termin verschwinden seine Pinnwand-Beiträge. |
+| **Pinnwand (#264)** | `PinnwandPost`: kurze Beiträge von Teilnehmern eines Termins (kein Chat, das Frontend fragt per Polling nach). |
+| **Moderation (#264)** | Gemeldete Beiträge landen als **Fall** (`ModerationCase`, einer pro Termin) beim Admin. Fall, Beitrags-Kopien (`CasePost`) und Meldungen (`PostReport`) speichern Titel, Texte und Namen als **Kopie ohne Fremdschlüssel** – so überlebt der Fall das Löschen von Termin, Beitrag oder Konto. Nach 30 Tagen ohne neue Meldung wird ein Fall automatisch gelöscht. |
 | **Authentifizierung** | Eigene Benutzerverwaltung: Passwort wird gehasht (`PasswordHash`), Login liefert ein JWT. `Role` steuert Admin-Rechte. |
 | **Grade** | Wird intern in französischer Skala gespeichert und bei Bedarf über den `GradeConversionService` in UIAA/amerikanisch umgerechnet (`PreferredGradeScale`). |
 
