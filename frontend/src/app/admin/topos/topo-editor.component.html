@@ -1,0 +1,179 @@
+<section class="topo-editor">
+  <div class="section-header">
+    <h2 class="cc-h2">Wände &amp; Topos</h2>
+    <span class="hint">Eigene Wandfotos, Linien grob skizziert – nicht 1:1 aus dem Kletterführer.</span>
+  </div>
+
+  <!-- Gebiet und Sektor wählen -->
+  <div class="pickers">
+    <label>
+      Gebiet
+      <select [ngModel]="areaId" (ngModelChange)="selectArea($event)">
+        <option [ngValue]="null">– Gebiet wählen –</option>
+        @for (a of areas; track a.id) { <option [ngValue]="a.id">{{ a.name }}</option> }
+      </select>
+    </label>
+    <label>
+      Sektor
+      <select [ngModel]="sectorId" (ngModelChange)="selectSector($event)" [disabled]="!areaId">
+        <option [ngValue]="null">– Sektor wählen –</option>
+        @for (s of sectors; track s.id) { <option [ngValue]="s.id">{{ s.name }}</option> }
+      </select>
+    </label>
+  </div>
+
+  @if (message) { <p class="msg-info" role="status">{{ message }}</p> }
+  @if (error)   { <p class="msg-error" role="alert">{{ error }}</p> }
+
+  @if (sectorId) {
+    <!-- Wandfotos des Sektors -->
+    <div class="topo-strip">
+      @for (t of topos; track t.id; let i = $index; let first = $first; let last = $last) {
+        <div class="topo-thumb" [class.active]="t.id === topoId">
+          <button type="button" class="thumb-select" (click)="selectTopo(t.id)" [attr.aria-pressed]="t.id === topoId">
+            <img [src]="t.imageUrl" [alt]="'Wandfoto ' + (t.title || i + 1)">
+            <span>{{ t.title || 'Foto ' + (i + 1) }} · {{ t.routes.length }} Linien</span>
+          </button>
+          <div class="thumb-actions">
+            <button type="button" (click)="moveTopo(t, -1)" [disabled]="first" aria-label="Nach vorne">←</button>
+            <button type="button" (click)="moveTopo(t, 1)" [disabled]="last" aria-label="Nach hinten">→</button>
+            <button type="button" (click)="renameTopo(t)">Titel</button>
+            <button type="button" class="danger" (click)="deleteTopo(t)">Löschen</button>
+          </div>
+        </div>
+      }
+      <div class="topo-upload">
+        <input type="text" [(ngModel)]="newTitle" placeholder="Titel (optional), z. B. Linker Teil" maxlength="200">
+        <label class="btn btn-secondary btn-sm upload-btn" [class.disabled]="uploading">
+          {{ uploading ? 'Wird hochgeladen…' : '+ Wandfoto hochladen' }}
+          <input type="file" accept="image/*" (change)="uploadPhoto($event)" [disabled]="uploading" hidden>
+        </label>
+        <small>Nur eigene Fotos. Wird automatisch verkleinert, Standortdaten werden entfernt.</small>
+      </div>
+    </div>
+
+    @if (topo; as t) {
+      <div class="workspace">
+        <!-- Foto mit Linien -->
+        <div class="photo" [class.drawing]="editing">
+          <img #img [src]="t.imageUrl" alt="Wandfoto" (load)="onImageLoad(img)">
+          <svg #canvas [attr.viewBox]="'0 0 ' + width + ' ' + height" preserveAspectRatio="none"
+               (click)="onCanvasClick($event)" (pointermove)="onPointerMove($event)"
+               (pointerup)="onPointerUp()" (pointerleave)="onPointerUp()">
+            <!-- Andere Linien blass im Hintergrund -->
+            @for (l of otherLines; track l.routeId) {
+              <path [attr.d]="l.path" class="line-bg" [attr.stroke]="l.color" [class.faded]="editing" />
+            }
+            <!-- Stil wie in der App (#307): Start und Top markiert, beide mit dem Grad -->
+            @if (!editing) {
+              @for (r of t.routes; track r.routeId) {
+                @let sx = r.points[0][0] * width;
+                @let sy = r.points[0][1] * height;
+                @let ex = r.points[r.points.length - 1][0] * width;
+                @let ey = r.points[r.points.length - 1][1] * height;
+                @let pw = pillWidth(r.grade);
+                @let side = ex < width * 0.85 ? 1 : -1;
+                <g class="marker" [attr.stroke]="gradeColor(r.grade)">
+                  <!-- Top: Ring und helle Plakette mit Grad -->
+                  <circle class="top-ring" [attr.cx]="ex" [attr.cy]="ey" r="9" />
+                  <rect class="top-pill" [attr.x]="ex + side * (16 + pw / 2) - pw / 2" [attr.y]="ey - 13"
+                        [attr.width]="pw" height="26" rx="13" />
+                  <text class="top-text" [attr.x]="ex + side * (16 + pw / 2)" [attr.y]="ey" [attr.fill]="gradeColor(r.grade)">{{ r.grade }}</text>
+                  <!-- Start: gefüllte Plakette mit Grad, darunter die Nummer -->
+                  <rect class="start-pill" [attr.x]="sx - pw / 2" [attr.y]="sy - 15" [attr.width]="pw" height="30" rx="15"
+                        [attr.fill]="gradeColor(r.grade)" />
+                  <text class="start-text" [attr.x]="sx" [attr.y]="sy">{{ r.grade }}</text>
+                  <text class="number" [attr.x]="sx" [attr.y]="sy + 30">{{ r.number }}</text>
+                </g>
+              }
+            }
+            <!-- Linie in Bearbeitung -->
+            @if (editing && points.length) {
+              <path [attr.d]="editPath" class="line-edit-halo" />
+              <path [attr.d]="editPath" class="line-edit" [attr.stroke]="editColor" />
+              @for (p of points; track $index; let i = $index; let first = $first; let last = $last) {
+                <circle class="handle" [class.start]="first" [class.top]="last && points.length > 1"
+                        [attr.cx]="p[0] * width" [attr.cy]="p[1] * height" [attr.r]="first || last ? 11 : 8"
+                        (pointerdown)="onHandleDown(i, $event)" (click)="$event.stopPropagation()"
+                        (dblclick)="removePoint(i, $event)">
+                  <title>{{ first ? 'Einstieg' : last ? 'Umlenker' : 'Punkt ' + (i + 1) }} – ziehen zum Verschieben, Doppelklick zum Entfernen</title>
+                </circle>
+              }
+            }
+          </svg>
+        </div>
+
+        <!-- Seitenleiste: Routen und Werkzeuge -->
+        <aside class="side">
+          @if (editing) {
+            <div class="tools card">
+              <h3 class="cc-h3">
+                @if (newRoute) { Neue Route } @else { {{ editingRoute?.name }} <small>{{ editingRoute?.grade }}</small> }
+              </h3>
+              <p class="cc-small">{{ points.length }} Punkte · Klick = Punkt anhängen, Punkt ziehen = verschieben, Doppelklick = entfernen</p>
+
+              @if (newRoute) {
+                <div class="new-route">
+                  <input type="text" [(ngModel)]="newRoute.name" placeholder="Name der Route" maxlength="200" aria-label="Name">
+                  <select [(ngModel)]="newRoute.grade" aria-label="Grad">
+                    <option value="">– Grad –</option>
+                    @for (g of grades; track g.french) { <option [value]="g.french">{{ gradeLabel(g) }}</option> }
+                  </select>
+                  <input type="number" [(ngModel)]="newRoute.lengthMeters" placeholder="Länge (m)" min="1" aria-label="Länge in Metern">
+                  <input type="text" [(ngModel)]="newRoute.style" placeholder="Stil (optional)" maxlength="50" aria-label="Stil">
+                </div>
+              }
+
+              <div class="tool-buttons">
+                <button type="button" class="btn btn-secondary btn-sm" (click)="undo()" [disabled]="!points.length">Letzten Punkt entfernen</button>
+                <button type="button" class="btn btn-secondary btn-sm" (click)="redraw()" [disabled]="!points.length">Neu zeichnen</button>
+                <button type="button" class="btn btn-primary btn-sm" (click)="save()" [disabled]="!canSave">
+                  {{ busy ? 'Speichert…' : 'Speichern' }}
+                </button>
+                @if (routeId !== null && topoOfRoute(routeId)) {
+                  <button type="button" class="btn btn-secondary btn-sm danger" (click)="removeLine()">Linie entfernen</button>
+                }
+                <button type="button" class="btn btn-secondary btn-sm" (click)="stopEditing()">Abbrechen</button>
+              </div>
+
+              <details class="json">
+                <summary>Punkte als JSON einfügen</summary>
+                <textarea [(ngModel)]="jsonText" rows="4" placeholder="[[0.42, 0.95], [0.40, 0.70], [0.45, 0.12]]"></textarea>
+                <button type="button" class="btn btn-secondary btn-sm" (click)="applyJson()" [disabled]="!jsonText.trim()">Übernehmen</button>
+                @if (points.length) { <code class="current">{{ pointsJson }}</code> }
+              </details>
+            </div>
+          }
+
+          <div class="route-list card">
+            <div class="route-list-head">
+              <h3 class="cc-h3">Routen im Sektor</h3>
+              <button type="button" class="btn btn-secondary btn-sm" (click)="startNewRoute()">+ Neue Route zeichnen</button>
+            </div>
+            @if (routes.length === 0) {
+              <p class="cc-small">Noch keine Routen – zeichne die erste mit „Neue Route zeichnen“.</p>
+            }
+            <ul>
+              @for (r of routes; track r.id) {
+                <li>
+                  <button type="button" (click)="startEditing(r)" [class.active]="r.id === routeId">
+                    <span class="dot" [style.background]="gradeColor(r.grade)"></span>
+                    <span class="name">{{ r.name }}</span>
+                    <span class="grade">{{ r.grade }}</span>
+                    <span class="status">
+                      @if (numberOnTopo(r.id); as n) { Nr. {{ n }} }
+                      @else if (topoOfRoute(r.id)) { anderes Foto }
+                      @else { – }
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        </aside>
+      </div>
+    } @else if (topos.length === 0) {
+      <p class="cc-small empty">Für diesen Sektor gibt es noch kein Wandfoto. Lade oben das erste hoch.</p>
+    }
+  }
+</section>
