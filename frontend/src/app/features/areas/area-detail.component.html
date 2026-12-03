@@ -134,6 +134,11 @@
         <!-- ================= Termine & Feedback ================= -->
         <aside class="cc-col-side side-column">
 
+          <!-- Wetter jetzt und für 7 Tage (#348) -->
+          @if (area.latitude != null && area.longitude != null) {
+            <app-area-weather [areaId]="area.id" />
+          }
+
           <section class="cc-stack" aria-labelledby="sessions-title">
             <div class="cc-section-head">
               <div>

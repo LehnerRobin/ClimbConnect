@@ -73,6 +73,22 @@ public static class AreaEndpoints
         .WithName("GetAreas")
         .WithTags("Areas");
 
+        // Wetter jetzt und für 7 Tage (#348). 204 = Gebiet hat keine Koordinaten,
+        // 503 = Open-Meteo gerade nicht erreichbar (die Seite blendet den Bereich dann aus)
+        app.MapGet("/api/areas/{id:int}/weather", async (int id, AppDbContext db, WeatherService weather, CancellationToken ct) =>
+        {
+            var area = await db.Areas.FindAsync([id], ct);
+            if (area is null) return Results.NotFound();
+            if (area.Latitude is not double lat || area.Longitude is not double lon) return Results.NoContent();
+
+            var forecast = await weather.GetAsync(lat, lon, ct);
+            return forecast is null
+                ? Results.Problem("Wetter gerade nicht verfügbar", statusCode: StatusCodes.Status503ServiceUnavailable)
+                : Results.Ok(forecast);
+        })
+        .WithName("GetAreaWeather")
+        .WithTags("Areas");
+
         app.MapGet("/api/areas/{id:int}", async (int id, AppDbContext db) =>
         {
             var area = await db.Areas

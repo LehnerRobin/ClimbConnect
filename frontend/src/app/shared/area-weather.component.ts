@@ -1,0 +1,86 @@
+import { Component, Input, OnChanges, inject } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { DailyWeather, WeatherForecast, WeatherService, dayLabel, isDryDay, weatherIcon } from '../../services/weather.service';
+
+/**
+ * Wetter beim Gebiet (#348): jetzt und die nächsten 7 Tage. Daten von Open-Meteo über unser
+ * Backend. Ohne Koordinaten oder bei einem Ausfall wird der Bereich einfach nicht angezeigt.
+ */
+@Component({
+  selector: 'app-area-weather',
+  standalone: true,
+  imports: [DecimalPipe],
+  template: `
+    @if (forecast; as w) {
+      <section class="cc-card weather" aria-labelledby="weather-title">
+        <div class="head">
+          <div>
+            <p class="cc-eyebrow">Wetter</p>
+            <h2 id="weather-title" class="cc-h3">Jetzt & <em>7 Tage</em></h2>
+          </div>
+          <div class="now" [attr.aria-label]="'Jetzt: ' + w.current.description + ', ' + (w.current.temperature | number:'1.0-0') + ' Grad'">
+            <span class="now-icon" aria-hidden="true">{{ icon(w.current.weatherCode) }}</span>
+            <span class="now-temp tnum">{{ w.current.temperature | number:'1.0-0' }}°</span>
+            <span class="now-text">{{ w.current.description }}<br><small>Wind {{ w.current.windSpeed | number:'1.0-0' }} km/h</small></span>
+          </div>
+        </div>
+
+        <ol class="days">
+          @for (d of w.days; track d.date) {
+            <li class="day" [class.dry]="dry(d)"
+                [attr.aria-label]="label(d.date) + ': ' + d.description + ', ' + (d.tempMin | number:'1.0-0') + ' bis ' + (d.tempMax | number:'1.0-0') + ' Grad, Regen ' + (d.precipitationProbability ?? 0) + ' Prozent'">
+              <span class="day-name">{{ label(d.date) }}</span>
+              <span class="day-icon" aria-hidden="true" [title]="d.description">{{ icon(d.weatherCode) }}</span>
+              <span class="day-temp tnum"><strong>{{ d.tempMax | number:'1.0-0' }}°</strong> {{ d.tempMin | number:'1.0-0' }}°</span>
+              <span class="day-rain tnum" aria-hidden="true">
+                💧 {{ d.precipitationProbability ?? 0 }}%
+                @if (d.precipitationSum >= 0.1) { <small>{{ d.precipitationSum | number:'1.0-1' }} mm</small> }
+              </span>
+              <span class="day-wind tnum" aria-hidden="true">💨 {{ d.windSpeedMax | number:'1.0-0' }}</span>
+            </li>
+          }
+        </ol>
+        <p class="note">Grün = voraussichtlich trocken. Daten: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></p>
+      </section>
+    }
+  `,
+  styles: [`
+    .weather { display: grid; gap: 14px; }
+    .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .now { display: flex; align-items: center; gap: 10px; }
+    .now-icon { font-size: 34px; line-height: 1; }
+    .now-temp { font-size: 32px; font-weight: 700; }
+    .now-text { font-size: 14px; line-height: 1.3; }
+    .now-text small { color: var(--ink-500, #756C53); }
+    .days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(64px, 1fr)); gap: 6px; overflow-x: auto; }
+    .day {
+      display: grid; justify-items: center; gap: 4px; padding: 10px 4px;
+      border-radius: 12px; background: var(--paper-50, #F6F2EA); border: 2px solid transparent;
+      font-size: 13px; text-align: center;
+    }
+    .day.dry { border-color: var(--pine-500, #3E6B49); background: var(--pine-100, #DCE8DA); }
+    .day-name { font-weight: 700; }
+    .day-icon { font-size: 24px; line-height: 1; }
+    .day-rain small { display: block; color: var(--ink-500, #756C53); }
+    .day-wind { color: var(--ink-500, #756C53); }
+    .note { margin: 0; font-size: 12px; color: var(--ink-500, #756C53); }
+    @media (max-width: 600px) { .days { grid-template-columns: repeat(7, 68px); } }
+  `]
+})
+export class AreaWeatherComponent implements OnChanges {
+  private weather = inject(WeatherService);
+
+  /** Gebiet, dessen Wetter gezeigt wird. */
+  @Input({ required: true }) areaId!: number;
+
+  forecast: WeatherForecast | null = null;
+
+  ngOnChanges(): void {
+    this.forecast = null;
+    this.weather.getForArea(this.areaId).subscribe(w => this.forecast = w);
+  }
+
+  icon = weatherIcon;
+  dry = (d: DailyWeather) => isDryDay(d);
+  label = (date: string) => dayLabel(date);
+}
