@@ -1,4 +1,4 @@
-import { JPEG_QUALITY, MAX_IMAGE_SIDE, prepareImageForUpload, targetSize } from './image-prepare';
+import { HEIC_HINT, JPEG_QUALITY, MAX_IMAGE_SIDE, isHeic, prepareImageForUpload, targetSize, uploadErrorMessage } from './image-prepare';
 
 /** Erzeugt ein einfarbiges Testbild in der gewünschten Größe und im gewünschten Format. */
 async function makeImage(width: number, height: number, type = 'image/png', name = 'test.png'): Promise<File> {
@@ -90,6 +90,26 @@ describe('image-prepare', () => {
       const result = await prepareImageForUpload(text);
 
       expect(result).toBe(text);
+    });
+
+    it('erklärt iPhone-Fotos im HEIC-Format, die der Browser nicht lesen kann', async () => {
+      // Kein echtes HEIC nötig: Chrome im Test kann die Bytes ohnehin nicht dekodieren
+      const heic = new File(['ftypheic'], 'IMG_0420.HEIC', { type: '' });
+
+      await expectAsync(prepareImageForUpload(heic)).toBeRejectedWithError(HEIC_HINT);
+    });
+  });
+
+  describe('HEIC', () => {
+    it('erkennt HEIC an Typ oder Endung', () => {
+      expect(isHeic(new File([''], 'a.heic', { type: '' }))).toBeTrue();
+      expect(isHeic(new File([''], 'a.jpg', { type: 'image/heif' }))).toBeTrue();
+      expect(isHeic(new File([''], 'a.jpg', { type: 'image/jpeg' }))).toBeFalse();
+    });
+
+    it('zeigt den Hinweis nur für HEIC, sonst die normale Meldung', () => {
+      expect(uploadErrorMessage(new Error(HEIC_HINT), 'Fehler')).toBe(HEIC_HINT);
+      expect(uploadErrorMessage({ status: 500 }, 'Fehler')).toBe('Fehler');
     });
   });
 });

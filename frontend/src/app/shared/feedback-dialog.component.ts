@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FeedbackService } from '../../services/feedback.service';
 import { AreasService } from '../../services/areas.service';
-import { MAX_INPUT_BYTES } from './image-prepare';
+import { HEIC_HINT, MAX_INPUT_BYTES } from './image-prepare';
 
 /**
  * Feedback-Dialog (#244) – liegt einmal in app.html und wird über den FeedbackService
@@ -117,9 +117,12 @@ export class FeedbackDialogComponent {
     });
   }
 
-  private fail(err: HttpErrorResponse, fallback: string): void {
+  private fail(err: HttpErrorResponse | Error, fallback: string): void {
     this.sending = false;
-    this.error = err?.error?.error ?? fallback;
+    // iPhone-HEIC kommt als normaler Error aus der Bildvorbereitung, nicht vom Server
+    this.error = err instanceof Error && err.message === HEIC_HINT
+      ? HEIC_HINT
+      : (err as HttpErrorResponse)?.error?.error ?? fallback;
   }
 
   private reset(): void {
