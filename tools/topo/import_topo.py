@@ -15,7 +15,7 @@ CLIMB_ADMIN_PASSWORD oder werden abgefragt – sie werden nirgends gespeichert.
 Aufruf:
     python tools/topo/import_topo.py topos/gebiet/sektor/topo.json --dry-run
     python tools/topo/import_topo.py topos/gebiet/sektor/topo.json --api http://localhost:5004
-    python tools/topo/import_topo.py topos/gebiet/sektor/topo.json --api https://<backend>.up.railway.app
+    python tools/topo/import_topo.py topos/gebiet/sektor/topo.json --api https://climbconnect.duckdns.org
 """
 
 from __future__ import annotations

@@ -35,7 +35,7 @@ FROM nginxinc/nginx-unprivileged:${NGINX_VERSION} AS runner
 USER nginx
 
 # Adresse des Backends: lokal heißt der Compose-Service "api",
-# auf Railway wird API_HOST=api.railway.internal gesetzt
+# auf anderen Hosts kann API_HOST per Umgebungsvariable überschrieben werden
 ENV API_HOST=api
 
 # Nginx-Konfiguration als Vorlage kopieren (API_HOST wird beim Start eingesetzt)

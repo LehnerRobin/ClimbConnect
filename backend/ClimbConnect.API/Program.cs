@@ -121,7 +121,7 @@ builder.Services.AddAuthorization(options =>
 // --------------------
 // ECHTE CLIENT-IP HINTER PROXYS
 // --------------------
-// Auf Railway läuft jede Anfrage über den Railway-Proxy und danach über das nginx im
+// Auf dem Server läuft jede Anfrage über Caddy (HTTPS) und danach über das nginx im
 // Frontend-Container. Das Backend sieht deshalb nur die IP von nginx. Die echte IP steht
 // im Header X-Forwarded-For. Es werden nur die letzten ForwardLimit Einträge ausgewertet –
 // die hängen die Proxys selbst an. Einträge weiter vorne könnte der Client fälschen.
@@ -129,8 +129,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
     options.ForwardLimit     = builder.Configuration.GetValue("Proxy:ForwardLimit", 2);
-    // Die IPs der Railway-Proxys sind nicht fix, deshalb wird jedem Proxy vertraut.
-    // Das Backend ist auf Railway nur über das private Netzwerk erreichbar.
+    // Die IPs der Proxys im Docker-Netz sind nicht fix, deshalb wird jedem Proxy vertraut.
+    // Das Backend ist von außen nicht erreichbar (nur über das Docker-Netz bzw. 127.0.0.1).
     options.KnownNetworks.Clear();
     options.KnownProxies.Clear();
 });

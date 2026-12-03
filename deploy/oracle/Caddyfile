@@ -1,0 +1,7 @@
+# Caddy vor der App auf dem Oracle-Server: holt automatisch ein HTTPS-Zertifikat
+# (Let's Encrypt) für die Domain aus der .env und leitet alles an das Frontend (nginx) weiter.
+# nginx leitet /api und /uploads wie gewohnt an das Backend weiter.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy frontend:8080
+}

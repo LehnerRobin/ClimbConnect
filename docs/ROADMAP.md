@@ -1,6 +1,6 @@
 # Roadmap – ClimbConnect
 
-Stand: 02.12.2026 (Sprint 3 läuft, Topos geplant, neues Design live) · Live: https://frontend-production-47f4.up.railway.app/
+Stand: 02.12.2026 (Sprint 3 läuft, Topos geplant, neues Design live) · Live: https://climbconnect.duckdns.org
 
 Diese Datei beschreibt, was bereits umgesetzt ist und was als Nächstes kommt.
 Die Meilensteine aus Benutzersicht stehen in [meilensteine.md](meilensteine.md),
@@ -12,7 +12,7 @@ die einzelnen Aufgaben als Issues im GitHub-Repo.
 
 | # | Meilenstein | Stand |
 |---|---|---|
-| 1 | Die App läuft und ich kann mich anmelden (live deployed) | ✅ live auf Railway, Registrierung, Login, Profil mit Gradskala |
+| 1 | Die App läuft und ich kann mich anmelden (live deployed) | ✅ live (seit 12/2026 Oracle Cloud statt Railway), Registrierung, Login, Profil mit Gradskala |
 | 2 | Klettergebiete und Routen nachschlagen | ✅ Gebietsliste mit Besucherandrang, Karte, Sektoren, Routen, Gebietssuche, Routensuche (Seite „Routen", #227), Grade in drei Skalen |
 | 3 | Gebiete, Sektoren und Routen sind gepflegt | ✅ Admin-Bereich, Grad-Auswahl aus einer zentralen Grad-Tabelle, Community-Grad |
 | 4 | Kletterfortschritt dokumentieren | ✅ Begehungen mit Status, Begehungsart, Versuchen, subjektivem Grad; öffentliche Profile |
@@ -29,7 +29,7 @@ Moderation und Feinschliff.
 
 GitHub-Meilenstein **„Sprint bis 12.10.2026"** – alle Issues erledigt, Meilenstein geschlossen.
 
-- **Hosting:** Deployment auf Railway mit Volume für Datenbank und Bilder, Anleitung in
+- **Hosting:** Deployment auf Oracle Cloud (Always Free, Docker Compose + Caddy) mit Volumes für Datenbank und Bilder, Anleitung in
   [DEPLOYMENT.md](DEPLOYMENT.md) (#183)
 - **Sicherheit:** Passwort-Hash und E-Mail nicht mehr über die API, DTO-Validierung,
   Upload-Prüfung am Dateiinhalt, eigener JWT-Key Pflicht, sicheres Admin-Passwort in
@@ -174,7 +174,7 @@ GitHub-Meilenstein **„Backlog"** – wird bei der nächsten Sprintplanung prio
 | #242 | Laufende Termine hervorheben, auschecken, am Tagesende löschen – besuchte Sessions bleiben im Profil | 8 |
 | ✅ #264 | Pinnwand-Beiträge melden, Verlauf 30 Tage für den Admin aufbewahren (nach #245) | 5 |
 | #243 | E-Mail-Adresse bei der Registrierung überprüfen (Bestätigungs-Link) | 5 |
-| #236 | Backups der Datenbank auf Railway (Download-Knopf im Admin ✅, Test auf Railway offen) | 2 |
+| #236 | Backups der Datenbank (Download-Knopf im Admin ✅, tägliches Backup-Skript deploy/oracle/backup.sh) | 2 |
 | ✅ #238 | Bilder löschen, wenn Inhalte gelöscht werden | 2 |
 | #241 | Ideen-Sammlung (Gebietsinfos, Wetter, .ics-Export, Grad-Pyramide, …) | 1 |
 
@@ -187,6 +187,6 @@ Endpoints.
 
 - Feinschliff anhand des Testprotokolls (`docs/tests/test-protocol-2026-10.md`)
 - Dokumentation für die Diplomarbeit: Architektur und Entscheidungen (eigenes JWT statt
-  Keycloak, SQLite statt PostgreSQL, Railway, geprüfte Safety-Reports statt öffentlicher
+  Keycloak, SQLite statt PostgreSQL, Oracle Cloud statt Railway (Kosten), geprüfte Safety-Reports statt öffentlicher
   Kommentare)
 - Präsentation mit der Live-Seite als Demo

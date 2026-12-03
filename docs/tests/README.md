@@ -10,7 +10,7 @@ Eine der beiden Umgebungen:
 
 - **Lokal mit Docker** (empfohlen für Fehlerfälle wie „Backend stoppen“): `docker compose up --build`, Browser öffnet `http://localhost`. Backend stoppen mit `docker compose stop api`, wieder starten mit `docker compose start api`.
 - **Lokal ohne Docker:** Backend mit `dotnet run`, Frontend mit `npm start`, Browser öffnet `http://localhost:4200`. Hier gibt es die Test-Zugänge aus `docs/SETUP.md`.
-- **Live** (nur für Tests ohne Fehlerfälle): https://frontend-production-47f4.up.railway.app/ – dort keine Testdaten anlegen, die nicht wieder gelöscht werden.
+- **Live** (nur für Tests ohne Fehlerfälle): https://climbconnect.duckdns.org – dort keine Testdaten anlegen, die nicht wieder gelöscht werden.
 
 Außerdem:
 

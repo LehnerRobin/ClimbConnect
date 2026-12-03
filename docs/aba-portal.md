@@ -41,7 +41,7 @@ und Schwierigkeitsgrade strukturiert gespeichert und über eine API bereitgestel
 werden können. Ein weiterer Schwerpunkt liegt auf der Integration einer
 rollenbasierten Authentifizierung mit JWT sowie der automatisierten
 Prüfung und Bereitstellung der Anwendung (CI mit GitHub Actions, Deployment
-mit Docker auf Railway). Zusätzlich wird
+mit Docker auf einem Oracle-Cloud-Server). Zusätzlich wird
 untersucht, wie Fortschrittsdaten aggregiert und als Statistiken (z.B.
 Gradentwicklung über Zeit) aufbereitet werden können.
 
@@ -92,7 +92,7 @@ Schwierigkeitsgrade werden intern in der französischen Skala gespeichert und
 per API wahlweise in der französischen, amerikanischen oder UIAA-Skala
 ausgegeben. Die Anwendung ist durch ein eigenes Login-System mit JWT und
 Rollen abgesichert, wird bei jeder Änderung über GitHub Actions automatisiert
-getestet und als Docker-Container auf Railway bereitgestellt.
+getestet und als Docker-Container auf einem Oracle-Cloud-Server (Always Free) bereitgestellt.
 
 **Mohamed Attia – Frontend-Ansichten & Benutzeroberfläche**
 Als Ergebnis entstehen die benutzerorientierten Ansichten der Anwendung: die

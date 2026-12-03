@@ -1,0 +1,29 @@
+# Ergänzung zu docker-compose.yml für den Oracle-Server (Always Free, ARM).
+# Start im Repo-Hauptordner:
+#   docker compose -f docker-compose.yml -f deploy/oracle/docker-compose.oracle.yml up -d --build
+# Unterschied zu lokal: Caddy nimmt Port 80/443 an (HTTPS), das Frontend ist nur noch intern erreichbar.
+services:
+  frontend:
+    ports: !reset []
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN:?DOMAIN fehlt - in .env setzen, z. B. climbconnect.duckdns.org}
+    volumes:
+      - ./deploy/oracle/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - frontend
+
+  api:
+    restart: unless-stopped
+
+volumes:
+  caddy-data:
+  caddy-config:
