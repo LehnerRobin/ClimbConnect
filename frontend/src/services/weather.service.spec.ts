@@ -1,4 +1,4 @@
-import { DailyWeather, dayLabel, isDryDay, weatherIcon } from './weather.service';
+import { DailyWeather, dayLabel, isDryDay, rainRisk, weatherIcon } from './weather.service';
 
 /** Wetter beim Gebiet (#348): Hilfsfunktionen. */
 describe('weather helpers', () => {
@@ -14,6 +14,16 @@ describe('weather helpers', () => {
     expect(isDryDay(day({ weatherCode: 95 }))).toBeFalse();
     expect(isDryDay(day({ windSpeedMax: 45 }))).toBeFalse();
     expect(isDryDay(day({ precipitationProbability: null }))).toBeTrue();
+  });
+
+  it('teilt Tage in trocken, Regen möglich und Regentag ein (#362)', () => {
+    expect(rainRisk(day({}))).toBe('dry');
+    expect(rainRisk(day({ precipitationProbability: 45 }))).toBe('maybe');
+    expect(rainRisk(day({ precipitationSum: 1.5 }))).toBe('maybe');
+    expect(rainRisk(day({ windSpeedMax: 50 }))).toBe('maybe');
+    expect(rainRisk(day({ precipitationProbability: 61 }))).toBe('rain');
+    expect(rainRisk(day({ precipitationSum: 2 }))).toBe('rain');
+    expect(rainRisk(day({ weatherCode: 95 }))).toBe('rain');
   });
 
   it('beschriftet Heute, Morgen und Wochentage', () => {

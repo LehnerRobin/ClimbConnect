@@ -61,6 +61,19 @@ export function weatherIcon(code: number): string {
   return '🌡️';
 }
 
+/** Regenrisiko eines Tages (#362): grün, orange oder rot markiert. */
+export type RainRisk = 'dry' | 'maybe' | 'rain';
+
+/**
+ * Rot = Regentag: Regenwahrscheinlichkeit über 60 %, mindestens 2 mm oder Gewitter.
+ * Grün = trocken (siehe isDryDay). Alles dazwischen ist orange – etwas höhere
+ * Regenwahrscheinlichkeit, ein wenig Regen oder starker Wind.
+ */
+export function rainRisk(day: DailyWeather): RainRisk {
+  if ((day.precipitationProbability ?? 0) > 60 || day.precipitationSum >= 2 || day.weatherCode >= 95) return 'rain';
+  return isDryDay(day) ? 'dry' : 'maybe';
+}
+
 /**
  * Guter Klettertag? Wenig Regen erwartet (höchstens 30 % und unter 1 mm), kein Gewitter
  * und nicht zu windig. Nur ein Hinweis – der Fels kann trotzdem noch nass sein.
