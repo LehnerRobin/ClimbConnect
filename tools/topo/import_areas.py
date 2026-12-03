@@ -15,7 +15,7 @@ Format areas.json:
 
 Aufruf:
     python tools/topo/import_areas.py topos/areas.json --dry-run
-    python tools/topo/import_areas.py topos/areas.json --api https://frontend-production-47f4.up.railway.app
+    python tools/topo/import_areas.py topos/areas.json --api https://climbconnect.duckdns.org
 """
 
 from __future__ import annotations

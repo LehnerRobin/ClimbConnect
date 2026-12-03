@@ -74,7 +74,7 @@ Der **Admin** kann Gebiete, Sektoren und Routen anlegen, bearbeiten und löschen
 Der **User** kann Begehungen eintragen, Termine erstellen, Kommentare schreiben usw.
 
 > **Achtung:** Diese Passwörter sind öffentlich und gelten nur in Development und in den Tests.
-> In Docker und auf Railway (Umgebung Production) bekommt der Admin das Passwort aus
+> In Docker und auf dem Oracle-Server (Umgebung Production) bekommt der Admin das Passwort aus
 > `Seed__AdminPassword`, und den `testuser` gibt es dort nicht.
 
 ### Eingespielt Seed-Daten

@@ -1,188 +1,89 @@
-# Deployment – ClimbConnect auf Railway
+# Deployment – Oracle Cloud (Always Free)
 
-ClimbConnect läuft öffentlich auf [Railway](https://railway.com):
+Seit Dezember 2026 läuft ClimbConnect auf einem **Oracle-Cloud-Server (Always Free)** statt auf
+Railway (Railway war nach dem Probemonat zu teuer). Lokal läuft weiterhin alles mit Docker Compose.
 
-**👉 https://frontend-production-47f4.up.railway.app/**
+- **Adresse (geplant):** https://climbconnect.duckdns.org (kostenlose Domain über duckdns.org)
+- **Server:** Region Germany Central (Frankfurt), VM `climbconnect`, Ampere A1 (ARM), Ubuntu 24.04
+- **Netz:** VCN `climbconnect-vcn`, Security List erlaubt TCP 22, 80, 443
+- **Dateien:** [`deploy/oracle/`](../deploy/oracle/)
 
-Diese Anleitung beschreibt, wie das Deployment aufgebaut ist, welche Einstellungen
-nötig sind und wie man typische Fehler behebt.
+> ⚠️ **Kosten:** Nur Ressourcen mit „Always Free-eligible“ anlegen und das Konto **nicht** auf
+> „Pay As You Go“ upgraden. Nach den 30 Trial-Tagen bleibt alles Always-Free gratis.
+> Oracle kann Always-Free-Server, die lange kaum ausgelastet sind, zurückfordern – deshalb tägliche Backups.
 
----
-
-## 1. Aufbau
-
-```
-Browser ──HTTPS──▶ frontend (nginx, Port 8080) ──/api, /uploads──▶ api (.NET, Port 8080)
-                    öffentliche Domain                              nur intern erreichbar
-                                                                    Volume: /app/Data
-```
-
-- **frontend**: Angular-App, ausgeliefert von nginx. nginx leitet `/api/` und `/uploads/`
-  über das interne Railway-Netzwerk an das Backend weiter. Konfiguration:
-  `frontend/nginx.conf.template` und `frontend/Dockerfile`.
-- **api**: .NET-Backend mit SQLite. Datenbank und hochgeladene Bilder liegen in einem
-  Volume unter `/app/Data`, damit sie Deployments überleben.
-
-Beide Services werden aus diesem GitHub-Repo mit den vorhandenen Dockerfiles gebaut.
-Nach jedem Merge auf `main` baut Railway die Services automatisch neu.
-
----
-
-## 2. Services einrichten
-
-Im Railway-Projekt zwei Services aus dem GitHub-Repo anlegen
-(**+ New → GitHub Repo → LehnerRobin/ClimbConnect**), jeweils mit eigenem Root Directory
-(**Service → Settings → Source → Root Directory**):
-
-| Service | Root Directory | Dockerfile |
-|---|---|---|
-| `api` | `backend/ClimbConnect.API` | `Dockerfile` |
-| `frontend` | `frontend` | `Dockerfile` |
-
-### Interne Adresse des Backends
-
-Unter **api → Settings → Networking → Private Networking** steht die interne Adresse,
-z. B. `climbconnect.railway.internal`. Sie wird beim Anlegen des Services vergeben und
-ändert sich **nicht**, wenn man den Service später umbenennt. Genau diesen Wert braucht
-das Frontend als `API_HOST`.
-
-### Öffentliche Domain
-
-**frontend → Settings → Networking → Public Networking → Generate Domain**, Port **8080**.
-Das Backend braucht keine öffentliche Domain.
-
----
-
-## 3. Variablen
-
-### api
-
-| Variable | Wert | Wofür |
-|---|---|---|
-| `Jwt__Key` | zufälliger Text, mind. 32 Zeichen | Signiert die Login-Tokens. Ohne eigenen Key startet das Backend nicht. |
-| `Seed__AdminPassword` | eigenes Passwort, mind. 12 Zeichen | Passwort für `admin@climbconnect.at`, nur beim ersten Start mit leerer Datenbank nötig. |
-| `Storage__UploadsPath` | `/app/Data/uploads` | Legt die Bilder ins Volume (Railway erlaubt nur ein Volume pro Service). |
-| `RAILWAY_RUN_UID` | `0` | Railway hängt Volumes als root ein; das Backend läuft sonst ohne Schreibrechte darauf. |
-
-Einen zufälligen Key erzeugt man z. B. in PowerShell:
-
-```powershell
-[guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")
-```
-
-> Den Key und das Admin-Passwort **nie** ins Repo, in Issues oder in Chats kopieren.
-
-Issuer, Audience, Token-Laufzeit und Datenbankpfad kommen aus `appsettings.json` und
-müssen nicht gesetzt werden. Die Umgebung ist automatisch `Production`.
-
-Optional (Standardwerte passen für Railway):
-
-| Variable | Standard | Wofür |
-|---|---|---|
-| `RateLimit__AuthPermitLimit` | `10` | Login- und Registrierungsversuche pro Minute und IP, danach 429 (Schutz gegen Passwort-Raten). |
-| `Proxy__ForwardLimit` | `2` | Wie viele Proxys vor dem Backend hängen (Railway-Proxy + nginx im Frontend). Daraus liest das Backend die echte Client-IP aus `X-Forwarded-For`. |
-
-### frontend
-
-| Variable | Wert | Wofür |
-|---|---|---|
-| `API_HOST` | interne Adresse des api-Service, z. B. `climbconnect.railway.internal` | Ziel der nginx-Weiterleitung für `/api/` und `/uploads/`. |
-
-Lokal mit Docker Compose ist `API_HOST` automatisch `api` (Standardwert im Dockerfile).
-
----
-
-## 4. Volume
-
-**Rechtsklick auf den api-Service → Attach Volume**, Mount Path **`/app/Data`**.
-
-Darin liegen `ClimbConnect.db` (Datenbank) und `uploads/` (Bilder). Ohne Volume ist nach
-jedem Deployment alles weg.
-
----
-
-## 5. Nach dem ersten Deployment
-
-1. Startseite aufrufen und `https://<domain>/api/health` prüfen → `{"status":"ok"}`
-2. Mit `admin@climbconnect.at` und dem `Seed__AdminPassword` anmelden
-3. Datenbank-Persistenz prüfen: einen User registrieren, api neu deployen, User ist noch da
-
-In Production gibt es **keinen** `testuser`. Die öffentlich bekannten Test-Passwörter aus
-`docs/SETUP.md` gelten nur lokal (Development) und in den Tests.
-
----
-
-## 6. Backups
-
-Alles Wichtige liegt im Volume `/app/Data`: die Datenbank `ClimbConnect.db` und die Bilder
-in `uploads/`. Geht das Volume kaputt oder löscht ein Fehler Daten, ist ohne Backup alles weg.
-
-### Backup herunterladen
-
-**Admin-Bereich → „Backup herunterladen“** (oben rechts über den Tabs).
-Das lädt `climbconnect-backup-JJJJ-MM-TT.zip` mit:
+## Aufbau
 
 ```
-ClimbConnect.db      konsistente Kopie der Datenbank (SQLite-Backup-API)
-uploads/…            alle hochgeladenen Bilder
+Internet ──443/80──> Caddy (HTTPS, Let's Encrypt) ──> frontend (nginx :8080) ──/api, /uploads──> api (.NET :8080)
+                                                                               SQLite + Bilder in Docker-Volumes
 ```
 
-Technisch: `GET /api/admin/backup`, nur mit Admin-Token.
+| Datei | Zweck |
+|---|---|
+| `docker-compose.yml` | Basis (api + frontend), auch lokal |
+| `deploy/oracle/docker-compose.oracle.yml` | Ergänzung für den Server: Caddy auf 80/443, Neustart bei Absturz |
+| `deploy/oracle/Caddyfile` | HTTPS-Zertifikat für `DOMAIN` und Weiterleitung ans Frontend |
+| `deploy/oracle/setup.sh` | Einmalige Einrichtung (Docker, Firewall, Swap, Repo, Start) |
+| `deploy/oracle/update.sh` | Neue Version von `main` einspielen |
+| `deploy/oracle/backup.sh` | Sicherung von Datenbank und Bildern nach `~/backups` |
 
-> Das ZIP enthält **alle Benutzerdaten** (E-Mails, Passwort-Hashes). Nicht ins Repo, in
-> Issues oder Chats legen, sondern z. B. in einem privaten, geteilten Cloud-Ordner des Teams.
+## Einrichtung (einmalig)
 
-**Wann:** mindestens einmal pro Woche und immer **vor** einem Merge, der eine neue
-Datenbank-Migration enthält (neue Datei in `backend/ClimbConnect.API/Migrations/`).
+1. **Oracle-Konsole:** Compute → Instances → Create instance
+   - Image: Canonical Ubuntu 24.04, Shape: `VM.Standard.A1.Flex` (z. B. 2 OCPU / 12 GB)
+   - Netz: `climbconnect-vcn`, public subnet, „Automatically assign public IPv4 address“ an
+   - SSH-Key: Inhalt von `~/.ssh/climbconnect_oracle.pub` einfügen
+   - Bei „Out of capacity“: andere Availability Domain oder später nochmal probieren
+2. **DuckDNS:** auf duckdns.org anmelden, Subdomain `climbconnect` anlegen und die öffentliche IP des Servers eintragen.
+3. **Auf den Server:**
+   ```bash
+   ssh -i ~/.ssh/climbconnect_oracle ubuntu@<ÖFFENTLICHE-IP>
+   git clone https://github.com/LehnerRobin/ClimbConnect.git && cd ClimbConnect
+   cp .env.example .env && nano .env   # JWT_KEY, SEED_ADMIN_PASSWORD, DOMAIN setzen
+   bash deploy/oracle/setup.sh
+   ```
+   `JWT_KEY` zufällig erzeugen, z. B. mit `openssl rand -base64 48`. Das Admin-Passwort setzt Robin selbst.
+4. **Prüfen:** `https://<DOMAIN>/api/health` muss antworten, danach mit dem Admin anmelden.
 
-Zusätzlich lohnt sich ein Blick in Railway unter **api → Volume → Backups**: Falls euer
-Railway-Plan automatische Volume-Backups anbietet, dort einen täglichen Zeitplan einstellen.
-Das ersetzt den manuellen Download nicht, weil diese Backups im selben Konto liegen.
+## Neue Version einspielen
 
-### Wiederherstellen – lokal (zum Ausprobieren)
+```bash
+ssh -i ~/.ssh/climbconnect_oracle ubuntu@<IP> 'bash ClimbConnect/deploy/oracle/update.sh'
+```
 
-1. Backend stoppen
-2. ZIP entpacken
-3. `ClimbConnect.db` nach `backend/ClimbConnect.API/bin/Debug/net8.0/Data/` kopieren
-   (vorhandene Datei überschreiben)
-4. Inhalt von `uploads/` nach `backend/ClimbConnect.API/bin/Debug/net8.0/uploads/` kopieren
-5. Backend starten → alle Konten, Begehungen und Bilder aus dem Backup sind da
+Datenbank und Bilder liegen in den Docker-Volumes `climbconnect_climbconnect-data` und
+`climbconnect_climbconnect-uploads` und bleiben bei Updates erhalten. Migrationen laufen beim Start automatisch.
 
-Mit Docker Compose liegen die Dateien stattdessen in den Volumes des `api`-Containers
-(Pfade siehe `docker-compose.yml`), z. B. mit `docker cp` hineinkopieren.
+## Backups
 
-### Wiederherstellen – Railway
+Auf dem Server täglich um 3 Uhr (`crontab -e`):
 
-1. **api → Settings → Deploy**: Service stoppen bzw. auf 0 Replicas setzen
-2. Bei einem Railway-Volume-Backup: **api → Volume → Backups → Restore**
-3. Bei einem heruntergeladenen ZIP: die Dateien müssen über die Railway-CLI ins Volume
-   (`ClimbConnect.db` nach `/app/Data/`, Bilder nach `/app/Data/uploads/`).
-   ⚠️ Noch nicht ausprobiert – beim ersten Test den genauen Ablauf hier nachtragen.
-4. Service wieder starten und `/api/health` sowie einen Login prüfen
+```
+0 3 * * * bash /home/ubuntu/ClimbConnect/deploy/oracle/backup.sh
+```
 
----
+Vom PC abholen (zusätzlich zum Download-Knopf im Admin-Bereich):
 
-## 7. Fehlersuche
+```bash
+scp -i ~/.ssh/climbconnect_oracle "ubuntu@<IP>:backups/*.tar.gz" ./backups/
+```
 
-Logs: **Service → Deployments → aktuelles Deployment → Deploy Logs** (nicht Build Logs).
+Wiederherstellen: Container stoppen, Archiv mit `tar xzf` in die beiden Volumes entpacken, wieder starten.
 
-| Symptom | Ursache | Lösung |
-|---|---|---|
-| Build bricht ab wegen `--mount=type=cache` | Railway lehnt Cache-Mounts ohne Service-ID ab | Im Dockerfile kein `RUN --mount=type=cache` verwenden |
-| api: `Jwt:Key ist nicht gesetzt` | `Jwt__Key` fehlt oder ist zu kurz | Variable setzen (zwei Unterstriche!) |
-| api: `Seed:AdminPassword ist nicht gesetzt` | Leere Datenbank, kein Admin-Passwort | `Seed__AdminPassword` setzen (mind. 12 Zeichen) |
-| api: Fehler beim Schreiben in `/app/Data` | Volume gehört root | `RAILWAY_RUN_UID=0` setzen |
-| Seite zeigt `Application failed to respond` | Frontend läuft nicht oder falscher Port | Deploy Logs des frontend ansehen; Domain-Port muss 8080 sein |
-| frontend: `host not found in upstream` | `API_HOST` stimmt nicht | Wert aus api → Private Networking übernehmen |
-| Startseite geht, `/api/...` antwortet mit 502 | Backend läuft nicht | Deploy Logs des api ansehen |
-| Daten nach Deployment weg | Kein Volume oder falscher Pfad | Volume auf `/app/Data`, `Storage__UploadsPath=/app/Data/uploads` |
+## Lokal (Docker Compose)
 
-nginx löst die Backend-Adresse zur Laufzeit neu auf (`resolver` in
-`nginx.conf.template`). Ein neues Backend-Deployment mit neuer interner IP braucht daher
-keinen Neustart des Frontends.
+```bash
+cp .env.example .env   # JWT_KEY und SEED_ADMIN_PASSWORD setzen
+docker compose up -d --build
+```
 
----
+Frontend: http://localhost · Backend direkt (nur Debug): http://localhost:5004
 
-## 8. Lokal mit Docker
+## Fehlersuche
 
-Dasselbe Setup läuft lokal mit Docker Compose, siehe [SETUP.md](SETUP.md#5-mit-docker-starten-alternativ).
+| Problem | Lösung |
+|---|---|
+| Seite nicht erreichbar | Security List (80/443) und `sudo iptables -L INPUT` prüfen; `docker compose ps` |
+| Kein HTTPS-Zertifikat | DuckDNS-IP stimmt nicht oder Port 80 blockiert – `docker compose logs caddy` |
+| Backend startet nicht | `docker compose logs api` – meist fehlt `JWT_KEY` oder `SEED_ADMIN_PASSWORD` beim ersten Start |

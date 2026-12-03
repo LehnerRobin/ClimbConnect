@@ -9,7 +9,7 @@ namespace ClimbConnect.API.Services;
 /// Kennt den Ordner, in dem hochgeladene Bilder gespeichert werden.
 /// Standard ist "uploads" neben der Anwendung (/app/uploads im Container).
 /// Über Storage:UploadsPath (Umgebungsvariable Storage__UploadsPath) lässt sich
-/// der Ordner verlegen, z.B. in ein Volume auf Railway.
+/// der Ordner verlegen, z.B. in ein Docker-Volume auf dem Server.
 /// </summary>
 public class UploadStorage
 {

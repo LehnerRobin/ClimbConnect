@@ -22,7 +22,7 @@ Die App zeigt dort „Routen werden gerade eingepflegt“.
 ```bash
 # Liste der Gebiete: topos/areas.json (Vorlage: tools/topo/beispiel/areas.json)
 python tools/topo/import_areas.py topos/areas.json --dry-run
-python tools/topo/import_areas.py topos/areas.json --api https://frontend-production-47f4.up.railway.app
+python tools/topo/import_areas.py topos/areas.json --api https://climbconnect.duckdns.org
 ```
 
 Vorhandene Gebiete (gleicher Name) werden nur ergänzt, nie überschrieben.
@@ -98,8 +98,8 @@ python tools/topo/import_topo.py topos/Traunstein/Westwand/topo.json --dry-run
 # Lokal (Backend läuft auf http://localhost:5004)
 python tools/topo/import_topo.py topos/Traunstein/Westwand/topo.json
 
-# Live auf Railway (über die Frontend-Adresse, nginx leitet /api weiter)
-python tools/topo/import_topo.py topos/Traunstein/Westwand/topo.json --api https://frontend-production-47f4.up.railway.app
+# Live auf dem Oracle-Server (über die Frontend-Adresse, nginx leitet /api weiter)
+python tools/topo/import_topo.py topos/Traunstein/Westwand/topo.json --api https://climbconnect.duckdns.org
 ```
 
 Das Skript fragt nach Admin-E-Mail und Passwort (oder liest `CLIMB_ADMIN_EMAIL` /

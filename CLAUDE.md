@@ -101,7 +101,7 @@ Lies diese Dateien bevor du mit der Implementierung beginnst:
 - `docs/meilensteine.md` – Was der User bei jedem Meilenstein können soll
 - `docs/er-diagram.md` – Datenmodell mit allen Entities und Beziehungen
 - `docs/ROADMAP.md` – aktueller Stand und nächste Schritte
-- `docs/DEPLOYMENT.md` – wie die App auf Railway läuft
+- `docs/DEPLOYMENT.md` – wie die App auf dem Oracle-Server läuft
 
 ## Stack
 
@@ -109,7 +109,7 @@ Lies diese Dateien bevor du mit der Implementierung beginnst:
 - Auth: JWT (eigenes System mit Rollen `user`/`admin`); Keycloak wird nicht verwendet
 - Frontend: Angular (Mohamed Attia – Ansichten & UI, Faru Hamid – Architektur & komplexe Features)
 - CI: GitHub Actions (Backend- und Frontend-Tests bei jedem Push/PR)
-- Deployment: Railway (live), lokal Docker Compose – siehe `docs/DEPLOYMENT.md`
+- Deployment: Oracle Cloud Always Free (Docker Compose + Caddy, `deploy/oracle/`), lokal Docker Compose – siehe `docs/DEPLOYMENT.md`
 - Grades: intern französische Skala, eine zentrale Grad-Tabelle im Backend
   (`GradeConversionService`, `GET /api/grades`), Konversion zu UIAA und Amerikanisch
 

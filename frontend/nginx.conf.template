@@ -60,7 +60,7 @@ http {
 
         # Backend-Adresse über den DNS-Server des Containers auflösen und höchstens 10 s merken.
         # Durch die Variable in proxy_pass löst nginx den Namen zur Laufzeit neu auf, statt die
-        # IP vom Start zu behalten (auf Railway bekommt das Backend bei jedem Deployment eine neue IP).
+        # IP vom Start zu behalten (der Backend-Container kann nach einem Neustart eine neue IP haben).
         resolver ${RESOLVER} valid=10s;
         set $backend http://${API_HOST}:8080;
 

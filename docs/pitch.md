@@ -81,7 +81,7 @@ gibt es einen Feedback-Knopf, über den Benutzer dem Team schreiben können.
 - **Authentifizierung:** eigenes Login-System mit JWT und Rollen (Benutzer, Admin)
 - **Frontend:** Angular
 - **CI:** GitHub Actions (Build und Tests bei jedem Push und Pull Request)
-- **Deployment:** Docker, live auf Railway – jede Änderung auf `main` wird automatisch veröffentlicht
+- **Deployment:** Docker, live auf einem Oracle-Cloud-Server (Always Free) – neue Versionen von `main` per `deploy/oracle/update.sh`
 - **Skalierung:** Durch modularen Aufbau einfach auf weitere Bundesländer
   oder Sportarten erweiterbar
 
