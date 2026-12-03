@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { DailyWeather, WeatherForecast, WeatherService, dayLabel, isDryDay, weatherIcon } from '../../services/weather.service';
+import { DailyWeather, WeatherForecast, WeatherService, dayLabel, rainRisk, weatherIcon } from '../../services/weather.service';
 
 /**
  * Wetter beim Gebiet (#348): jetzt und die nächsten 7 Tage. Daten von Open-Meteo über unser
@@ -27,8 +27,8 @@ import { DailyWeather, WeatherForecast, WeatherService, dayLabel, isDryDay, weat
 
         <ol class="days">
           @for (d of w.days; track d.date) {
-            <li class="day" [class.dry]="dry(d)"
-                [attr.aria-label]="label(d.date) + ': ' + d.description + ', ' + (d.tempMin | number:'1.0-0') + ' bis ' + (d.tempMax | number:'1.0-0') + ' Grad, Regen ' + (d.precipitationProbability ?? 0) + ' Prozent'">
+            <li class="day" [class]="'day ' + risk(d)"
+                [attr.aria-label]="label(d.date) + ': ' + d.description + ', ' + (d.tempMin | number:'1.0-0') + ' bis ' + (d.tempMax | number:'1.0-0') + ' Grad, Regen ' + (d.precipitationProbability ?? 0) + ' Prozent, ' + riskText[risk(d)]">
               <span class="day-name">{{ label(d.date) }}</span>
               <span class="day-icon" aria-hidden="true" [title]="d.description">{{ icon(d.weatherCode) }}</span>
               <span class="day-temp tnum"><strong>{{ d.tempMax | number:'1.0-0' }}°</strong> {{ d.tempMin | number:'1.0-0' }}°</span>
@@ -40,7 +40,11 @@ import { DailyWeather, WeatherForecast, WeatherService, dayLabel, isDryDay, weat
             </li>
           }
         </ol>
-        <p class="note">Grün = voraussichtlich trocken. Daten: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></p>
+        <p class="note">
+          <span class="key dry">trocken</span>
+          <span class="key maybe">Regen möglich</span>
+          <span class="key rain">Regentag</span>
+          · Daten: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></p>
       </section>
     }
   `,
@@ -58,7 +62,15 @@ import { DailyWeather, WeatherForecast, WeatherService, dayLabel, isDryDay, weat
       border-radius: 12px; background: var(--paper-50, #F6F2EA); border: 2px solid transparent;
       font-size: 13px; text-align: center;
     }
-    .day.dry { border-color: var(--pine-500, #3E6B49); background: var(--pine-100, #DCE8DA); }
+    .day.dry   { border-color: var(--pine-500, #3E6B49); background: var(--pine-100, #DCE8DA); }
+    .day.maybe { border-color: #D98A1E; background: #FBEBD3; }
+    .day.rain  { border-color: #B3261E; background: #F6DAD7; }
+    .note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .key { display: inline-flex; align-items: center; gap: 4px; }
+    .key::before { content: ''; width: 12px; height: 12px; border-radius: 4px; border: 2px solid; }
+    .key.dry::before   { border-color: var(--pine-500, #3E6B49); background: var(--pine-100, #DCE8DA); }
+    .key.maybe::before { border-color: #D98A1E; background: #FBEBD3; }
+    .key.rain::before  { border-color: #B3261E; background: #F6DAD7; }
     .day-name { font-weight: 700; }
     .day-icon { font-size: 24px; line-height: 1; }
     .day-rain small { display: block; color: var(--ink-500, #756C53); }
@@ -81,6 +93,8 @@ export class AreaWeatherComponent implements OnChanges {
   }
 
   icon = weatherIcon;
-  dry = (d: DailyWeather) => isDryDay(d);
+  risk = (d: DailyWeather) => rainRisk(d);
+  /** Für Screenreader – die Farbe allein reicht nicht. */
+  readonly riskText = { dry: 'voraussichtlich trocken', maybe: 'Regen möglich', rain: 'Regentag' };
   label = (date: string) => dayLabel(date);
 }
