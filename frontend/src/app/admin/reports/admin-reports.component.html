@@ -90,7 +90,12 @@
         }
 
         <p class="dates">
-          Gemeldet von <a [routerLink]="['/users', report.userId]">{{ report.user?.username }}</a>
+          Gemeldet von
+          @if (report.user) {
+            <a [routerLink]="['/users', report.user.id]">{{ report.user.username }}</a>
+          } @else {
+            <em>gelöschtem Konto</em>
+          }
           am {{ report.createdAtUtc | date:'dd.MM.yyyy, HH:mm' }}
           @if (report.reviewedAtUtc) { · geprüft am {{ report.reviewedAtUtc | date:'dd.MM.yyyy' }} }
           @if (report.resolvedAtUtc) { · behoben am {{ report.resolvedAtUtc | date:'dd.MM.yyyy' }} }

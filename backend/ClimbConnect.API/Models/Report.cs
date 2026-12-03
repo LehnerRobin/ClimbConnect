@@ -12,7 +12,11 @@ public class Report
 {
     public int Id { get; set; }
 
-    public int UserId { get; set; }
+    /// <summary>
+    /// Wer gemeldet hat. Null, wenn das Konto gelöscht wurde: freigegebene Warnungen bleiben
+    /// dann ohne Bezug zur Person stehen (#316).
+    /// </summary>
+    public int? UserId { get; set; }
 
     // Genau eines der drei Ziele ist gesetzt
     public int? AreaId { get; set; }
@@ -40,7 +44,7 @@ public class Report
     public string? ResolutionNote { get; set; }
 
     // Navigation
-    [JsonIgnore] public User User { get; set; } = null!;
+    [JsonIgnore] public User? User { get; set; }
     [JsonIgnore] public Area? Area { get; set; }
     [JsonIgnore] public Sector? Sector { get; set; }
     [JsonIgnore] public Route? Route { get; set; }

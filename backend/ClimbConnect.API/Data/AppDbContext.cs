@@ -55,6 +55,10 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Report>()
             .HasOne(r => r.Route).WithMany(rt => rt.Reports)
             .HasForeignKey(r => r.RouteId).OnDelete(DeleteBehavior.Cascade);
+        // Konto gelöscht → geprüfte Warnungen bleiben, nur der Bezug zur Person verschwindet (#316)
+        modelBuilder.Entity<Report>()
+            .HasOne(r => r.User).WithMany(u => u.Reports)
+            .HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.SetNull);
         // Reports können seit #224 auch an einem Sektor hängen
         modelBuilder.Entity<Report>()
             .HasOne(r => r.Sector).WithMany(s => s.Reports)

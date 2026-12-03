@@ -49,7 +49,8 @@ export type ReportStatus = 'Pending' | 'Approved' | 'Rejected' | 'Resolved';
 /** Ein Safety-Report, wie ihn GET /api/reports für die Prüfung im Admin-Bereich liefert. */
 export interface AdminReport {
   id: number;
-  userId: number;
+  /** Null, wenn das Konto gelöscht wurde – die Warnung bleibt trotzdem (#316). */
+  userId: number | null;
   areaId?: number | null;
   sectorId?: number | null;
   routeId?: number | null;
