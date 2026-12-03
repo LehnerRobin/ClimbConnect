@@ -15,7 +15,6 @@ export interface Area {
   /** Ausrichtung mit Sonne/Schatten, z. B. "Süd – Sonne ab Mittag". */
   orientation?: string | null;
   rock?: string | null;
-  bestSeason?: string | null;
   location?: string | null;
   description?: string | null;
   imageUrl?: string | null;

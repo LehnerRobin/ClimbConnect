@@ -223,7 +223,6 @@ public static class AreaEndpoints
         area.Parking     = Clean(dto.Parking);
         area.Orientation = Clean(dto.Orientation);
         area.Rock        = Clean(dto.Rock);
-        area.BestSeason  = Clean(dto.BestSeason);
     }
 
     /// <summary>Ø-Rang der Routen eines Gebiets und Anzahl je Gradbereich (#360).</summary>

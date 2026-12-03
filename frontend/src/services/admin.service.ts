@@ -19,7 +19,6 @@ export interface AreaSaveRequest {
   /** Ausrichtung mit Sonne/Schatten, z. B. "Süd – Sonne ab Mittag". */
   orientation?: string | null;
   rock?: string | null;
-  bestSeason?: string | null;
 }
 
 /** Formulardaten zum Anlegen oder Bearbeiten eines Sektors. */

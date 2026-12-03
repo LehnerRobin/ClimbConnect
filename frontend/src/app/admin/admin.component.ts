@@ -193,8 +193,7 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
       approach: area.approach ?? '',
       parking: area.parking ?? '',
       orientation: area.orientation ?? '',
-      rock: area.rock ?? '',
-      bestSeason: area.bestSeason ?? ''
+      rock: area.rock ?? ''
     };
     this.showAreaForm = true;
   }
@@ -215,8 +214,7 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
       approach:    this.areaForm.approach.trim() || null,
       parking:     this.areaForm.parking.trim() || null,
       orientation: this.areaForm.orientation.trim() || null,
-      rock:        this.areaForm.rock.trim() || null,
-      bestSeason:  this.areaForm.bestSeason.trim() || null
+      rock:        this.areaForm.rock.trim() || null
     };
 
     const req = this.editingArea
@@ -242,7 +240,7 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     return {
       name: '', location: '', description: '', imageUrl: '',
       latitude: null as number | null, longitude: null as number | null,
-      approach: '', parking: '', orientation: '', rock: '', bestSeason: ''
+      approach: '', parking: '', orientation: '', rock: ''
     };
   }
 
