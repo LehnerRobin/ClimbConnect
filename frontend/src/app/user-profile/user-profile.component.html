@@ -39,19 +39,28 @@
 
     <!-- ================= Diagramm + Gebiete ================= -->
     <div class="duo">
-      @if (gradeProgression.length > 0) {
+      @if (climbingDays.length > 0) {
         <section class="cc-card chart-card" aria-labelledby="chart-title">
           <div class="cc-section-head">
             <div>
               <p class="cc-eyebrow">Statistik</p>
               <h2 id="chart-title" class="cc-h3 card-title">Grad-<em>Entwicklung</em></h2>
             </div>
+            <div class="day-mode" role="group" aria-label="Wert pro Klettertag">
+              <button type="button" [class.active]="dayMode === 'average'" [attr.aria-pressed]="dayMode === 'average'"
+                      (click)="setDayMode('average')">Ø Durchschnitt</button>
+              <button type="button" [class.active]="dayMode === 'peak'" [attr.aria-pressed]="dayMode === 'peak'"
+                      (click)="setDayMode('peak')">Peak</button>
+            </div>
           </div>
+          <p class="cc-small chart-hint">
+            Pro Klettertag{{ dayMode === 'peak' ? ' der höchste Grad – Punkt antippen öffnet die Route.' : ' der Durchschnitt aller gekletterten Routen (Projekte zählen nicht).' }}
+          </p>
           <canvas #gradeChart></canvas>
         </section>
       }
 
-      @if (gradeProgression.length === 0 && stats.totalAscents === 0) {
+      @if (climbingDays.length === 0 && stats.totalAscents === 0) {
         <section class="cc-card chart-card chart-empty">
           <p class="cc-eyebrow">Statistik</p>
           <h2 class="cc-h3 card-title">Grad-<em>Entwicklung</em></h2>

@@ -408,3 +408,12 @@
   text-decoration: underline;
   text-underline-offset: 5px;
 }
+
+/* Umschalter Durchschnitt / Peak (#253) */
+.day-mode { display: inline-flex; border: 1px solid rgba(23, 21, 15, 0.15); border-radius: 999px; overflow: hidden; }
+.day-mode button {
+  padding: 6px 14px; border: 0; background: transparent; cursor: pointer;
+  font: 700 13px var(--cc-sans, sans-serif); color: var(--cc-soft, #6A6357);
+}
+.day-mode button.active { background: #A8431B; color: #fff; }
+.chart-hint { margin: 4px 0 12px; color: var(--cc-soft, #6A6357); }

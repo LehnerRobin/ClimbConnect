@@ -88,8 +88,9 @@ sind im Profil gespeichert und jederzeit abrufbar.
 ## Meilenstein 5 — „Ich sehe wie ich mich über Zeit verbessert habe"
 
 Ein Benutzer öffnet sein Profil und sieht ein Diagramm seiner Gradentwicklung:
-auf der X-Achse die Zeit (Monate), auf der Y-Achse der höchste Grad den er
-rotpunkt geklettert hat – in seiner bevorzugten Skala. Er sieht auf einen Blick
+auf der X-Achse seine Klettertage, auf der Y-Achse der Durchschnittsgrad aller an
+diesem Tag gekletterten Routen (umschaltbar auf den höchsten Grad des Tages, ein Klick
+öffnet dann die Route) – in seiner bevorzugten Skala. Er sieht auf einen Blick
 wie er sich über die Saison gesteigert hat. Außerdem sieht er eine Übersicht
 seiner Gesamtstatistik: wie viele Routen er geklettert ist, wie viele Projekte
 noch offen sind und in welchem Gebiet er am meisten geklettert hat.
