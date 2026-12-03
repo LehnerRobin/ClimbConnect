@@ -97,6 +97,20 @@ Das Skript fragt nach Admin-E-Mail und Passwort (oder liest `CLIMB_ADMIN_EMAIL` 
 fehlen (Suche per Namen), aktualisiert geänderte Angaben, lädt das Wandfoto verkleinert und ohne
 GPS-Daten hoch und speichert die Linien. Ein zweiter Lauf legt nichts doppelt an.
 
+## 7. Nachbessern im Admin-Bereich (#308)
+
+Admin → Reiter **Topos**: Gebiet und Sektor wählen, dann
+
+- **Wandfotos** hochladen, umbenennen, sortieren (← →) und löschen
+- **Route anklicken** → ihre Linie erscheint mit Punkten: Punkt **ziehen** zum Verschieben,
+  **Doppelklick** zum Entfernen, **Klick aufs Foto** hängt einen Punkt an
+- **„Neue Route zeichnen“**: erst die Linie klicken, dann Name und Grad eintragen – so geht ein
+  ganzer Sektor in einem Durchgang
+- **„Punkte als JSON einfügen“**: Punkte aus `topo.json` einfügen, auf dem Foto prüfen, speichern
+
+Die anderen Linien bleiben blass im Hintergrund sichtbar. Für kleine Korrekturen am Fels braucht
+es also weder Terminal noch Claude.
+
 ---
 
 ## Format `topo.json`

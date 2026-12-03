@@ -8,20 +8,21 @@ import { ActivatedRoute } from '@angular/router';
 import { CaseListComponent } from './moderation/case-list.component';
 import { FeedbackListComponent } from './feedback/feedback-list.component';
 import { AdminReportsComponent } from './reports/admin-reports.component';
+import { TopoEditorComponent } from './topos/topo-editor.component';
 import { AdminAppointmentsComponent } from './appointments/admin-appointments.component';
 import { AdminUsersComponent } from './users/admin-users.component';
 import { PageBandComponent } from '../shared/page-band.component';
 import { PendingReportsService } from '../../services/pending-reports.service';
 
-type AdminTab = 'areas' | 'sectors' | 'routes' | 'appointments' | 'users' | 'reports' | 'moderation' | 'feedback';
+type AdminTab = 'areas' | 'sectors' | 'routes' | 'topos' | 'appointments' | 'users' | 'reports' | 'moderation' | 'feedback';
 
 /** Alle Tabs – zum Prüfen von ?tab=… in der URL. */
-const ADMIN_TABS: AdminTab[] = ['areas', 'sectors', 'routes', 'appointments', 'users', 'reports', 'moderation', 'feedback'];
+const ADMIN_TABS: AdminTab[] = ['areas', 'sectors', 'routes', 'topos', 'appointments', 'users', 'reports', 'moderation', 'feedback'];
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule, CaseListComponent, FeedbackListComponent, AdminReportsComponent, AdminAppointmentsComponent, AdminUsersComponent, PageBandComponent],
+  imports: [CommonModule, FormsModule, CaseListComponent, FeedbackListComponent, AdminReportsComponent, AdminAppointmentsComponent, AdminUsersComponent, PageBandComponent, TopoEditorComponent],
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.css']
 })
@@ -87,12 +88,6 @@ export class AdminComponent implements OnInit {
     this.resetForms();
   }
 
-  // ── Backup ─────────────────────────────────────────────────────────────────
-
-  /**
-   * Lädt das Backup (Datenbank + Bilder als ZIP) und speichert es über einen
-   * temporären Link. Ein normaler Link ginge nicht, weil der Download den Login-Token braucht.
-   */
   // ── Beispieldaten entfernen (#315) ─────────────────────────────────────────
 
   demoBusy = false;
@@ -142,6 +137,12 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     });
   }
 
+  // ── Backup ─────────────────────────────────────────────────────────────────
+
+  /**
+   * Lädt das Backup (Datenbank + Bilder als ZIP) und speichert es über einen
+   * temporären Link. Ein normaler Link ginge nicht, weil der Download den Login-Token braucht.
+   */
   downloadBackup(): void {
     this.clearMessages();
     this.backupLoading = true;
