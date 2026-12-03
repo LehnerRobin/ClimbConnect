@@ -136,6 +136,7 @@ public static class RouteEndpoints
         {
             var route = await db.Routes
                 .Include(r => r.Sector)
+                .Include(r => r.TopoImage)
                 .FirstOrDefaultAsync(r => r.Id == id);
             if (route is null) return Results.NotFound();
 
@@ -145,7 +146,11 @@ public static class RouteEndpoints
                 SectorName  = route.Sector.Name,
                 route.Name,
                 Grade       = GradeConversionService.Convert(route.Grade, scale ?? "french"),
-                route.LengthMeters, route.Style, route.Description, route.CreatedAtUtc
+                route.LengthMeters, route.Style, route.Description, route.CreatedAtUtc,
+                // Topo (#306): Wandfoto und Linie dieser Route – null, solange nichts eingezeichnet ist
+                route.TopoImageId,
+                TopoImageUrl = route.TopoImage?.ImageUrl,
+                TopoLine     = TopoLine.Parse(route.TopoLine)
             };
             return Results.Ok(result);
         })
@@ -226,14 +231,9 @@ public static class RouteEndpoints
             if (grades.Count == 0)
                 return Results.Ok(new { CommunityGrade = (string?)null, VoteCount = 0 });
 
-            var targetScale = scale ?? "french";
-            var avgRank     = (int)Math.Round(grades.Select(GradeConversionService.Rank).Where(r => r >= 0).DefaultIfEmpty(-1).Average());
-            var allGrades   = GradeConversionService.GetAllGrades();
-            var frenchGrade = avgRank >= 0 && avgRank < allGrades.Count ? allGrades[avgRank] : null;
-
             return Results.Ok(new
             {
-                CommunityGrade = GradeConversionService.Convert(frenchGrade, targetScale),
+                CommunityGrade = GradeConversionService.Convert(GradeConversionService.AverageGrade(grades), scale ?? "french"),
                 VoteCount      = grades.Count
             });
         })

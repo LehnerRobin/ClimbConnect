@@ -409,9 +409,17 @@ namespace ClimbConnect.API.Migrations
                     b.Property<string>("Style")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("TopoImageId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TopoLine")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("SectorId");
+
+                    b.HasIndex("TopoImageId");
 
                     b.ToTable("Routes");
                 });
@@ -440,6 +448,35 @@ namespace ClimbConnect.API.Migrations
                     b.HasIndex("AreaId");
 
                     b.ToTable("Sectors");
+                });
+
+            modelBuilder.Entity("ClimbConnect.API.Models.TopoImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SectorId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SectorId");
+
+                    b.ToTable("TopoImages");
                 });
 
             modelBuilder.Entity("ClimbConnect.API.Models.User", b =>
@@ -634,7 +671,14 @@ namespace ClimbConnect.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("ClimbConnect.API.Models.TopoImage", "TopoImage")
+                        .WithMany("Routes")
+                        .HasForeignKey("TopoImageId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Sector");
+
+                    b.Navigation("TopoImage");
                 });
 
             modelBuilder.Entity("ClimbConnect.API.Models.Sector", b =>
@@ -646,6 +690,17 @@ namespace ClimbConnect.API.Migrations
                         .IsRequired();
 
                     b.Navigation("Area");
+                });
+
+            modelBuilder.Entity("ClimbConnect.API.Models.TopoImage", b =>
+                {
+                    b.HasOne("ClimbConnect.API.Models.Sector", "Sector")
+                        .WithMany("TopoImages")
+                        .HasForeignKey("SectorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Sector");
                 });
 
             modelBuilder.Entity("ClimbConnect.API.Models.Appointment", b =>
@@ -684,6 +739,13 @@ namespace ClimbConnect.API.Migrations
                 });
 
             modelBuilder.Entity("ClimbConnect.API.Models.Sector", b =>
+                {
+                    b.Navigation("Routes");
+
+                    b.Navigation("TopoImages");
+                });
+
+            modelBuilder.Entity("ClimbConnect.API.Models.TopoImage", b =>
                 {
                     b.Navigation("Routes");
                 });

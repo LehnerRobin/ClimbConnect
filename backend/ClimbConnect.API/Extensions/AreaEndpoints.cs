@@ -134,6 +134,8 @@ public static class AreaEndpoints
                 c => c.AreaId == id || (c.Route != null && c.Route.Sector.AreaId == id),
                 r => r.AreaId == id || (r.Route != null && r.Route.Sector.AreaId == id));
             photoUrls.Add(area.ImageUrl);
+            // Wandfotos aller Sektoren (#306)
+            photoUrls.AddRange(await db.TopoImages.Where(t => t.Sector.AreaId == id).Select(t => t.ImageUrl).ToListAsync());
 
             db.Areas.Remove(area);
             await db.SaveChangesAsync();

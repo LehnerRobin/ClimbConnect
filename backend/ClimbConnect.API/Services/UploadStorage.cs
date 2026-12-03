@@ -44,7 +44,7 @@ public class UploadStorage
 
     /// <summary>
     /// Löscht die Bilddateien zu den angegebenen Foto-Links – aber nur, wenn kein Feedback,
-    /// kein Report und kein Gebiet mehr darauf zeigt (ein Link kann mehrfach verwendet werden).
+    /// kein Report, kein Gebiet und kein Wandfoto (#306) mehr darauf zeigt (ein Link kann mehrfach verwendet werden).
     /// Muss NACH dem Speichern der Löschung in der Datenbank aufgerufen werden.
     /// Ein Fehler beim Löschen einer Datei wird nur geloggt: Der Eintrag ist dann trotzdem weg,
     /// es bleibt höchstens eine verwaiste Datei übrig.
@@ -63,7 +63,8 @@ public class UploadStorage
 
             var stillUsed = await db.Feedback.AnyAsync(f => f.PhotoUrl == url)
                          || await db.Reports.AnyAsync(r => r.PhotoUrl == url)
-                         || await db.Areas.AnyAsync(a => a.ImageUrl == url);
+                         || await db.Areas.AnyAsync(a => a.ImageUrl == url)
+                         || await db.TopoImages.AnyAsync(t => t.ImageUrl == url);
             if (stillUsed) continue;
 
             try

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace ClimbConnect.API.Models;
 
 /// <summary>
@@ -24,8 +26,19 @@ public class Route
     public string? Description { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
+    /// <summary>Wandfoto, auf dem die Linie der Route eingezeichnet ist (#306) – null ohne Linie.</summary>
+    public int? TopoImageId { get; set; }
+
+    /// <summary>
+    /// Linie der Route auf dem Wandfoto als JSON, z. B. "[[0.42,0.95],[0.40,0.12]]".
+    /// Punkte relativ zur Bildgröße (0–1), erster Punkt = Einstieg, letzter = Umlenker.
+    /// Nicht direkt im JSON – die Endpoints liefern die Punkte als Liste (siehe TopoLine).
+    /// </summary>
+    [JsonIgnore] public string? TopoLine { get; set; }
+
     // Navigation
     public Sector Sector { get; set; } = null!;
+    [JsonIgnore] public TopoImage? TopoImage { get; set; }
     public ICollection<Progress> Progresses { get; set; } = [];
     public ICollection<Feedback> Feedback { get; set; } = [];
     public ICollection<Report> Reports { get; set; } = [];
