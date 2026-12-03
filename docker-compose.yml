@@ -15,6 +15,11 @@ services:
       - Jwt__ExpiryHours=24
       # Nur bei leerer Datenbank nötig (erster Start); ohne Wert bricht der Start dann ab
       - Seed__AdminPassword=${SEED_ADMIN_PASSWORD:-}
+      # E-Mail-Bestätigung (#243): ohne BREVO_API_KEY landen die Mails nur im Log (docker compose logs api)
+      - Brevo__ApiKey=${BREVO_API_KEY:-}
+      - Mail__FromAddress=${MAIL_FROM:-}
+      - Mail__FromName=ClimbConnect
+      - App__PublicUrl=${PUBLIC_URL:-http://localhost}
     volumes:
       - climbconnect-data:/app/Data
       - climbconnect-uploads:/app/uploads

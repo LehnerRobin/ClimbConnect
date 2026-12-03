@@ -47,6 +47,9 @@
                 <a routerLink="/register" class="error-link">Noch kein Konto? Jetzt registrieren</a>
               }
             </div>
+            @if (unconfirmedEmail) {
+              <app-resend-confirmation [email]="unconfirmedEmail" />
+            }
           }
 
           <button type="submit" class="cc-btn auth-button">

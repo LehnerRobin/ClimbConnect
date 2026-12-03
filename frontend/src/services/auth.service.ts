@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../environments/environment';
+import { SKIP_FORBIDDEN_REDIRECT } from '../app/interceptors/error.interceptor';
 
 interface JwtPayload {
   exp?: number;
@@ -30,6 +31,22 @@ export interface AuthResponse {
   role: string;
 }
 
+/** Antwort der Registrierung, wenn die E-Mail-Adresse erst bestätigt werden muss (#243). */
+export interface PendingConfirmation {
+  confirmationRequired: true;
+  email: string;
+  /** false, wenn der Versand gerade fehlgeschlagen ist – dann "erneut senden" anbieten. */
+  emailSent: boolean;
+}
+
+/** Registrierung: entweder gleich angemeldet oder Bestätigung per E-Mail nötig. */
+export type RegisterResponse = AuthResponse | PendingConfirmation;
+
+/** true, wenn nach der Registrierung erst die E-Mail bestätigt werden muss. */
+export function needsConfirmation(response: RegisterResponse): response is PendingConfirmation {
+  return (response as PendingConfirmation).confirmationRequired === true;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -41,15 +58,29 @@ export class AuthService {
   constructor(private http: HttpClient) {}
 
   login(email: string, password: string): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, { email, password }).pipe(
+    // 403 heißt hier "E-Mail noch nicht bestätigt" (#243) – die Login-Seite zeigt das selbst an
+    const context = new HttpContext().set(SKIP_FORBIDDEN_REDIRECT, true);
+    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, { email, password }, { context }).pipe(
       tap(response => this.saveToken(response))
     );
   }
 
-  register(user: RegisterRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/register`, user).pipe(
+  register(user: RegisterRequest): Observable<RegisterResponse> {
+    return this.http.post<RegisterResponse>(`${this.apiUrl}/register`, user).pipe(
+      tap(response => { if (!needsConfirmation(response)) this.saveToken(response); })
+    );
+  }
+
+  /** Link aus der Bestätigungs-Mail einlösen – meldet bei Erfolg direkt an (#243). */
+  confirmEmail(token: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/confirm-email`, { token }).pipe(
       tap(response => this.saveToken(response))
     );
+  }
+
+  /** Bestätigungs-Mail erneut anfordern (#243). Antwortet immer gleich. */
+  resendConfirmation(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/resend-confirmation`, { email });
   }
 
   logout(): void {

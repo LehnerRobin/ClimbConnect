@@ -5,14 +5,20 @@ import { of } from 'rxjs';
 import { AreasPageComponent } from './areas-page.component';
 import { Area, AreasService } from '../../../services/areas.service';
 import { FavoritesService } from '../../../services/favorites.service';
+import { UserService } from '../../../services/user.service';
+import { gradeGroupsLabel } from '../../shared/grade-groups';
 
 describe('AreasPageComponent – nächste 7 Tage (#239)', () => {
+  let getAreas: jasmine.Spy;
+
   function create(): AreasPageComponent {
+    getAreas = jasmine.createSpy('getAreas').and.returnValue(of([]));
     TestBed.configureTestingModule({
       imports: [AreasPageComponent],
       providers: [
         provideRouter([]),
-        { provide: AreasService, useValue: { getAreas: () => of([]) } },
+        { provide: AreasService, useValue: { getAreas } },
+        { provide: UserService, useValue: { getPreferredScale: () => of('uiaa') } },
         { provide: FavoritesService, useValue: { ids: signal(new Set<number>()), isFavorite: () => false, toggle: () => {} } }
       ]
     });
@@ -33,5 +39,17 @@ describe('AreasPageComponent – nächste 7 Tage (#239)', () => {
     const page = create();
     page.areas = [area(3), area(undefined), { ...area(5), id: 2 }];
     expect(page.totalVisitorsNextWeek).toBe(8);
+  });
+
+  it('lädt nach Ø-Schwierigkeit in der Skala des Users und sortiert um (#360)', () => {
+    const fixture = create();
+    fixture.ngOnInit();
+    expect(getAreas).toHaveBeenCalledWith(undefined, 'easy', 'uiaa');
+    fixture.changeSort('hard');
+    expect(getAreas).toHaveBeenCalledWith(undefined, 'hard', 'uiaa');
+  });
+
+  it('beschreibt die Gradbereiche für Screenreader (#360)', () => {
+    expect(gradeGroupsLabel([{ group: '5', count: 3 }, { group: '6', count: 12 }])).toBe('5er: 3, 6er: 12');
   });
 });

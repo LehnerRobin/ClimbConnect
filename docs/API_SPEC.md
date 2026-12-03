@@ -15,8 +15,10 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 
 | Methode | Pfad | Zugriff | Beschreibung |
 |---|---|---|---|
-| POST | `/api/auth/login` | öffentlich · Rate-Limit (429) | Login mit E-Mail + Passwort → JWT |
-| POST | `/api/auth/register` | öffentlich · Rate-Limit (429) | Registrieren → JWT |
+| POST | `/api/auth/login` | öffentlich · Rate-Limit (429) | Login mit E-Mail + Passwort → JWT; **403** `email_not_confirmed`, solange die Adresse nicht bestätigt ist (#243) |
+| POST | `/api/auth/confirm-email` | öffentlich · Rate-Limit (429) | Token aus dem Bestätigungs-Link einlösen → JWT (400 `invalid`/`expired`), #243 |
+| POST | `/api/auth/resend-confirmation` | öffentlich · Rate-Limit (429) | Bestätigungs-Mail erneut senden; antwortet immer gleich, #243 |
+| POST | `/api/auth/register` | öffentlich · Rate-Limit (429) | Registrieren. Prüft per DNS, ob die Domain Mails empfängt (400 sonst). Mit E-Mail-Bestätigung: `{ confirmationRequired, email, emailSent }` statt JWT (#243) |
 
 ## Grade & Health
 
@@ -29,7 +31,7 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 
 | Methode | Pfad | Zugriff | Beschreibung |
 |---|---|---|---|
-| GET | `/api/areas` | öffentlich | Gebiete mit Suche (`?search=`) und Paginierung, inkl. „heute dort / geplant“ |
+| GET | `/api/areas` | öffentlich | Gebiete mit Suche (`?search=`) und Paginierung, inkl. „heute dort / geplant“. Sortierung `?sort=easy` (Standard, Ø-Schwierigkeit leicht → schwer) / `hard` / `name`; liefert `averageGrade` (in `?scale=`), `averageRank` und `gradeGroups` (Routen je 5er/6er/7er …), #360 |
 | POST | `/api/areas` | Admin | Gebiet anlegen |
 | DELETE | `/api/areas/{id}` | Admin | Gebiet samt Sektoren und Routen löschen |
 | GET | `/api/areas/{id}` | öffentlich | Ein Gebiet |

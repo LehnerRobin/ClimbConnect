@@ -23,6 +23,9 @@ services:
 
   api:
     restart: unless-stopped
+    environment:
+      # Links in E-Mails zeigen auf die echte Adresse (#243)
+      - App__PublicUrl=https://${DOMAIN}
 
 volumes:
   caddy-data:

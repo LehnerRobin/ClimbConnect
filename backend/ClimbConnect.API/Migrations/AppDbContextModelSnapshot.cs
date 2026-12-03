@@ -588,6 +588,15 @@ namespace ClimbConnect.API.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("EmailConfirmationExpiresUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EmailConfirmationTokenHash")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("TEXT");

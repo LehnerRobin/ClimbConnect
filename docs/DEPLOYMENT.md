@@ -41,11 +41,18 @@ Internet ──443/80──> Caddy (HTTPS, Let's Encrypt) ──> frontend (ngin
    ```bash
    ssh -i ~/.ssh/climbconnect_oracle ubuntu@<ÖFFENTLICHE-IP>
    git clone https://github.com/LehnerRobin/ClimbConnect.git && cd ClimbConnect
-   cp .env.example .env && nano .env   # JWT_KEY, SEED_ADMIN_PASSWORD, DOMAIN setzen
+   cp .env.example .env && nano .env   # JWT_KEY, SEED_ADMIN_PASSWORD, DOMAIN, BREVO_API_KEY, MAIL_FROM setzen
    bash deploy/oracle/setup.sh
    ```
    `JWT_KEY` zufällig erzeugen, z. B. mit `openssl rand -base64 48`. Das Admin-Passwort setzt Robin selbst.
-4. **Prüfen:** `https://<DOMAIN>/api/health` muss antworten, danach mit dem Admin anmelden.
+4. **E-Mail-Versand (Brevo, #243):** Neue Konten müssen ihre E-Mail-Adresse über einen Link bestätigen.
+   - Auf [brevo.com](https://www.brevo.com) ein kostenloses Konto anlegen (300 Mails/Tag)
+   - **Senders, Domains & Dedicated IPs → Senders:** die Absender-Adresse hinzufügen und per Mail bestätigen → in `.env` als `MAIL_FROM`
+   - **SMTP & API → API Keys → Generate a new API key** → in `.env` als `BREVO_API_KEY` (nur dort, nie ins Repo!)
+   - Danach `docker compose … up -d` (bzw. `update.sh`), damit die API die Werte übernimmt
+   - Ohne Schlüssel startet die App trotzdem, verschickt aber keine Mails – neue User können sich dann nicht bestätigen.
+     Fehler beim Versand stehen in `docker compose logs api`.
+5. **Prüfen:** `https://<DOMAIN>/api/health` muss antworten, danach mit dem Admin anmelden.
 
 ## Neue Version einspielen
 
@@ -87,4 +94,5 @@ Frontend: http://localhost · Backend direkt (nur Debug): http://localhost:5004
 |---|---|
 | Seite nicht erreichbar | Security List (80/443) und `sudo iptables -L INPUT` prüfen; `docker compose ps` |
 | Kein HTTPS-Zertifikat | DuckDNS-IP stimmt nicht oder Port 80 blockiert – `docker compose logs caddy` |
+| Bestätigungs-Mail kommt nicht an | Spam-Ordner prüfen; `docker compose logs api | grep -i brevo`; Absender in Brevo bestätigt? `BREVO_API_KEY` und `MAIL_FROM` in `.env` gesetzt? |
 | Backend startet nicht | `docker compose logs api` – meist fehlt `JWT_KEY` oder `SEED_ADMIN_PASSWORD` beim ersten Start |
