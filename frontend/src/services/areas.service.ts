@@ -57,6 +57,23 @@ export interface RouteFilter {
   maxLength: number | null;
 }
 
+/** Worauf sich ein Safety-Report bezieht (#224). */
+export type ReportTargetType = 'area' | 'sector' | 'route';
+
+export interface ReportTarget {
+  type: ReportTargetType;
+  id: number;
+  name: string;
+  /** Gebiet des Ziels – für Links im Frontend. */
+  areaId: number;
+  /** "Gebiet › Sektor › Route" */
+  path: string;
+}
+
+/**
+ * Ein Safety-Report in der öffentlichen Ansicht (#224): freigegebene Warnungen sowie die
+ * eigenen, noch wartenden Meldungen (status "Pending", isOwn true). Ohne Verfasser.
+ */
 export interface SafetyReport {
   id: number;
   text: string;
@@ -64,7 +81,19 @@ export interface SafetyReport {
   status: string;
   photoUrl?: string | null;
   createdAtUtc?: string | null;
-  authorName?: string | null;
+  reviewedAtUtc?: string | null;
+  isOwn?: boolean;
+  target?: ReportTarget;
+}
+
+/** Neue Meldung: genau eines von areaId, sectorId oder routeId. */
+export interface ReportCreateRequest {
+  areaId?: number;
+  sectorId?: number;
+  routeId?: number;
+  text: string;
+  severity: string;
+  photoUrl?: string | null;
 }
 
 export interface Appointment {
@@ -279,13 +308,20 @@ export class AreasService {
     return this.http.get<CommunityGrade>(`${this.apiUrl}/routes/${routeId}/community-grade?scale=${scale}`);
   }
 
+  // ── Safety Reports (#224) ──────────────────────────────────────────────────
+
+  /** Warnungen bei einer Route: zur Route, ihrem Sektor und dem Gebiet. */
   getRouteReports(routeId: number): Observable<SafetyReport[]> {
     return this.http.get<SafetyReport[]>(`${this.apiUrl}/routes/${routeId}/reports`);
   }
 
-  // ── Safety Reports ──────────────────────────────────────────────────────────
+  /** Warnungen im Gebiet: zum Gebiet, seinen Sektoren und Routen. */
+  getAreaReports(areaId: number): Observable<SafetyReport[]> {
+    return this.http.get<SafetyReport[]>(`${this.apiUrl}/areas/${areaId}/reports`);
+  }
 
-  createReport(data: { routeId?: number; areaId?: number; text: string; severity: string; photoUrl?: string | null }): Observable<SafetyReport> {
+  /** Neue Meldung – wartet danach auf die Prüfung durch das Team. */
+  createReport(data: ReportCreateRequest): Observable<SafetyReport> {
     return this.http.post<SafetyReport>(`${this.apiUrl}/reports`, data);
   }
 

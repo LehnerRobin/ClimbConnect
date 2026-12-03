@@ -96,12 +96,16 @@ erDiagram
         int Id PK
         int UserId FK
         int AreaId FK "nullable"
+        int SectorId FK "nullable"
         int RouteId FK "nullable"
         string Text
         string PhotoUrl "nullable"
         string Severity "Low | Medium | High"
-        string Status "Open | Resolved"
+        string Status "Pending | Approved | Rejected | Resolved"
         datetime CreatedAtUtc
+        datetime ReviewedAtUtc "nullable"
+        datetime ResolvedAtUtc "nullable"
+        string ResolutionNote "nullable"
     }
 
     AREA ||--o{ SECTOR : "hat"
@@ -119,6 +123,7 @@ erDiagram
     ROUTE |o--o{ COMMENT : "hat"
     USER ||--o{ REPORT : "meldet"
     AREA |o--o{ REPORT : "betrifft"
+    SECTOR |o--o{ REPORT : "betrifft"
     ROUTE |o--o{ REPORT : "betrifft"
 ```
 
@@ -129,7 +134,7 @@ erDiagram
 | **Hierarchie** | `Area` → `Sector` → `Route`. Eine Route gehört immer zu genau einem Sektor. |
 | **Topos (#306)** | Ein Sektor hat beliebig viele Wandfotos (`TopoImage`). Eine Route kann auf einem davon eingezeichnet sein: `TopoImageId` + `TopoLine` (JSON-Liste von Punkten `[x, y]`, relativ zur Bildgröße 0–1, erster Punkt = Einstieg, letzter = Umlenker). Die Nummer im Topo wird nicht gespeichert, sondern von links nach rechts nach dem Einstieg berechnet. Wird ein Wandfoto gelöscht, bleibt die Route und verliert nur ihre Linie; mit dem Sektor verschwinden auch seine Wandfotos. |
 | **AppointmentUser** | Zwischentabelle (n:m) zwischen `User` und `Appointment`, zusammengesetzter Primärschlüssel `(AppointmentId, UserId)`. |
-| **Comment / Report** | Beziehen sich **entweder** auf ein Gebiet (`AreaId`) **oder** auf eine Route (`RouteId`), daher beide FKs nullable. |
+| **Feedback / Report** | Feedback hängt optional an Gebiet **oder** Route. Ein Report hängt an **genau einem** von Gebiet, Sektor oder Route (#224), daher alle drei FKs nullable. |
 | **Cascade Delete** | Wird ein Gebiet oder eine Route gelöscht, werden zugehörige Kommentare und Meldungen mitgelöscht. |
 | **Authentifizierung** | Eigene Benutzerverwaltung: Passwort wird gehasht (`PasswordHash`), Login liefert ein JWT. `Role` steuert Admin-Rechte. |
 | **Grade** | Wird intern in französischer Skala gespeichert und bei Bedarf über den `GradeConversionService` in UIAA/amerikanisch umgerechnet (`PreferredGradeScale`). |
@@ -139,5 +144,5 @@ erDiagram
 - **Progress.Status:** `Projekt` · `Rotpunkt` · `Flash` · `Onsight`
 - **Progress.ClimbingStyle:** `Toprope` · `Vorstieg`
 - **Report.Severity:** `Low` · `Medium` · `High`
-- **Report.Status:** `Open` · `Resolved`
+- **Report.Status:** `Pending` (wartet auf Prüfung) · `Approved` (öffentliche Warnung) · `Rejected` · `Resolved` (behoben)
 - **User.Role:** `user` · `admin`

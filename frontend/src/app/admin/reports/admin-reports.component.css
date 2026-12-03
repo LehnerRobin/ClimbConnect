@@ -1,0 +1,155 @@
+/* Admin: Safety-Reports prüfen (#224) – im Stil der Feedback-Liste */
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.section-header h2 { margin: 0; }
+
+.count,
+.empty-hint {
+  font-family: var(--cc-sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cc-soft);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.filter {
+  padding: 7px 14px;
+  border: 1px solid var(--cc-line);
+  border-radius: 999px;
+  background: #FFFFFF;
+  font-family: var(--cc-sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cc-muted);
+  cursor: pointer;
+}
+
+.filter.active {
+  background: var(--cc-text);
+  border-color: var(--cc-text);
+  color: var(--cc-paper);
+}
+
+.filter-count { opacity: 0.7; margin-left: 4px; }
+
+.report-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  border: 1px solid var(--cc-line);
+  border-left: 4px solid #8FB8B8;
+  border-radius: 10px;
+  background: #FFFFFF;
+  font-family: var(--cc-sans);
+}
+
+.report.severity-medium { border-left-color: #D9A65A; }
+.report.severity-high   { border-left-color: #C0603A; }
+.report.status-pending  { background: #FFFBF3; }
+.report.status-rejected,
+.report.status-resolved { opacity: 0.7; }
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.badge-severity { background: #D7ECEC; color: #1F5E63; }
+.severity-medium .badge-severity { background: #F6E5C4; color: #7A4E0F; }
+.severity-high .badge-severity   { background: #F4DCD2; color: #8A3417; }
+
+.badge-status { background: #ECE6DA; color: var(--cc-muted); }
+.status-pending .badge-status  { background: var(--cc-accent); color: #FFFFFF; }
+.status-approved .badge-status { background: #E3F0E4; color: #2F5239; }
+
+.target {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--cc-muted);
+}
+
+.target:hover { color: var(--cc-rust); }
+
+.text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.photo {
+  max-width: 240px;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.dates,
+.note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--cc-soft);
+}
+
+.dates a { color: inherit; font-weight: 700; }
+
+.note { font-style: italic; }
+
+.edit-form,
+.resolve-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.edit-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.resolve-form label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cc-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

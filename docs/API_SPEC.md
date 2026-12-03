@@ -31,12 +31,17 @@
 - POST /api/appointments/{id}/subscribe
 - DELETE /api/appointments/{id}/subscribe
 
-## Comments & Reports
-- GET /api/areas/{id}/comments
-- POST /api/areas/{id}/comments
-- GET /api/routes/{id}/comments
-- POST /api/routes/{id}/comments
-- POST /api/reports  (type: area|route, text, photoId?)
+## Safety-Reports (#224)
+- POST /api/reports  (User; genau eines von areaId, sectorId, routeId; text, severity, photoUrl?) → Status "Pending"
+- GET /api/areas/{id}/reports  – freigegebene Warnungen zu Gebiet, Sektoren und Routen + eigene wartende
+- GET /api/routes/{id}/reports – freigegebene Warnungen zu Route, Sektor und Gebiet + eigene wartende
+- GET /api/reports?status=  (Admin; mit Ziel-Pfad "Gebiet › Sektor › Route")
+- PUT /api/reports/{id}  (Admin; text, severity, Zuordnung)
+- PUT /api/reports/{id}/status  (Admin; Pending | Approved | Rejected | Resolved, note?)
+- DELETE /api/reports/{id}  (Admin)
+
+## Feedback (#244, ersetzt öffentliche Kommentare)
+- POST /api/feedback, GET /api/feedback (Admin)
 
 ## Photos
 - POST /api/routes/{id}/photos

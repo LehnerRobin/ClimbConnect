@@ -239,6 +239,9 @@
             }
           </section>
 
+          <!-- Sicherheitsmeldungen zum Gebiet, seinen Sektoren und Routen (#224) -->
+          <app-safety-reports [areaId]="area.id" [sectors]="sectors" />
+
           <!-- Öffentliche Kommentare gibt es nicht mehr (#244) – Hinweise gehen als Feedback ans Team -->
           <section class="cc-card feedback-hint" aria-labelledby="feedback-title">
             <p class="cc-eyebrow">Hinweis zum Gebiet?</p>

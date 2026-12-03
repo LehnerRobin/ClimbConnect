@@ -55,6 +55,13 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Report>()
             .HasOne(r => r.Route).WithMany(rt => rt.Reports)
             .HasForeignKey(r => r.RouteId).OnDelete(DeleteBehavior.Cascade);
+        // Reports können seit #224 auch an einem Sektor hängen
+        modelBuilder.Entity<Report>()
+            .HasOne(r => r.Sector).WithMany(s => s.Reports)
+            .HasForeignKey(r => r.SectorId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<Report>().Property(r => r.CreatedAtUtc).HasConversion(v => v, v => AsUtc(v));
+        modelBuilder.Entity<Report>().Property(r => r.ReviewedAtUtc).HasConversion(v => v, v => v == null ? null : AsUtc(v.Value));
+        modelBuilder.Entity<Report>().Property(r => r.ResolvedAtUtc).HasConversion(v => v, v => v == null ? null : AsUtc(v.Value));
 
         // Pinnwand-Beiträge verschwinden mit dem Termin (#245, keine Kopie)
         modelBuilder.Entity<PinnwandPost>()

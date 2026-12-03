@@ -1,0 +1,138 @@
+<div class="section-header">
+  <h2>Safety-Reports</h2>
+  <span class="count">{{ pendingCount }} warten auf Prüfung · {{ reports.length }} gesamt</span>
+</div>
+
+<div class="filters" role="group" aria-label="Reports filtern">
+  @for (f of filters; track f.value) {
+    <button type="button" class="filter" [class.active]="filter === f.value" (click)="filter = f.value">
+      {{ f.label }} <span class="filter-count">{{ count(f.value) }}</span>
+    </button>
+  }
+</div>
+
+@if (error) {
+  <p class="cc-msg cc-msg-error" role="alert">{{ error }}</p>
+}
+
+@if (loading) {
+  <p class="empty-hint">Lädt …</p>
+} @else if (visible.length === 0) {
+  <p class="empty-hint">Keine Reports in dieser Ansicht.</p>
+} @else {
+  <div class="report-list">
+    @for (report of visible; track report.id) {
+      <article class="report" [class]="'report status-' + report.status.toLowerCase() + ' severity-' + report.severity.toLowerCase()">
+
+        <header class="meta">
+          <span class="badge badge-severity">{{ severityLabel(report.severity) }}</span>
+          <span class="badge badge-status">{{ statusLabel(report.status) }}</span>
+          <a [routerLink]="['/areas', report.target.areaId]" class="target">{{ report.target.path }}</a>
+        </header>
+
+        @if (editingId === report.id && draft) {
+          <!-- Anpassen vor der Freigabe -->
+          <div class="edit-form">
+            <div class="cc-field">
+              <label [for]="'text-' + report.id">Text</label>
+              <textarea [id]="'text-' + report.id" class="cc-input" maxlength="2000" [(ngModel)]="draft.text"></textarea>
+            </div>
+            <div class="edit-row">
+              <div class="cc-field">
+                <label [for]="'sev-' + report.id">Schweregrad</label>
+                <select [id]="'sev-' + report.id" class="cc-input" [(ngModel)]="draft.severity">
+                  <option value="Low">Niedrig</option>
+                  <option value="Medium">Mittel</option>
+                  <option value="High">Hoch</option>
+                </select>
+              </div>
+              <div class="cc-field">
+                <label [for]="'area-' + report.id">Gebiet</label>
+                <select [id]="'area-' + report.id" class="cc-input" [(ngModel)]="draft.areaId" (ngModelChange)="onAreaChange()">
+                  @for (area of areas; track area.id) {
+                    <option [ngValue]="area.id">{{ area.name }}</option>
+                  }
+                </select>
+              </div>
+              <div class="cc-field">
+                <label [for]="'sector-' + report.id">Sektor</label>
+                <select [id]="'sector-' + report.id" class="cc-input" [(ngModel)]="draft.sectorId" (ngModelChange)="onSectorChange()">
+                  <option [ngValue]="null">– ganzes Gebiet –</option>
+                  @for (sector of sectors; track sector.id) {
+                    <option [ngValue]="sector.id">{{ sector.name }}</option>
+                  }
+                </select>
+              </div>
+              <div class="cc-field">
+                <label [for]="'route-' + report.id">Route</label>
+                <select [id]="'route-' + report.id" class="cc-input" [(ngModel)]="draft.routeId" [disabled]="!draft.sectorId">
+                  <option [ngValue]="null">– ganzer Sektor –</option>
+                  @for (route of routes; track route.id) {
+                    <option [ngValue]="route.id">{{ route.name }} ({{ route.grade }})</option>
+                  }
+                </select>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="button" class="cc-btn-dark cc-btn-sm" (click)="saveEdit(report)"
+                      [disabled]="busyId === report.id || !draft.text.trim() || !draft.areaId">Speichern</button>
+              <button type="button" class="cc-btn-outline cc-btn-sm" (click)="cancelEdit()">Abbrechen</button>
+            </div>
+          </div>
+        } @else {
+          <p class="text">{{ report.text }}</p>
+        }
+
+        @if (report.photoUrl) {
+          <a [href]="report.photoUrl" target="_blank" rel="noopener">
+            <img [src]="report.photoUrl" alt="Foto zum Report" class="photo">
+          </a>
+        }
+
+        <p class="dates">
+          Gemeldet von <a [routerLink]="['/users', report.userId]">{{ report.user?.username }}</a>
+          am {{ report.createdAtUtc | date:'dd.MM.yyyy, HH:mm' }}
+          @if (report.reviewedAtUtc) { · geprüft am {{ report.reviewedAtUtc | date:'dd.MM.yyyy' }} }
+          @if (report.resolvedAtUtc) { · behoben am {{ report.resolvedAtUtc | date:'dd.MM.yyyy' }} }
+        </p>
+        @if (report.resolutionNote) {
+          <p class="note">Notiz: {{ report.resolutionNote }}</p>
+        }
+
+        @if (resolvingId === report.id) {
+          <div class="resolve-form">
+            <label [for]="'note-' + report.id">Was wurde gemacht? (optional, intern)</label>
+            <input [id]="'note-' + report.id" class="cc-input" maxlength="1000" [(ngModel)]="resolveNote"
+                   placeholder="z. B. Haken getauscht am 12.10.">
+            <div class="actions">
+              <button type="button" class="cc-btn-dark cc-btn-sm" (click)="setStatus(report, 'Resolved', resolveNote)"
+                      [disabled]="busyId === report.id">Als behoben schließen</button>
+              <button type="button" class="cc-btn-outline cc-btn-sm" (click)="resolvingId = null">Abbrechen</button>
+            </div>
+          </div>
+        }
+
+        @if (editingId !== report.id && resolvingId !== report.id) {
+          <div class="actions">
+            @switch (report.status) {
+              @case ('Pending') {
+                <button type="button" class="cc-btn-dark cc-btn-sm" (click)="setStatus(report, 'Approved')" [disabled]="busyId === report.id">Freigeben</button>
+                <button type="button" class="cc-btn-outline cc-btn-sm" (click)="startEdit(report)">Anpassen</button>
+                <button type="button" class="cc-btn-outline cc-btn-sm" (click)="setStatus(report, 'Rejected')" [disabled]="busyId === report.id">Ablehnen</button>
+              }
+              @case ('Approved') {
+                <button type="button" class="cc-btn-dark cc-btn-sm" (click)="startResolve(report)">Behoben</button>
+                <button type="button" class="cc-btn-outline cc-btn-sm" (click)="startEdit(report)">Anpassen</button>
+                <button type="button" class="cc-btn-outline cc-btn-sm" (click)="setStatus(report, 'Pending')" [disabled]="busyId === report.id">Zurückziehen</button>
+              }
+              @default {
+                <button type="button" class="cc-btn-outline cc-btn-sm" (click)="setStatus(report, 'Approved')" [disabled]="busyId === report.id">Wieder freigeben</button>
+              }
+            }
+            <button type="button" class="cc-btn-danger cc-btn-sm" (click)="remove(report)" [disabled]="busyId === report.id">Löschen</button>
+          </div>
+        }
+      </article>
+    }
+  </div>
+}
