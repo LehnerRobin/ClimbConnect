@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { CalendarDay, monthGrid } from '../../shared/vienna-date';
-import { RainRisk } from '../../../services/weather.service';
+import { RainRisk, RISK_TEXT as SHARED_RISK_TEXT } from '../../../services/weather.service';
 
 /** "3. Dezember 2026" – für den Vorlesetext. Einmal anlegen, Intl.DateTimeFormat ist teuer. */
 const ariaDateFormatter = new Intl.DateTimeFormat('de-AT', {
@@ -8,7 +8,7 @@ const ariaDateFormatter = new Intl.DateTimeFormat('de-AT', {
 });
 
 /** Vorlesetext zum Regenrisiko (#352). */
-const RISK_TEXT: Record<RainRisk, string> = { dry: 'voraussichtlich trocken', maybe: 'Regen möglich', rain: 'Regentag' };
+const RISK_TEXT: Record<RainRisk, string> = SHARED_RISK_TEXT;
 
 /** Zahlen für einen Kalendertag. */
 export interface DayStats {

@@ -101,6 +101,31 @@ public class WeatherTests : IClassFixture<WeatherFactory>
     }
 
     [Fact]
+    public async Task AlleGebiete_NurMitKoordinaten_UndGewuenschteTage()
+    {
+        var withCoords = await SeedAreaAsync(47.44, 13.44);
+        var without = await SeedAreaAsync(null, null);
+        var list = await _factory.CreateClient().GetFromJsonAsync<JsonElement>("/api/areas/weather?days=2");
+
+        var ids = list.EnumerateArray().Select(e => e.GetProperty("areaId").GetInt32()).ToList();
+        Assert.Contains(withCoords, ids);
+        Assert.DoesNotContain(without, ids);
+        var mine = list.EnumerateArray().First(e => e.GetProperty("areaId").GetInt32() == withCoords);
+        Assert.Equal(2, mine.GetProperty("days").GetArrayLength());
+        Assert.Equal("2026-12-04", mine.GetProperty("days")[0].GetProperty("date").GetString());
+    }
+
+    [Fact]
+    public async Task AlleGebiete_TageWerdenBegrenzt()
+    {
+        await SeedAreaAsync(47.55, 13.55);
+        var list = await _factory.CreateClient().GetFromJsonAsync<JsonElement>("/api/areas/weather?days=99");
+        Assert.All(list.EnumerateArray(), e => Assert.Equal(7, e.GetProperty("days").GetArrayLength()));
+        var standard = await _factory.CreateClient().GetFromJsonAsync<JsonElement>("/api/areas/weather");
+        Assert.All(standard.EnumerateArray(), e => Assert.Equal(3, e.GetProperty("days").GetArrayLength()));
+    }
+
+    [Fact]
     public async Task OhneKoordinaten_Gibt204_UnbekanntesGebiet404()
     {
         var id = await SeedAreaAsync(null, null);

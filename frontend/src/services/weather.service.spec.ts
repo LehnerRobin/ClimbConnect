@@ -26,6 +26,19 @@ describe('weather helpers', () => {
     expect(rainRisk(day({ weatherCode: 95 }))).toBe('rain');
   });
 
+  it('Schnee, gefrierender Regen und Frost sind nie grün (#380)', () => {
+    // So kam es am 04.12.2026 wirklich von Open-Meteo: 0 % Regen, aber gefrierender Niesel bei −4 °C
+    expect(rainRisk(day({ weatherCode: 56, tempMax: -4 }))).toBe('rain');
+    expect(rainRisk(day({ weatherCode: 66 }))).toBe('rain');
+    expect(rainRisk(day({ weatherCode: 77 }))).toBe('maybe');   // Schneegriesel
+    expect(rainRisk(day({ weatherCode: 71 }))).toBe('maybe');   // leichter Schnee
+    expect(rainRisk(day({ weatherCode: 51 }))).toBe('maybe');   // Niesel
+    expect(rainRisk(day({ weatherCode: 45, tempMax: -6 }))).toBe('maybe'); // Nebel + Frost
+    expect(rainRisk(day({ tempMax: 2 }))).toBe('maybe');
+    expect(rainRisk(day({ tempMax: 3 }))).toBe('dry');
+    expect(isDryDay(day({ weatherCode: 3 }))).toBeTrue();       // bedeckt ist ok
+  });
+
   it('beschriftet Heute, Morgen und Wochentage', () => {
     const today = new Date(2026, 11, 4); // Freitag
     expect(dayLabel('2026-12-04', today)).toBe('Heute');

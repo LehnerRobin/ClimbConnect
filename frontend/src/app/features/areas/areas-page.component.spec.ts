@@ -1,3 +1,4 @@
+import { WeatherService } from '../../../services/weather.service';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -19,6 +20,7 @@ describe('AreasPageComponent – nächste 7 Tage (#239)', () => {
         provideRouter([]),
         { provide: AreasService, useValue: { getAreas } },
         { provide: UserService, useValue: { getPreferredScale: () => of('uiaa') } },
+        { provide: WeatherService, useValue: { getAllAreas: () => of([]) } },
         { provide: FavoritesService, useValue: { ids: signal(new Set<number>()), isFavorite: () => false, toggle: () => {} } }
       ]
     });
