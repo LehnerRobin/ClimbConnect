@@ -12,10 +12,14 @@ if ! command -v docker >/dev/null; then
   sudo usermod -aG docker "$USER"
 fi
 
-# 2) Oracle-Ubuntu-Images blockieren per iptables alles außer SSH – 80/443 freigeben
-sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
-sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
-sudo apt-get install -y iptables-persistent
+# 2) Oracle-Ubuntu-Images blockieren per iptables alles außer SSH – 80/443 freigeben.
+#    Die Regeln müssen VOR der REJECT-Regel stehen, sonst greifen sie nie. Deshalb an der
+#    Stelle der SSH-Regel einfügen (deren Position variiert je nach Image).
+SSH_LINE=$(sudo iptables -L INPUT --line-numbers -n | awk '/dpt:22/ {print $1; exit}')
+for port in 443 80; do
+  sudo iptables -C INPUT -m state --state NEW -p tcp --dport "$port" -j ACCEPT 2>/dev/null     || sudo iptables -I INPUT "${SSH_LINE:-4}" -m state --state NEW -p tcp --dport "$port" -j ACCEPT
+done
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y iptables-persistent
 sudo netfilter-persistent save
 
 # 3) 2 GB Auslagerungsspeicher (hilft beim Bauen der Images)
