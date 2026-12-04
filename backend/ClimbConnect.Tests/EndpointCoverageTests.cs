@@ -84,6 +84,26 @@ public class EndpointCoverageTests : IClassFixture<ClimbConnectFactory>
     }
 
     [Fact]
+    public async Task CommunityGrade_ZeigtVerteilungDerStimmen_LeichtZuerst()
+    {
+        var (_, _, routeId, userId) = await SeedAsync();
+        var client = await ClientAsync();
+
+        var leer = await client.GetFromJsonAsync<JsonElement>($"/api/routes/{routeId}/community-grade");
+        Assert.Equal(0, leer.GetProperty("distribution").GetArrayLength());
+
+        await AddProgressAsync(userId, routeId, "Rotpunkt", "6b");
+        await AddProgressAsync(userId, routeId, "Flash", "6a");
+        await AddProgressAsync(userId, routeId, "Rotpunkt", "6b");
+
+        var json = await client.GetFromJsonAsync<JsonElement>($"/api/routes/{routeId}/community-grade");
+        var dist = json.GetProperty("distribution").EnumerateArray()
+            .Select(d => (d.GetProperty("grade").GetString(), d.GetProperty("votes").GetInt32()))
+            .ToList();
+        Assert.Equal(new[] { ("6a", 1), ("6b", 2) }, dist);
+    }
+
+    [Fact]
     public async Task CommunityGrade_UnbekannteRoute_Gibt404()
     {
         var response = await (await ClientAsync()).GetAsync("/api/routes/999999/community-grade");

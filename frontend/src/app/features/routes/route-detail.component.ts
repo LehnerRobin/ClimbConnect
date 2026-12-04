@@ -2,7 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AreasService, ClimbingRoute } from '../../../services/areas.service';
+import { AreasService, ClimbingRoute, GradeVote } from '../../../services/areas.service';
+import { GradeVotesComponent } from '../../shared/grade-votes.component';
 import { FeedbackService } from '../../../services/feedback.service';
 import { AuthService } from '../../../services/auth.service';
 import { UserService } from '../../../services/user.service';
@@ -15,7 +16,7 @@ import { Grade, GradeService } from '../../../services/grade.service';
 @Component({
   selector: 'app-route-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PageBandComponent, SafetyReportsComponent, TopoViewerComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PageBandComponent, SafetyReportsComponent, TopoViewerComponent, GradeVotesComponent],
   templateUrl: './route-detail.component.html',
   styleUrl: './route-detail.component.css'
 })
@@ -23,6 +24,8 @@ export class RouteDetailComponent implements OnInit {
 
   route?: ClimbingRoute;
   communityGrade: string | null = null;
+  /** Stimmen pro Grad (#357). */
+  gradeVotes: GradeVote[] = [];
 
   loading = true;
   errorMessage = '';
@@ -78,7 +81,10 @@ export class RouteDetailComponent implements OnInit {
     });
 
     this.areasService.getCommunityGrade(id, this.gradeScale).subscribe({
-      next: (data) => { this.communityGrade = data.communityGrade; },
+      next: (data) => {
+        this.communityGrade = data.communityGrade;
+        this.gradeVotes = data.distribution ?? [];
+      },
       // Der Community-Grad ist nur eine Zusatzinfo; Serverfehler meldet bereits der Toast
       error: () => { this.communityGrade = null; }
     });

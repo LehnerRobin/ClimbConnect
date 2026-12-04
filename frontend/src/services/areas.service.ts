@@ -208,10 +208,19 @@ export interface AppointmentDetail {
 }
 
 /** Antwort von GET /api/routes/{id}/community-grade. */
+/** Stimmen für einen Grad (#357). */
+export interface GradeVote {
+  grade: string;
+  rank: number;
+  votes: number;
+}
+
 export interface CommunityGrade {
   /** null, solange noch niemand einen Grad abgegeben hat. */
   communityGrade: string | null;
   voteCount: number;
+  /** Stimmen pro Grad, leicht → schwer (#357). Fehlt bei älteren Backends. */
+  distribution?: GradeVote[];
 }
 
 export interface AppointmentCreateRequest {
