@@ -5,6 +5,41 @@
 **Nie direkt auf `main` pushen.** Jede Änderung läuft über einen Feature-Branch
 und einen Pull Request.
 
+## Planung: Issue → OpenSpec → Board (seit Sprint 4)
+
+Jede neue Änderung wird **zuerst geplant, dann programmiert** (Feedback Professor, 04.12.2026):
+
+1. **GitHub-Issue** als User Story: „Als … möchte ich …, damit …“ mit Akzeptanzkriterien.
+   Tasks hängen als **Sub-Issues** an der Story.
+2. **OpenSpec-Change** anlegen (in Claude Code): `/openspec-propose <name>` erzeugt
+   `openspec/changes/<name>/` mit `proposal.md`, `specs/`, `design.md` (falls nötig), `tasks.md`.
+3. **Review:** Das Team liest `proposal.md` und `specs/` und gibt frei (oder korrigiert).
+4. **Umsetzen:** `/openspec-apply-change` auf einem Feature-Branch (siehe unten), Pull Request.
+5. **Nach dem Merge:** `/openspec-archive-change` → Anforderungen landen dauerhaft in
+   `openspec/specs/` (die lebende Spezifikation der App), der Change wandert nach `openspec/changes/archive/`.
+
+Kleine Bugfixes ohne neues Verhalten brauchen keinen OpenSpec-Change.
+
+### Project Board
+
+| Spalte | Inhalt |
+|---|---|
+| Sprint Backlog (User Storys) | alle geplanten User Storys |
+| Next Sprint | Storys für den nächsten Sprint |
+| Current Sprint | Storys des laufenden Sprints |
+| To Do (Tasks or Spikes) | Tasks/Sub-Issues, die bereit sind |
+| In progress | Branch/Draft-PR existiert |
+| In review | PR ist bereit, wartet auf Merge |
+| Done | gemergt / erledigt |
+
+Das zweite Board **Sprint Archiv** zeigt pro Sprint, was erledigt wurde.
+
+### Branches aufräumen
+
+- Gemergte Branches löscht GitHub automatisch (Einstellung „Automatically delete head branches“).
+- Lokal: `git fetch --prune` und `git branch --merged main` → gemergte mit `git branch -d` löschen.
+- Ein Branch lebt nur, solange sein PR offen ist.
+
 ## Branch-Konvention
 
 | Prefix     | Wann verwenden                          | Beispiel                        |

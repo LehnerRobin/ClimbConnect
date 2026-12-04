@@ -36,6 +36,9 @@ Wenn ein Push fehlschlägt, erkläre mir Schritt für Schritt wie ich das behebe
 
 1. Sag mir welches GitHub Issue wir gerade bearbeiten
 2. Erkläre kurz was wir implementieren und warum
+   - Neue Features / geändertes Verhalten: zuerst OpenSpec-Change (`/openspec-propose`)
+     anlegen und vom Team freigeben lassen, dann `/openspec-apply-change`, nach dem Merge
+     `/openspec-archive-change` (Details: `docs/GIT_WORKFLOW.md`)
 3. Implementiere Datei für Datei – warte auf meine Bestätigung
 4. Erkläre nach jeder Datei den Code verständlich
 5. Commit mit sinnvoller Message (z.B. "feat: Areas Endpoints (closes #67)")
@@ -102,6 +105,7 @@ Lies diese Dateien bevor du mit der Implementierung beginnst:
 - `docs/er-diagram.md` – Datenmodell mit allen Entities und Beziehungen
 - `docs/ROADMAP.md` – aktueller Stand und nächste Schritte
 - `docs/DEPLOYMENT.md` – wie die App auf dem Oracle-Server läuft
+- `openspec/specs/` – aktuelle Spezifikation (Anforderungen + Szenarien) der App
 
 ## Stack
 
@@ -109,7 +113,8 @@ Lies diese Dateien bevor du mit der Implementierung beginnst:
 - Auth: JWT (eigenes System mit Rollen `user`/`admin`); Keycloak wird nicht verwendet
 - Frontend: Angular (Mohamed Attia – Ansichten & UI, Faru Hamid – Architektur & komplexe Features)
 - CI: GitHub Actions (Backend- und Frontend-Tests bei jedem Push/PR)
-- Deployment: Oracle Cloud Always Free (Docker Compose + Caddy, `deploy/oracle/`), lokal Docker Compose – siehe `docs/DEPLOYMENT.md`
+- Deployment: Oracle Cloud Always Free (Docker Compose + Caddy, `deploy/oracle/`), lokal Docker Compose – siehe `docs/DEPLOYMENT.md`. Keine LeoCloud (Teamentscheidung).
+- Planung: OpenSpec (`openspec/`, Skills in `.claude/skills/`) + GitHub Project Board
 - Grades: intern französische Skala, eine zentrale Grad-Tabelle im Backend
   (`GradeConversionService`, `GET /api/grades`), Konversion zu UIAA und Amerikanisch
 
