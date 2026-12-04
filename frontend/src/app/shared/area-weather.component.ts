@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { DailyWeather, WeatherForecast, WeatherService, dayLabel, rainRisk, weatherIcon } from '../../services/weather.service';
+import { DailyWeather, RISK_TEXT, WeatherForecast, WeatherService, dayLabel, rainRisk, weatherIcon } from '../../services/weather.service';
 
 /**
  * Wetter beim Gebiet (#348): jetzt und die nächsten 7 Tage. Daten von Open-Meteo über unser
@@ -42,8 +42,8 @@ import { DailyWeather, WeatherForecast, WeatherService, dayLabel, rainRisk, weat
         </ol>
         <p class="note">
           <span class="key dry">trocken</span>
-          <span class="key maybe">Regen möglich</span>
-          <span class="key rain">Regentag</span>
+          <span class="key maybe">Regen/Frost möglich</span>
+          <span class="key rain">Regentag/Eis</span>
           · Daten: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></p>
       </section>
     }
@@ -95,6 +95,6 @@ export class AreaWeatherComponent implements OnChanges {
   icon = weatherIcon;
   risk = (d: DailyWeather) => rainRisk(d);
   /** Für Screenreader – die Farbe allein reicht nicht. */
-  readonly riskText = { dry: 'voraussichtlich trocken', maybe: 'Regen möglich', rain: 'Regentag' };
+  readonly riskText = RISK_TEXT;
   label = (date: string) => dayLabel(date);
 }

@@ -32,6 +32,12 @@ export interface WeatherForecast {
   fetchedAtUtc: string;
 }
 
+/** Kurz-Vorhersage eines Gebiets aus GET /api/areas/weather (#380). */
+export interface AreaWeatherSummary {
+  areaId: number;
+  days: DailyWeather[];
+}
+
 /** Lädt das Wetter eines Gebiets (vom eigenen Backend, das Open-Meteo fragt). */
 @Injectable({ providedIn: 'root' })
 export class WeatherService {
@@ -42,6 +48,13 @@ export class WeatherService {
     return this.http.get<WeatherForecast | null>(`${environment.apiUrl}/api/areas/${areaId}/weather`).pipe(
       map(w => w ?? null),
       catchError(() => of(null))
+    );
+  }
+
+  /** Wetter aller Gebiete mit Koordinaten für die Karte (#380). Leere Liste bei einem Fehler. */
+  getAllAreas(days = 3): Observable<AreaWeatherSummary[]> {
+    return this.http.get<AreaWeatherSummary[]>(`${environment.apiUrl}/api/areas/weather?days=${days}`).pipe(
+      catchError(() => of([] as AreaWeatherSummary[]))
     );
   }
 }
@@ -64,23 +77,46 @@ export function weatherIcon(code: number): string {
 /** Regenrisiko eines Tages (#362): grün, orange oder rot markiert. */
 export type RainRisk = 'dry' | 'maybe' | 'rain';
 
+/** Texte zur Ampel – überall gleich (#362, #380). */
+export const RISK_TEXT: Record<RainRisk, string> = {
+  dry: 'voraussichtlich trocken',
+  maybe: 'Regen oder Frost möglich',
+  rain: 'Regentag / Eis'
+};
+
+/** Wettercodes mit Niederschlag: Niesel, Regen, Schnee, Schauer (WMO 51–86). */
+function isPrecipitationCode(code: number): boolean {
+  return code >= 51 && code <= 86;
+}
+
+/** Gefrierender Niesel oder Regen (WMO 56, 57, 66, 67) – der Fels wird zur Eisplatte. */
+function isFreezingCode(code: number): boolean {
+  return code === 56 || code === 57 || code === 66 || code === 67;
+}
+
+/** Ab dieser Höchsttemperatur (°C) und darunter kann der Fels vereist sein. */
+export const FROST_MAX_TEMP = 2;
+
 /**
- * Rot = Regentag: Regenwahrscheinlichkeit über 60 %, mindestens 2 mm oder Gewitter.
- * Grün = trocken (siehe isDryDay). Alles dazwischen ist orange – etwas höhere
- * Regenwahrscheinlichkeit, ein wenig Regen oder starker Wind.
+ * Rot = Regentag: Regenwahrscheinlichkeit über 60 %, mindestens 2 mm, Gewitter oder
+ * gefrierender Regen. Grün = trocken (siehe isDryDay). Alles dazwischen ist orange –
+ * etwas Regen oder Schnee, starker Wind oder Frost.
  */
 export function rainRisk(day: DailyWeather): RainRisk {
-  if ((day.precipitationProbability ?? 0) > 60 || day.precipitationSum >= 2 || day.weatherCode >= 95) return 'rain';
+  if ((day.precipitationProbability ?? 0) > 60 || day.precipitationSum >= 2
+      || day.weatherCode >= 95 || isFreezingCode(day.weatherCode)) return 'rain';
   return isDryDay(day) ? 'dry' : 'maybe';
 }
 
 /**
- * Guter Klettertag? Wenig Regen erwartet (höchstens 30 % und unter 1 mm), kein Gewitter
- * und nicht zu windig. Nur ein Hinweis – der Fels kann trotzdem noch nass sein.
+ * Guter Klettertag? Wenig Regen erwartet (höchstens 30 % und unter 1 mm), kein Niederschlag
+ * laut Wettercode (auch kein Schnee), kein Gewitter, nicht zu windig und kein Frost.
+ * Nur ein Hinweis – der Fels kann trotzdem noch nass sein.
  */
 export function isDryDay(day: DailyWeather): boolean {
   return (day.precipitationProbability ?? 0) <= 30 && day.precipitationSum < 1
-      && day.weatherCode < 95 && day.windSpeedMax < 40;
+      && day.weatherCode < 95 && !isPrecipitationCode(day.weatherCode)
+      && day.windSpeedMax < 40 && day.tempMax > FROST_MAX_TEMP;
 }
 
 /** "Heute", "Morgen" oder kurzer Wochentag ("Sa") für "yyyy-MM-dd". */

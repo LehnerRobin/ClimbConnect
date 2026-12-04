@@ -71,7 +71,7 @@ describe('MonthCalendarComponent', () => {
       expect(day(6).getAttribute('aria-label')).toContain('Regentag');
       // Kompakt: nur die Zahl, kein "Leute"
       expect(day(5).textContent).not.toContain('Leute');
-      expect(el.querySelector('.legend')?.textContent).toContain('Regen möglich');
+      expect(el.querySelector('.legend')?.textContent).toContain('Regen/Frost möglich');
     });
   });
 

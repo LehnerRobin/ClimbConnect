@@ -36,6 +36,14 @@
   border-top-color: rgba(15, 14, 12, 0.78);
 }
 
+:host ::ng-deep .leaflet-tooltip-left.area-tooltip::before {
+  border-left-color: rgba(15, 14, 12, 0.78);
+}
+
+:host ::ng-deep .leaflet-tooltip-right.area-tooltip::before {
+  border-right-color: rgba(15, 14, 12, 0.78);
+}
+
 /* Zoom-Knöpfe im Glas-Look */
 :host ::ng-deep .leaflet-bar a {
   background: rgba(15, 14, 12, 0.7);

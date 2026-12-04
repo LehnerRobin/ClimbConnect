@@ -115,6 +115,34 @@ public static class AreaEndpoints
         .WithName("GetAreas")
         .WithTags("Areas");
 
+        // Wetter aller Gebiete für die Karte (#380): eine Anfrage statt einer pro Gebiet.
+        // Nur Gebiete mit Koordinaten; fällt Open-Meteo für eines aus, fehlt nur dieses.
+        // days = wie viele Tage ab heute (1–7, Standard 3).
+        app.MapGet("/api/areas/weather", async (int? days, AppDbContext db, WeatherService weather, CancellationToken ct) =>
+        {
+            var take = Math.Clamp(days ?? 3, 1, 7);
+            var areas = await db.Areas
+                .Where(a => a.Latitude != null && a.Longitude != null)
+                .Select(a => new { a.Id, Lat = a.Latitude!.Value, Lon = a.Longitude!.Value })
+                .ToListAsync(ct);
+
+            // Höchstens 4 gleichzeitige Anfragen an Open-Meteo – der Cache fängt die meisten ab
+            using var gate = new SemaphoreSlim(4);
+            var results = await Task.WhenAll(areas.Select(async a =>
+            {
+                await gate.WaitAsync(ct);
+                try
+                {
+                    var forecast = await weather.GetAsync(a.Lat, a.Lon, ct);
+                    return forecast is null ? null : new AreaWeatherSummary(a.Id, forecast.Days.Take(take).ToList());
+                }
+                finally { gate.Release(); }
+            }));
+            return Results.Ok(results.Where(r => r is not null));
+        })
+        .WithName("GetAllAreasWeather")
+        .WithTags("Areas");
+
         // Wetter jetzt und für 7 Tage (#348). 204 = Gebiet hat keine Koordinaten,
         // 503 = Open-Meteo gerade nicht erreichbar (die Seite blendet den Bereich dann aus)
         app.MapGet("/api/areas/{id:int}/weather", async (int id, AppDbContext db, WeatherService weather, CancellationToken ct) =>

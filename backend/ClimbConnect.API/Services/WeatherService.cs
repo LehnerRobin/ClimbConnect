@@ -15,6 +15,9 @@ public record DailyWeather(string Date, int WeatherCode, string Description, dou
 /// <summary>Wetter jetzt und für die nächsten 7 Tage.</summary>
 public record WeatherForecast(CurrentWeather Current, IReadOnlyList<DailyWeather> Days, DateTime FetchedAtUtc);
 
+/// <summary>Kurz-Vorhersage eines Gebiets für die Karte (#380).</summary>
+public record AreaWeatherSummary(int AreaId, IReadOnlyList<DailyWeather> Days);
+
 /// <summary>Holt die rohe Vorhersage – austauschbar, damit Tests ohne Internet laufen.</summary>
 public interface IWeatherSource
 {

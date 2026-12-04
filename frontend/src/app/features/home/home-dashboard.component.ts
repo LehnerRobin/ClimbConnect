@@ -181,7 +181,7 @@ export class HomeDashboardComponent implements OnChanges {
   readonly risk = rainRisk;
   readonly worst = worstRisk;
   readonly label = (d: string) => dayLabel(d);
-  readonly riskText = { dry: 'Trocken', maybe: 'Regen möglich', rain: 'Regentag' };
+  readonly riskText = { dry: 'Trocken', maybe: 'Regen/Frost möglich', rain: 'Regentag/Eis' };
 
   ngOnChanges(): void {
     // Erst laden, wenn die Gebietsliste da ist (kommt von der Startseite)
