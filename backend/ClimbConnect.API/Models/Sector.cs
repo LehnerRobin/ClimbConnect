@@ -14,6 +14,22 @@ public class Sector
     public string? Description { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
+    // ── Gebiets-Explorer (#370) ────────────────────────────────────────
+
+    /// <summary>Reihenfolge von links nach rechts (kleinste Zahl zuerst); bei Gleichstand nach Name.</summary>
+    public int Position { get; set; }
+
+    /// <summary>
+    /// Fläche des Sektors auf dem Gebietsfoto als JSON-Polygon, z. B. "[[0.1,0.2],[0.4,0.2],[0.4,0.9]]",
+    /// Punkte relativ zur Bildgröße (0–1). Null = keine Fläche eingezeichnet, dann teilt das
+    /// Frontend das Foto selbst von links nach rechts auf.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore] public string? OverviewArea { get; set; }
+
+    /// <summary>Die Fläche als Punkte fürs JSON (nicht in der Datenbank).</summary>
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public double[][]? Overview => ClimbConnect.API.Services.TopoLine.Parse(OverviewArea);
+
     // Navigation
     public Area Area { get; set; } = null!;
     public ICollection<Route> Routes { get; set; } = [];

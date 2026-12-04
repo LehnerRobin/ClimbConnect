@@ -70,6 +70,22 @@
         </div>
       }
 
+      <!-- ================= Gebiets-Explorer (#370) ================= -->
+      @if (sectors.length > 0) {
+        <section class="explorer-section" aria-labelledby="explorer-title">
+          <div class="cc-section-head">
+            <div>
+              <p class="cc-eyebrow">Interaktiv</p>
+              <h2 id="explorer-title" class="cc-h2">Gebiet <em>erkunden</em></h2>
+            </div>
+          </div>
+          <app-area-explorer [imageUrl]="areaImage(area)" [areaName]="area.name" [sectors]="sectors"
+                             [grades]="grades" [scale]="gradeScale" [canEdit]="isAdmin"
+                             (needRoutes)="ensureRoutes($any($event))"
+                             (imageError)="showAreaFallbackPhoto($event, area.id)" />
+        </section>
+      }
+
       <div class="cc-columns">
 
         <!-- ================= Sektoren & Routen ================= -->
