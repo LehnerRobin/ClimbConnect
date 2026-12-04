@@ -397,3 +397,8 @@
 .area-infos .info-row { display: grid; gap: 2px; }
 .area-infos dt { font-size: 13px; font-weight: 700; color: var(--ink-500, #756C53); }
 .area-infos dd { margin: 0; }
+
+/* Navigation starten (#351) */
+.nav-action { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.nav-action svg { width: 18px; height: 18px; }
+.nav-alt { align-self: center; font-size: 13px; color: inherit; opacity: 0.85; }

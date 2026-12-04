@@ -4,6 +4,7 @@ import { areaInfoRows } from '../../shared/area-infos';
 import { MonthCalendarComponent, DayStats } from '../appointments/month-calendar.component';
 import { viennaCurrentMonth, viennaDayKey, viennaTodayKey } from '../../shared/vienna-date';
 import { WeatherService, RainRisk, rainRisk } from '../../../services/weather.service';
+import { appleMapsDirections, googleMapsDirections, isAppleDevice } from '../../shared/navigation-links';
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -67,6 +68,10 @@ export class AreaDetailComponent implements OnInit {
   selectedDay: string | null = null;
   /** Regenrisiko der nächsten 7 Tage für die Rahmen im Kalender. */
   weatherByDay: Record<string, RainRisk> = {};
+  /** Navigation (#351): auf Apple-Geräten Apple Karten zuerst, sonst Google Maps. */
+  readonly appleFirst = isAppleDevice();
+  readonly googleMaps = googleMapsDirections;
+  readonly appleMaps = appleMapsDirections;
   sectors: SectorWithRoutes[] = [];
   appointments: Appointment[] = [];
 
