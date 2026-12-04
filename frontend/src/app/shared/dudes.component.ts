@@ -19,6 +19,20 @@ export function needsDudes(count: number | null | undefined, min: number | null 
   return (count ?? 0) < (min ?? DEFAULT_MIN_DUDES);
 }
 
+/**
+ * Wie viele Leute noch fehlen, bis der Termin stattfindet (#355); 0 = findet statt.
+ */
+export function missingDudes(count: number | null | undefined, min: number | null | undefined): number {
+  return Math.max(0, (min ?? DEFAULT_MIN_DUDES) - (count ?? 0));
+}
+
+/** Kurzer Statustext (#355): "findet statt", "noch 1 fehlt" oder "noch 3 fehlen". */
+export function dudesStatus(count: number | null | undefined, min: number | null | undefined): string {
+  const missing = missingDudes(count, min);
+  if (missing === 0) return 'findet statt';
+  return missing === 1 ? 'noch 1 fehlt' : `noch ${missing} fehlen`;
+}
+
 /** true, wenn ein Maximum gesetzt ist und es erreicht wurde. */
 export function isFullyBooked(count: number | null | undefined, max: number | null | undefined): boolean {
   return !!max && (count ?? 0) >= max;
@@ -27,7 +41,8 @@ export function isFullyBooked(count: number | null | undefined, max: number | nu
 /**
  * Einheitliche Teilnehmer-Anzeige für Termine (#228), überall gleich:
  * "2/4 Dudes", dazu "Du bist dabei", "ausgebucht" und – solange das Minimum
- * nicht erreicht ist – groß "Send Dudes!" (#254).
+ * nicht erreicht ist – groß "Send Dudes!" (#254) mit "noch X fehlen", sonst "findet statt" (#355).
+ * Bei vergangenen Terminen gibt es keinen Status mehr.
  *
  * Schrift und Farbe kommen vom umgebenden Element, damit die Anzeige auf dem dunklen
  * Foto-Kopfbereich genauso funktioniert wie auf hellen Ticket-Karten.
@@ -45,6 +60,9 @@ export function isFullyBooked(count: number | null | undefined, max: number | nu
       <strong class="dudes-count tnum">{{ label }}</strong> Dudes
       @if (sendDudes) {
         <span class="dudes-tag dudes-send" title="Hier fehlen noch Leute – komm mit!">Send Dudes!</span>
+        <span class="dudes-tag dudes-missing">{{ status }}</span>
+      } @else if (!past) {
+        <span class="dudes-tag dudes-ok" title="Genug Leute angemeldet – der Termin findet statt">✓ {{ status }}</span>
       }
       @if (subscribed) {
         <span class="dudes-tag dudes-in">Du bist dabei</span>
@@ -69,6 +87,8 @@ export function isFullyBooked(count: number | null | undefined, max: number | nu
     }
     .dudes-in   { background: var(--cc-teal); color: #fff; }
     .dudes-full { background: var(--cc-ink);  color: var(--cc-paper); }
+    .dudes-ok   { background: var(--pine-500, #3E6B49); color: #fff; }
+    .dudes-missing { border: 1.5px solid currentColor; padding: 1px 7px; }
     /* Bewusst auffällig: der Termin braucht noch Leute */
     .dudes-send {
       background: var(--cc-rust);
@@ -104,6 +124,11 @@ export class DudesComponent {
 
   get sendDudes(): boolean {
     return !this.past && needsDudes(this.count, this.min);
+  }
+
+  /** "findet statt" / "noch X fehlen" (#355). */
+  get status(): string {
+    return dudesStatus(this.count, this.min);
   }
 
   get full(): boolean {

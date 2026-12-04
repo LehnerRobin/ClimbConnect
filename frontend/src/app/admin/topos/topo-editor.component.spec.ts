@@ -150,8 +150,11 @@ describe('TopoEditorComponent', () => {
   it('erklärt nicht lesbare iPhone-Fotos (HEIC) beim Upload', async () => {
     const heic = new File(['ftypheic'], 'IMG_0001.HEIC', { type: '' });
     component.uploadPhoto({ target: { files: [heic], value: '' } } as unknown as Event);
-    // Die Bildvorbereitung läuft asynchron – kurz warten, bis der Fehler ankommt
-    await new Promise(r => setTimeout(r, 50));
+    // Die Bildvorbereitung läuft asynchron und dauert auf langsamen Rechnern (CI) unterschiedlich
+    // lange – daher warten, bis der Fehler da ist (höchstens 3 s), statt einer festen Zeit
+    for (let waited = 0; !component.error && waited < 3000; waited += 25) {
+      await new Promise(r => setTimeout(r, 25));
+    }
     expect(component.error).toContain('HEIC');
     expect(component.uploading).toBeFalse();
   });
