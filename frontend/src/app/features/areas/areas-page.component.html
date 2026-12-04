@@ -80,28 +80,12 @@
 
       @if (view === 'map') {
         <section class="map-section" aria-labelledby="map-title">
-          <div class="cc-section-head">
-            <div>
+          <app-weather-map [areas]="displayedAreas" [favoriteIds]="favoriteIds()">
+            <div mapTitle>
               <p class="cc-eyebrow">Karte</p>
               <h2 id="map-title" class="cc-h2">Wo es <em>trocken</em> ist</h2>
             </div>
-            @if (weatherDays.length > 0) {
-              <div class="day-switch" role="group" aria-label="Tag für das Wetter">
-                @for (d of weatherDays; track d.index) {
-                  <button type="button" [class.on]="mapDay === d.index" [attr.aria-pressed]="mapDay === d.index" (click)="selectMapDay(d.index)">{{ d.label }}</button>
-                }
-              </div>
-            }
-          </div>
-          <app-area-map [areas]="displayedAreas" [favoriteIds]="favoriteIds()" [weather]="mapWeather"></app-area-map>
-          <p class="map-legend">
-            @for (r of risks; track r) {
-              <span><i class="dot" [style.background]="riskColor[r]"></i>{{ riskText[r] }}</span>
-            }
-            <span><i class="dot dot-none"></i>keine Vorhersage</span>
-            <span><i class="dot dot-closed">✕</i>gesperrt</span>
-            · Wetter: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>
-          </p>
+          </app-weather-map>
           @if (areasWithoutCoords > 0) {
             <p class="cc-small map-missing">{{ areasWithoutCoords }} {{ areasWithoutCoords === 1 ? 'Gebiet hat' : 'Gebiete haben' }} noch keinen Standort und {{ areasWithoutCoords === 1 ? 'fehlt' : 'fehlen' }} auf der Karte – <button type="button" class="cc-link-btn" (click)="setView('list')">in der Liste ansehen</button>.</p>
           }

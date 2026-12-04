@@ -189,8 +189,7 @@
 }
 
 /* ---- Liste | Karte und Tag-Auswahl (#380) ---- */
-.view-switch,
-.day-switch {
+.view-switch {
   display: inline-flex;
   gap: 4px;
   padding: 4px;
@@ -200,10 +199,8 @@
 
 .view-switch { margin-bottom: 24px; }
 
-.day-switch { flex-direction: row; flex-wrap: nowrap; align-self: flex-end; width: auto; }
 
-.view-switch button,
-.day-switch button {
+.view-switch button {
   padding: 8px 18px;
   border: none;
   border-radius: 999px;
@@ -215,39 +212,10 @@
   cursor: pointer;
 }
 
-.view-switch button.on,
-.day-switch button.on {
+.view-switch button.on {
   background: var(--ink-950, #17150F);
   color: var(--paper-50, #F6F2EA);
 }
-
-.map-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 16px;
-  margin: 12px 0 0;
-  font-size: 13px;
-  color: var(--ink-500, #756C53);
-}
-
-.map-legend span { display: inline-flex; align-items: center; gap: 6px; }
-
-.dot {
-  display: inline-grid;
-  place-items: center;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid #F6F2EA;
-  box-shadow: 0 0 0 1px #1C1A16;
-  font-style: normal;
-  font-size: 9px;
-  color: #F6F2EA;
-}
-
-.dot-none { background: #F6F2EA; }
-.dot-closed { background: #8A8578; border-radius: 4px; }
 
 .map-missing { margin-top: 8px; }
 

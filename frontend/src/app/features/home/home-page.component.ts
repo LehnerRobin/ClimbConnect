@@ -11,6 +11,7 @@ import { areaImage, showAreaFallbackPhoto } from '../../shared/design-utils';
 import { DudesComponent } from '../../shared/dudes.component';
 import { HomeDashboardComponent } from './home-dashboard.component';
 import { popularAreas } from './popular-areas';
+import { HomeMapComponent } from './home-map.component';
 
 interface HomeAppointment extends Appointment {
   areaId: number;
@@ -21,7 +22,7 @@ interface HomeAppointment extends Appointment {
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, EveningLightComponent, HomeCommunityComponent, DudesComponent, HomeDashboardComponent],
+  imports: [CommonModule, RouterLink, EveningLightComponent, HomeCommunityComponent, DudesComponent, HomeDashboardComponent, HomeMapComponent],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.css'
 })
