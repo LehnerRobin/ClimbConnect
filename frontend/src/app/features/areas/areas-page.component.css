@@ -65,9 +65,8 @@
   position: absolute;
   left: 22px;
   bottom: 4px;
-  font-family: var(--cc-serif);
-  font-weight: 300;
-  font-size: 140px;
+    font-weight: var(--weight-title);
+  font-size: 84px;
   line-height: 1;
   letter-spacing: -0.06em;
   color: rgba(255, 255, 255, 0.92);
@@ -116,8 +115,7 @@
 
 .area-name {
   margin: 0;
-  font-family: var(--cc-serif);
-  font-weight: 400;
+    font-weight: 700;
   font-size: 38px;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -156,12 +154,12 @@
   .area-card-offset { padding-top: 0; }
   .area-card-offset .favorite-btn { top: 16px; }
   .area-image { height: 320px; }
-  .area-number { font-size: 100px; }
+  .area-number { font-size: 60px; }
   .list-section { padding-top: 72px; }
 }
 
 /* Ø-Grad statt Nummer (#360) – Grade sind breiter als zweistellige Zahlen */
-.area-grade { font-size: 96px; display: flex; align-items: baseline; gap: 6px; }
+.area-grade { font-size: 58px; display: flex; align-items: baseline; gap: 6px; }
 .area-grade small { font-size: 22px; letter-spacing: 0; opacity: 0.85; }
 
 /* Routen je Gradbereich (#360) */
@@ -178,7 +176,7 @@
 .sort-select select { min-width: 170px; }
 
 @media (max-width: 700px) {
-  .area-grade { font-size: 68px; }
+  .area-grade { font-size: 51px; }
 }
 
 /* Sperre (#350) */

@@ -25,36 +25,25 @@
   gap: 22px;
 }
 
-.community-note {
-  align-self: flex-start;
-  margin: 0;
-  font-family: var(--home-hand);
-  font-weight: 700;
-  font-size: 34px;
-  color: var(--home-teal);
-  transform: rotate(-3deg);
-}
 
 .community-title {
   margin: 0;
-  font-family: var(--home-serif);
-  font-weight: 300;
-  font-size: clamp(56px, 6.6vw, 100px);
+    font-weight: var(--weight-title);
+  font-size: clamp(var(--text-h1), 3.6vw, 52px);
   line-height: 0.9;
   letter-spacing: -0.045em;
   color: var(--home-text);
 }
 
 .community-title em {
-  font-weight: 400;
+  font-weight: inherit;
   color: var(--home-rust);
 }
 
 .community-lead {
   max-width: 440px;
   margin: 0;
-  font-family: var(--home-serif);
-  font-size: 20px;
+    font-size: 20px;
   line-height: 1.55;
   color: var(--home-muted);
 }

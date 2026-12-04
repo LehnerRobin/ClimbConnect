@@ -118,8 +118,7 @@
 .appointment-row.past { opacity: 0.6; }
 
 .time {
-  font-family: var(--cc-serif);
-  font-size: 24px;
+    font-size: 24px;
   font-weight: 400;
   letter-spacing: -0.02em;
 }

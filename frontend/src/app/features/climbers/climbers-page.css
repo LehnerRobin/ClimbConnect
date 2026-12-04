@@ -75,17 +75,15 @@
   width: 100%;
   height: 240px;
   background: var(--c);
-  font-family: var(--cc-serif);
-  font-style: italic;
-  font-weight: 300;
-  font-size: 150px;
+    font-style: normal;
+  font-weight: var(--weight-title);
+  font-size: 90px;
   color: #FFFDF8;
 }
 
 .user-card strong {
   margin-top: 18px;
-  font-family: var(--cc-serif);
-  font-weight: 400;
+    font-weight: 700;
   font-size: 30px;
   text-align: center;
   overflow-wrap: anywhere;
@@ -99,5 +97,5 @@
 
 .profile-link {
   margin-top: 10px;
-  font-size: 24px;
+  font-size: 15px;
 }

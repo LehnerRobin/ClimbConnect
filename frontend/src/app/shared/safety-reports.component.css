@@ -80,8 +80,7 @@ a.report-target { color: inherit; text-decoration: underline; }
 
 .report-text {
   margin: 0;
-  font-family: var(--cc-serif);
-  font-size: 18px;
+    font-size: 18px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }

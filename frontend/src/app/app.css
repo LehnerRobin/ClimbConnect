@@ -30,9 +30,8 @@
 }
 
 .app-footer-brand {
-  font-family: var(--cc-serif);
-  font-weight: 300;
-  font-size: clamp(48px, 12vw, 180px);
+    font-weight: var(--weight-title);
+  font-size: clamp(40px, 5vw, 64px);
   line-height: 0.85;
   letter-spacing: -0.06em;
   color: var(--cc-cream);
@@ -40,7 +39,7 @@
 }
 
 .app-footer-brand em {
-  font-weight: 400;
+  font-weight: inherit;
   color: var(--cc-accent);
 }
 

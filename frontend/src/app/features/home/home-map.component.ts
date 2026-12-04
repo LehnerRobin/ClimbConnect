@@ -36,8 +36,8 @@ import { WeatherMapComponent } from '../areas/weather-map.component';
       text-transform: uppercase; color: var(--home-rust, #A8431B);
     }
     .title {
-      margin: 0; font-family: var(--home-serif, Georgia, serif); font-weight: 300;
-      font-size: clamp(40px, 5.5vw, 84px); line-height: 0.95; letter-spacing: -0.045em;
+      margin: 0; font-family: var(--home-serif, Georgia, serif); font-weight: var(--weight-title);
+      font-size: clamp(var(--text-h2), 2.4vw, 36px); line-height: 0.95; letter-spacing: -0.045em;
       color: var(--home-text, #1C1A16);
     }
     .title em { font-weight: 400; color: var(--home-rust, #A8431B); }

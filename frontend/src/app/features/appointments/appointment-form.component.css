@@ -26,8 +26,7 @@
 
 .preview-note {
   align-self: flex-start;
-  font-size: 30px;
-  transform: rotate(-4deg);
+  font-size: 15px;
 }
 
 .preview-ticket { transform: rotate(2deg); }
@@ -36,8 +35,7 @@
 
 .preview-title {
   margin: 12px 0 6px;
-  font-family: var(--cc-serif);
-  font-weight: 600;
+    font-weight: 600;
   font-size: 40px;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -59,8 +57,7 @@
 
 .stub-value {
   display: block;
-  font-family: var(--cc-serif);
-  font-size: 26px;
+    font-size: 26px;
 }
 
 .stub-accent { color: var(--cc-accent); }

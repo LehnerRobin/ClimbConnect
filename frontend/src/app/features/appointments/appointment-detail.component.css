@@ -113,8 +113,7 @@
 }
 
 .area-teaser-name {
-  font-family: var(--cc-serif);
-  font-size: 30px;
+    font-size: 30px;
   line-height: 1.05;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
@@ -155,9 +154,8 @@
 /* ---------- Teilnahme-Ticket ---------- */
 .count {
   margin: 10px 0 0;
-  font-family: var(--cc-serif);
-  font-size: 64px;
-  font-weight: 300;
+    font-size: 48px;
+  font-weight: var(--weight-title);
   line-height: 0.9;
   letter-spacing: -0.04em;
   color: var(--cc-cream);
@@ -267,7 +265,7 @@
 .participant-comment {
   flex-basis: 100%;
   font-size: 14px;
-  font-style: italic;
+  font-style: normal;
   color: var(--cc-soft);
 }
 

@@ -325,7 +325,7 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
           tooltip: {
             backgroundColor: '#1C1A16',
             titleFont: { family: "'Manrope', sans-serif", weight: 700 },
-            bodyFont: { family: "'Fraunces', serif", size: 14 },
+            bodyFont: { family: "'Manrope', sans-serif", size: 14 },
             padding: 10,
             cornerRadius: 8,
             callbacks: {
@@ -345,7 +345,7 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
             ticks: {
               stepSize: 1,
               color: '#6A6357',
-              font: { family: "'Fraunces', serif", size: 15, style: 'italic' },
+              font: { family: "'Manrope', sans-serif", size: 15, weight: 700 },
               callback: (value) => rankLabel(Number(value), this.grades, scale)
             },
             grid: { color: 'rgba(23, 21, 15, 0.06)' }

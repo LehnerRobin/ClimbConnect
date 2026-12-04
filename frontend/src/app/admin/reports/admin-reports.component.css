@@ -127,7 +127,7 @@
 
 .dates a { color: inherit; font-weight: 700; }
 
-.note { font-style: italic; }
+.note { font-style: normal; }
 
 .edit-form,
 .resolve-form {

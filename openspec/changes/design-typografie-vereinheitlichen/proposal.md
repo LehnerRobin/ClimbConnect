@@ -26,7 +26,7 @@ Gerendert auf der echten Startseite, siehe `varianten/`:
 | `b-manrope.jpg` | **B – nur Manrope** | modern, rund, freundlich; schon in der App, keine neue Schrift |
 | `c-barlow.jpg` | **C – Barlow Condensed + Barlow** | sportlich/Outdoor, Titel in Großbuchstaben, sehr laut |
 
-**Empfehlung Claude: B (nur Manrope).** Die Schrift ist schon eingebunden und lizenzfrei (OFL), es ist kein neuer Download nötig, und sie wirkt modern ohne Zierelemente. A ist die neutrale Alternative.
+**Entscheidung Team (Robin, 04.12.2026): B – nur Manrope.** (Empfehlung Claude war ebenfalls B.) Die Schrift ist schon eingebunden und lizenzfrei (OFL), es ist kein neuer Download nötig, und sie wirkt modern ohne Zierelemente. A ist die neutrale Alternative.
 
 ## Not in scope
 

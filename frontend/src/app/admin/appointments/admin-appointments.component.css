@@ -84,8 +84,7 @@
 
 .title {
   display: block;
-  font-family: var(--cc-serif);
-  font-weight: 400;
+    font-weight: 700;
   font-size: 19px;
 }
 

@@ -34,11 +34,10 @@
 
 .auth-note {
   align-self: flex-start;
-  font-size: 28px;
-  transform: rotate(-4deg);
+  font-size: 15px;
 }
 
-.auth-title { font-size: 60px; }
+.auth-title { font-size: var(--text-h1); }
 
 .auth-form {
   display: flex;
