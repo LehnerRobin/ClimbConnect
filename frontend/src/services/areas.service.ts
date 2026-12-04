@@ -32,6 +32,10 @@ export interface Area {
   todayAppointments?: number;
   /** Leute in den nächsten 7 Tagen nach Wiener Zeit, ab morgen – ohne heute (#239). */
   nextWeekVisitors?: number;
+  /** Eingetragene Begehungen in diesem Gebiet (für „Beliebte Gebiete“). */
+  ascentCount?: number;
+  /** Teilnehmer aller vergangenen Termine in diesem Gebiet. */
+  pastVisitors?: number;
   /** Termine in den nächsten 7 Tagen, ab morgen (#239). */
   nextWeekAppointments?: number;
   createdAtUtc?: string;

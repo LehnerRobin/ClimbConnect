@@ -84,6 +84,19 @@ public static class AreaEndpoints
                 })
                 .ToListAsync();
 
+            // Aktivität insgesamt (für „Beliebte Gebiete“ auf der Startseite): eingetragene
+            // Begehungen + Teilnehmer vergangener Termine – je eine gruppierte Abfrage
+            var ascents = await db.Progresses
+                .Where(pr => areaIds.Contains(pr.Route.Sector.AreaId))
+                .GroupBy(pr => pr.Route.Sector.AreaId)
+                .Select(g => new { AreaId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.AreaId, x => x.Count);
+            var pastVisitors = await db.Appointments
+                .Where(ap => areaIds.Contains(ap.AreaId) && ap.Date < todayStartUtc)
+                .GroupBy(ap => ap.AreaId)
+                .Select(g => new { AreaId = g.Key, Count = g.Sum(ap => ap.AppointmentUsers.Count) })
+                .ToDictionaryAsync(x => x.AreaId, x => x.Count);
+
             var today    = appointments.Where(ap => ap.Date < todayEndUtc).ToList();
             // Läuft gerade = heute schon gestartet (#242)
             var nowUtc   = DateTime.UtcNow;
@@ -105,6 +118,8 @@ public static class AreaEndpoints
                 AverageGrade = d is null ? null : GradeConversionService.Convert(
                     GradeConversionService.GetGrades()[(int)Math.Round(d.AverageRank)].French, targetScale),
                 GradeGroups  = d?.Groups ?? [],
+                AscentCount  = ascents.GetValueOrDefault(a.Id),
+                PastVisitors = pastVisitors.GetValueOrDefault(a.Id),
                 // Sperre (#350): IsClosed gilt für heute (österreichische Zeit)
                 a.ClosureReason, a.ClosedFrom, a.ClosedUntil,
                 IsClosed = a.IsClosedOn(todayVienna)
