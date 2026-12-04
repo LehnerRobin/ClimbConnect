@@ -29,7 +29,7 @@
         <div class="hero-actions fade-in delay-2">
           <a routerLink="/areas" class="hero-btn hero-btn-primary">Gebiete erkunden</a>
           @if (isAuthenticated()) {
-            <a routerLink="/profile" class="hero-btn hero-btn-glass">Profil öffnen</a>
+            <a routerLink="/logbook" class="hero-btn hero-btn-glass">Mein Logbuch</a>
           } @else {
             <a routerLink="/register" class="hero-btn hero-btn-glass">Registrieren</a>
           }
@@ -130,6 +130,11 @@
           <p>{{ errorMessage }}</p>
           <button type="button" class="btn btn-sm btn-danger" (click)="loadHomeData()">Nochmal laden</button>
         </div>
+      }
+
+      <!-- Persönlicher Überblick nur für Angemeldete (#379) -->
+      @if (isAuthenticated()) {
+        <app-home-dashboard [areas]="popularAreas" />
       }
 
       <!-- Zahlen -->

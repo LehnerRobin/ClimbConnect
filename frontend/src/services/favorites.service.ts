@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { Observable, catchError, of } from 'rxjs';
 import { environment } from '../environments/environment';
 import { AuthService } from './auth.service';
 import { NotificationService } from './notification.service';
@@ -60,6 +61,11 @@ export class FavoritesService {
         this.notify.showError('Favorit konnte nicht gespeichert werden.');
       }
     });
+  }
+
+  /** Favoriten-Ids direkt vom Server (z. B. für die Startseite, #379). Leer bei Fehler. */
+  fetchIds(): Observable<number[]> {
+    return this.http.get<number[]>(this.api).pipe(catchError(() => of([] as number[])));
   }
 
   /** Lädt die Favoriten neu, sobald sich der angemeldete User geändert hat. */
