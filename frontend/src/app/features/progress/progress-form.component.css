@@ -39,13 +39,12 @@
 
 .cheat-title {
   margin: 0;
-  font-size: 30px;
-  transform: rotate(-3deg);
+  font-size: 15px;
 }
 
 .cheat-sheet .cc-status { margin-bottom: 6px; }
 
-.cheat-foot { font-style: italic; }
+.cheat-foot { font-style: normal; }
 
 @media (max-width: 900px) {
   .form-card { padding: 24px; }

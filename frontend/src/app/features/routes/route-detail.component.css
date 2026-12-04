@@ -38,16 +38,14 @@
 
 .big-grade-note {
   display: block;
-  font-size: 30px;
+  font-size: 15px;
   color: var(--cc-cream);
-  transform: rotate(-6deg);
 }
 
 .big-grade-value {
-  font-family: var(--cc-serif);
-  font-style: italic;
-  font-weight: 300;
-  font-size: clamp(120px, 18vw, 260px);
+    font-style: normal;
+  font-weight: var(--weight-title);
+  font-size: clamp(72px, 9vw, 120px);
   line-height: 0.8;
   color: transparent;
   -webkit-text-stroke: 2px var(--cc-accent);

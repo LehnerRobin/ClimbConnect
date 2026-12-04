@@ -42,9 +42,8 @@
 .section-toolbar h2,
 .section-header h2 {
   margin: 0;
-  font-family: var(--cc-serif);
-  font-weight: 300;
-  font-size: clamp(36px, 4.4vw, 60px);
+    font-weight: var(--weight-title);
+  font-size: clamp(var(--text-h1), 3.6vw, 52px);
   line-height: 0.95;
   letter-spacing: -0.04em;
 }
@@ -57,8 +56,7 @@
 }
 
 .sub-toolbar span {
-  font-family: var(--cc-serif);
-  font-size: 22px;
+    font-size: 22px;
 }
 
 .picker-row {
@@ -115,8 +113,7 @@
 
 .inline-form h3 {
   margin: 0;
-  font-family: var(--cc-serif);
-  font-weight: 400;
+    font-weight: 700;
   font-size: 30px;
 }
 
@@ -189,8 +186,7 @@
 }
 
 .admin-table td strong {
-  font-family: var(--cc-serif);
-  font-weight: 400;
+    font-weight: 700;
   font-size: 20px;
 }
 
@@ -224,8 +220,7 @@
   border-radius: 999px;
   background: var(--cc-text);
   color: var(--cc-paper-card);
-  font-family: var(--cc-serif);
-  font-style: italic;
+    font-style: normal;
   font-size: 18px;
   box-sizing: border-box;
 }

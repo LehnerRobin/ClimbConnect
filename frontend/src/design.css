@@ -2,7 +2,7 @@
    ClimbConnect – Design-Bausteine (neues Design „Kombi III")
    Gemeinsame Klassen für alle Seiten. Alle beginnen mit "cc-",
    damit sie nicht mit den Klassen einzelner Komponenten kollidieren.
-   Schriften: Fraunces (Titel), Manrope (Text), Caveat (Handschrift).
+   Schrift: nur Manrope (#396) – Titel fett, Text normal. Keine Zier- oder Handschrift mehr.
    ============================================================ */
 
 :root {
@@ -18,9 +18,10 @@
   --cc-rust: #A8431B;
   --cc-teal: #2A7F86;
   --cc-accent: #E9A04B;
-  --cc-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --cc-sans: 'Manrope', 'Segoe UI', Arial, sans-serif;
-  --cc-hand: 'Caveat', 'Comic Sans MS', cursive;
+  /* Alte Namen bleiben als Verweis auf die eine Schrift, damit nichts bricht (#396) */
+  --cc-sans: var(--font-body);
+  --cc-serif: var(--font-body);
+  --cc-hand: var(--font-body);
 }
 
 /* ---------- Layout ---------- */
@@ -76,37 +77,35 @@
 .cc-h2,
 .cc-h3 {
   margin: 0;
-  font-family: var(--cc-serif);
-  letter-spacing: -0.04em;
+  font-family: var(--font-display);
+  font-weight: var(--weight-title);
+  letter-spacing: -0.025em;
   color: inherit;
   overflow-wrap: anywhere;
 }
 
+/* Feste Skala (#396): auf großen Bildschirmen nur leicht größer, nie über 56 px */
 .cc-h1 {
-  font-weight: 300;
-  font-size: clamp(48px, 7.6vw, 112px);
-  line-height: 0.9;
-  letter-spacing: -0.045em;
+  font-size: clamp(var(--text-h1), 3.6vw, 52px);
+  line-height: 1.05;
 }
 
 .cc-h2 {
-  font-weight: 300;
-  font-size: clamp(36px, 4.6vw, 68px);
-  line-height: 0.95;
+  font-size: clamp(var(--text-h2), 2.4vw, 36px);
+  line-height: 1.1;
 }
 
 .cc-h3 {
-  font-weight: 400;
-  font-size: clamp(26px, 2.6vw, 34px);
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  font-size: var(--text-h3);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
+/* Akzentwort in Farbe, nicht kursiv */
 .cc-h1 em,
 .cc-h2 em,
 .cc-h3 em {
-  font-weight: 400;
-  font-style: italic;
+  font-style: normal;
   color: var(--cc-rust);
 }
 
@@ -116,8 +115,7 @@
 .cc-lead {
   max-width: 580px;
   margin: 0;
-  font-family: var(--cc-serif);
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1.55;
   color: var(--cc-muted);
 }
@@ -132,23 +130,22 @@
 }
 
 .cc-serif-text {
-  font-family: var(--cc-serif);
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.55;
   color: var(--cc-muted);
 }
 
+/* Früher Handschrift – jetzt normale Schrift als kleine Notiz (#396) */
 .cc-hand {
-  font-family: var(--cc-hand);
   font-weight: 700;
+  font-size: 15px;
   color: var(--cc-teal);
 }
 
 .cc-num {
-  font-family: var(--cc-serif);
-  font-weight: 300;
-  line-height: 0.85;
-  letter-spacing: -0.05em;
+  font-weight: var(--weight-title);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -307,8 +304,7 @@
 }
 
 .cc-chip-glass strong {
-  font-family: var(--cc-serif);
-  font-size: 22px;
+    font-size: 22px;
   font-weight: 400;
 }
 
@@ -389,8 +385,7 @@ a.cc-photo:hover img { transform: scale(1.05); }
   height: 52px;
   padding: 0 8px;
   border-radius: 999px;
-  font-family: var(--cc-serif);
-  font-style: italic;
+    font-style: normal;
   font-size: 21px;
   font-weight: 400;
   color: #FFFDF8;

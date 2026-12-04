@@ -24,10 +24,9 @@
   border-radius: 50%;
   background: var(--cc-teal);
   color: #FFFDF8;
-  font-family: var(--cc-serif);
-  font-style: italic;
-  font-weight: 300;
-  font-size: 120px;
+    font-style: normal;
+  font-weight: var(--weight-title);
+  font-size: 72px;
   box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.12);
 }
 
@@ -66,8 +65,7 @@
 }
 
 .ascent-route {
-  font-family: var(--cc-serif);
-  font-size: 28px;
+    font-size: 28px;
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
@@ -78,15 +76,14 @@
 }
 
 .ascent-date {
-  font-family: var(--cc-serif);
-  font-style: italic;
+    font-style: normal;
   font-size: 20px;
   color: var(--cc-soft);
   white-space: nowrap;
 }
 
 @media (max-width: 900px) {
-  .band-avatar { width: 120px; height: 120px; font-size: 76px; }
+  .band-avatar { width: 120px; height: 120px; font-size: 57px; }
   .ascent-item { grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px; }
   .ascent-item > :nth-child(3),
   .ascent-item > :nth-child(4) { grid-column: 2; justify-self: start; }

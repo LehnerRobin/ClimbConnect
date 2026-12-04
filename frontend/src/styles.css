@@ -67,9 +67,17 @@
   --radius-xl: 22px;
   --radius-pill: 999px;
 
-  /* ---- Typografie ---- */
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  /* ---- Typografie (#396: eine Schriftfamilie für alles) ---- */
   --font-body: 'Manrope', 'Segoe UI', Arial, sans-serif;
+  --font-display: var(--font-body);
+  /* Feste Überschriften-Skala – am Handy etwas kleiner (siehe @media unten) */
+  --text-h1: 40px;
+  --text-h2: 30px;
+  --text-h3: 20px;
+  --text-body: 16px;
+  --text-sm: 14px;
+  --weight-title: 800;
+  --weight-strong: 600;
   --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
 }
 
@@ -100,9 +108,9 @@ img {
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  font-weight: var(--weight-title);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   margin: 0;
   color: var(--ink-950);
 }
@@ -121,6 +129,19 @@ select {
 
 button {
   font-family: var(--font-body);
+}
+
+/* Farb-Akzent in Titeln bleibt, aber nicht mehr kursiv (#396) */
+h1 em, h2 em, h3 em, h4 em {
+  font-style: normal;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --text-h1: 32px;
+    --text-h2: 25px;
+    --text-h3: 18px;
+  }
 }
 
 ::selection {

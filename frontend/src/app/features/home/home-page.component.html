@@ -56,14 +56,12 @@
           <circle class="route-bolt" cx="104" cy="66" r="4.5" style="animation-delay: 2.78s"/>
           <circle class="route-anchor" cx="150" cy="22" r="9" style="animation-delay: 3.4s"/>
         </svg>
-        <span class="route-label fade-in" aria-hidden="true">deine nächste Route →</span>
 
         <div class="ticket fade-in delay-3">
           <div class="ticket-main">
             <div class="ticket-head">
               <span class="ticket-label">Nächste Session</span>
               @if (nextAppointment) {
-                <span class="ticket-note" aria-hidden="true">sei dabei!</span>
               }
             </div>
 
@@ -147,10 +145,6 @@
         <div class="stat stat-highlight">
           <span class="stat-value">{{ routeCount }}</span>
           <span class="stat-label">Routen</span>
-          <svg class="stat-scribble" viewBox="0 0 220 150" aria-hidden="true">
-            <path class="scribble-draw" pathLength="1" d="M36 78 C 30 26, 176 8, 196 58 C 214 104, 78 136, 30 104 C 4 86, 40 40, 128 30"/>
-          </svg>
-          <span class="stat-note" aria-hidden="true">Stand heute!</span>
         </div>
         <div class="stat">
           <span class="stat-value">{{ userCount }}</span>
@@ -200,7 +194,7 @@
                 <p class="area-location">{{ area.location || 'Standort nicht angegeben' }}</p>
                 <h3 class="lead-title">{{ area.name }}</h3>
                 @if (area.description; as description) {
-                  <p class="area-description"><span class="drop-cap">{{ description.charAt(0) }}</span>{{ description.slice(1) }}</p>
+                  <p class="area-description">{{ description }}</p>
                 } @else {
                   <p class="area-description">Noch keine Beschreibung vorhanden.</p>
                 }

@@ -17,10 +17,9 @@
   border-radius: 50%;
   background: var(--cc-accent);
   color: var(--cc-ink);
-  font-family: var(--cc-serif);
-  font-style: italic;
-  font-weight: 300;
-  font-size: 110px;
+    font-style: normal;
+  font-weight: var(--weight-title);
+  font-size: 66px;
   box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.12);
 }
 
@@ -67,16 +66,15 @@
 
 .stat-wide { flex: 2 1 320px; }
 
-.stat-value { font-size: 120px; }
+.stat-value { font-size: 72px; }
 
 .stat-accent {
-  font-style: italic;
+  font-style: normal;
   color: var(--cc-rust);
 }
 
 .stat-text {
-  font-family: var(--cc-serif);
-  font-weight: 300;
+    font-weight: var(--weight-title);
   font-size: 46px;
   line-height: 1;
   overflow-wrap: anywhere;
@@ -106,8 +104,7 @@
 
 .empty-note {
   margin: 8px 0 0;
-  font-size: 26px;
-  transform: rotate(-2deg);
+  font-size: 15px;
 }
 
 .visits-card {
@@ -142,8 +139,7 @@
 }
 
 .area-visit-head a {
-  font-family: var(--cc-serif);
-  font-size: 20px;
+    font-size: 20px;
   color: var(--cc-text);
   text-decoration: none;
 }
@@ -180,8 +176,7 @@
 
 .ticket-title {
   margin: 10px 0 4px;
-  font-family: var(--cc-serif);
-  font-weight: 600;
+    font-weight: 600;
   font-size: 36px;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -210,8 +205,7 @@
 
 .stub-value {
   display: block;
-  font-family: var(--cc-serif);
-  font-size: 26px;
+    font-size: 26px;
 }
 
 .stub-accent { color: var(--cc-accent); }
@@ -240,8 +234,7 @@
 
 /* ---------- Tourenbuch ---------- */
 .logbook-note {
-  font-size: 26px;
-  transform: rotate(-3deg);
+  font-size: 15px;
 }
 
 .logbook {
@@ -266,8 +259,7 @@
 }
 
 .route-link {
-  font-family: var(--cc-serif);
-  font-size: 26px;
+    font-size: 26px;
   line-height: 1.15;
   color: var(--cc-text);
   text-decoration: none;
@@ -286,8 +278,7 @@
 
 .log-notes {
   margin: 4px 0 0;
-  font-family: var(--cc-serif);
-  font-size: 16px;
+    font-size: 16px;
   line-height: 1.5;
   color: var(--cc-muted);
 }
@@ -389,9 +380,9 @@
 }
 
 @media (max-width: 900px) {
-  .band-avatar { width: 120px; height: 120px; font-size: 76px; }
+  .band-avatar { width: 120px; height: 120px; font-size: 57px; }
   .stat + .stat { padding-left: 0; border-left: 0; }
-  .stat-value { font-size: 96px; }
+  .stat-value { font-size: 58px; }
   .block { padding-top: 72px; }
   .log-row { grid-template-columns: auto minmax(0, 1fr); }
   .log-side { grid-column: 2; align-items: flex-start; }

@@ -37,4 +37,4 @@ rules:
     - Immer angeben, was NICHT Teil der Änderung ist
   tasks:
     - Tasks so schneiden, dass jeder einzeln als Sub-Issue am Project Board geführt werden kann
-    - Letzter Task immer: Tests grün (Backend + Frontend) und lokal im Browser geprüft
+    - "Letzter Task immer: Tests grün (Backend + Frontend) und lokal im Browser geprüft"

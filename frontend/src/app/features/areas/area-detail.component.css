@@ -90,8 +90,7 @@
 }
 
 .sector-letter {
-  font-family: var(--cc-serif);
-  font-weight: 300;
+    font-weight: var(--weight-title);
   font-size: 54px;
   line-height: 0.85;
   color: var(--cc-rust);
@@ -108,8 +107,7 @@
 }
 
 .sector-text strong {
-  font-family: var(--cc-serif);
-  font-weight: 400;
+    font-weight: 700;
   font-size: 30px;
   line-height: 1.1;
 }
@@ -166,8 +164,7 @@
 }
 
 .route-index {
-  font-family: var(--cc-serif);
-  font-size: 20px;
+    font-size: 20px;
   color: #9A9387;
 }
 
@@ -179,8 +176,7 @@
 }
 
 .route-main strong {
-  font-family: var(--cc-serif);
-  font-weight: 400;
+    font-weight: 700;
   font-size: 23px;
   line-height: 1.15;
   overflow-wrap: anywhere;
@@ -231,8 +227,7 @@
 
 .appointment-topline h3 {
   margin: 0;
-  font-family: var(--cc-serif);
-  font-weight: 600;
+    font-weight: 600;
   font-size: 36px;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -241,8 +236,7 @@
 }
 
 .appointment-date {
-  font-family: var(--cc-serif);
-  font-size: 20px;
+    font-size: 20px;
 }
 
 .appointment-date em { color: var(--cc-accent); }
@@ -269,8 +263,7 @@
 
 .appointment-description {
   margin: 0;
-  font-family: var(--cc-serif);
-  font-size: 16px;
+    font-size: 16px;
   line-height: 1.5;
   color: #E2DCD0;
 }

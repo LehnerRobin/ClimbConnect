@@ -26,14 +26,12 @@
 
 .forbidden-note {
   display: block;
-  font-size: 34px;
+  font-size: 15px;
   color: var(--cc-cream);
-  transform: rotate(-6deg);
 }
 
 .forbidden-code {
-  font-family: var(--cc-serif);
-  font-weight: 300;
+    font-weight: var(--weight-title);
   font-size: clamp(140px, 22vw, 300px);
   line-height: 0.8;
   letter-spacing: -0.06em;
