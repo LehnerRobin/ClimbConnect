@@ -30,6 +30,9 @@ erDiagram
         string Parking "nullable, #349"
         string Orientation "nullable, #349"
         string Rock "nullable, #349"
+        string ClosureReason "nullable, Sperre #350"
+        date ClosedFrom "nullable"
+        date ClosedUntil "nullable"
         datetime CreatedAtUtc
     }
     SECTOR {

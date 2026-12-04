@@ -36,6 +36,23 @@ public class Area
     /// <summary>Fels, z. B. "Kalk, griffig".</summary>
     public string? Rock { get; set; }
 
+    // ── Sperre (#350), z. B. Vogelschutz oder Jagd ──────────────────────
+
+    /// <summary>Grund der Sperre, z. B. "Vogelschutz (Felsenschwalben)". Ohne Grund keine Sperre.</summary>
+    public string? ClosureReason { get; set; }
+
+    /// <summary>Gesperrt ab (inklusive); null = ab sofort.</summary>
+    public DateOnly? ClosedFrom { get; set; }
+
+    /// <summary>Gesperrt bis (inklusive); null = bis auf Weiteres. Danach gilt die Sperre automatisch nicht mehr.</summary>
+    public DateOnly? ClosedUntil { get; set; }
+
+    /// <summary>Ist das Gebiet am angegebenen Tag (österreichische Zeit) gesperrt?</summary>
+    public bool IsClosedOn(DateOnly day) =>
+        !string.IsNullOrWhiteSpace(ClosureReason)
+        && (ClosedFrom is null || day >= ClosedFrom)
+        && (ClosedUntil is null || day <= ClosedUntil);
+
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
     // Navigation

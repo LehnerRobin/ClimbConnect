@@ -14,5 +14,9 @@ public record AreaDto(
     [MaxLength(500)]                                  string? Approach    = null,
     [MaxLength(500)]                                  string? Parking     = null,
     [MaxLength(200)]                                  string? Orientation = null,
-    [MaxLength(200)]                                  string? Rock        = null
+    [MaxLength(200)]                                  string? Rock        = null,
+    // Sperre (#350)
+    [MaxLength(300)]                                  string? ClosureReason = null,
+                                                      DateOnly? ClosedFrom  = null,
+                                                      DateOnly? ClosedUntil = null
 );

@@ -397,3 +397,14 @@
 .area-infos .info-row { display: grid; gap: 2px; }
 .area-infos dt { font-size: 13px; font-weight: 700; color: var(--ink-500, #756C53); }
 .area-infos dd { margin: 0; }
+
+/* Sperre (#350) */
+.closure-banner {
+  display: flex; gap: 14px; align-items: flex-start;
+  margin-bottom: 24px; padding: 16px 20px; border-radius: 16px;
+  background: #F6DAD7; border: 2px solid #B3261E; color: #5C130F;
+}
+.closure-banner.upcoming { background: #FBEBD3; border-color: #D98A1E; color: #5A3707; }
+.closure-banner svg { width: 26px; height: 26px; flex: none; margin-top: 2px; }
+.closure-banner strong { font-size: 17px; }
+.closure-banner p { margin: 4px 0 0; }

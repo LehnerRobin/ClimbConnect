@@ -1,6 +1,8 @@
 import { FavoritesService } from '../../../services/favorites.service';
 import { AreaWeatherComponent } from '../../shared/area-weather.component';
 import { areaInfoRows } from '../../shared/area-infos';
+import { closureState, closureText } from '../../shared/area-closure';
+import { viennaTodayKey as closureTodayKey } from '../../shared/vienna-date';
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -54,6 +56,10 @@ export class AreaDetailComponent implements OnInit {
   area?: Area;
   /** Ausgefüllte Gebietsinfos (#349). */
   readonly infoRows = areaInfoRows;
+  /** Sperre (#350) */
+  readonly closureState = closureState;
+  readonly closureText = closureText;
+  readonly todayKey = closureTodayKey();
   sectors: SectorWithRoutes[] = [];
   appointments: Appointment[] = [];
 

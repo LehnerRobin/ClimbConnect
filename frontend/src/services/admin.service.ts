@@ -19,6 +19,10 @@ export interface AreaSaveRequest {
   /** Ausrichtung mit Sonne/Schatten, z. B. "Süd – Sonne ab Mittag". */
   orientation?: string | null;
   rock?: string | null;
+  /** Sperre (#350): Grund, ab/bis als "YYYY-MM-DD" (jeweils inklusive, leer = offen). */
+  closureReason?: string | null;
+  closedFrom?: string | null;
+  closedUntil?: string | null;
 }
 
 /** Formulardaten zum Anlegen oder Bearbeiten eines Sektors. */

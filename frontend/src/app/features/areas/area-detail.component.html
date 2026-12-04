@@ -46,6 +46,18 @@
   @if (!loading && !errorMessage && area) {
 
     <div class="cc-wrap cc-main">
+
+      <!-- Sperre (#350) -->
+      @if (closureState(area, todayKey); as state) {
+        <div class="closure-banner" [class.upcoming]="state === 'upcoming'" role="alert">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 18 18 6" stroke="currentColor" stroke-width="2"/></svg>
+          <div>
+            <strong>{{ closureText(area, todayKey) }}</strong>
+            <p>{{ state === 'closed' ? 'Bitte in dieser Zeit hier nicht klettern.' : 'Plane Sessions bitte außerhalb dieses Zeitraums.' }}</p>
+          </div>
+        </div>
+      }
+
       <div class="cc-columns">
 
         <!-- ================= Sektoren & Routen ================= -->
