@@ -149,3 +149,19 @@
   .day-stats strong { font-size: 11px; }
   .day-number { font-size: 13px; }
 }
+
+/* Regenrisiko der nächsten 7 Tage (#352) – farbiger Rahmen innen, damit "heute" und
+   "ausgewählt" (äußerer Rahmen) sichtbar bleiben */
+.day.rain-dry   { box-shadow: inset 0 0 0 3px #3E6B49; }
+.day.rain-maybe { box-shadow: inset 0 0 0 3px #D98A1E; }
+.day.rain-rain  { box-shadow: inset 0 0 0 3px #B3261E; }
+.swatch.rain-swatch { background: transparent; }
+.swatch.rain-dry   { border: 3px solid #3E6B49; }
+.swatch.rain-maybe { border: 3px solid #D98A1E; }
+.swatch.rain-rain  { border: 3px solid #B3261E; }
+
+/* Schmale Variante für die Seitenspalte (#352) */
+.calendar.compact .day { min-height: 48px; padding: 5px 4px; border-radius: 9px; }
+.calendar.compact .day-stats span { display: none; }
+.calendar.compact .day-stats strong { font-size: 12px; }
+.calendar.compact .legend { font-size: 12px; gap: 8px 12px; }

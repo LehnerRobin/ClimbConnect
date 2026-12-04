@@ -181,9 +181,30 @@
               <p class="cc-msg cc-msg-error">{{ appointmentActionError }}</p>
             }
 
+            <!-- Kleiner Terminkalender mit Regenfarben der nächsten 7 Tage (#352) -->
+            @if (!appointmentsError) {
+              <app-month-calendar
+                [compact]="true"
+                [year]="calendarYear"
+                [month]="calendarMonth"
+                [stats]="calendarStats"
+                [weather]="weatherByDay"
+                [todayKey]="todayKey"
+                [selectedKey]="selectedDay"
+                (previousMonth)="shiftCalendarMonth(-1)"
+                (nextMonth)="shiftCalendarMonth(1)"
+                (daySelected)="selectCalendarDay($event)" />
+              @if (selectedDay) {
+                <p class="day-filter cc-small">
+                  {{ visibleAppointments.length }} {{ visibleAppointments.length === 1 ? 'Termin' : 'Termine' }} am {{ selectedDay | date:'dd.MM.yyyy' }}
+                  · <button type="button" class="cc-link" (click)="selectedDay = null">alle zeigen</button>
+                </p>
+              }
+            }
+
             @if (appointmentsError) {
               <p class="cc-msg cc-msg-error" role="alert">{{ appointmentsError }}</p>
-            } @else if (appointments.length === 0) {
+            } @else if (visibleAppointments.length === 0) {
               <div class="cc-state">
                 <h3 class="cc-h3">Keine Termine</h3>
                 <p class="cc-small">Aktuell ist hier keine Klettersession geplant.</p>
@@ -191,7 +212,7 @@
             } @else {
 
               <div class="appointment-list">
-                @for (appointment of appointments; track appointment.id) {
+                @for (appointment of visibleAppointments; track appointment.id) {
                   <article class="cc-ticket appointment-card">
                     <button type="button" class="appointment-topline" (click)="toggleAppointmentDetail(appointment.id)" [attr.aria-expanded]="expandedAppointmentId === appointment.id">
                       <span class="cc-label ticket-label">Session · <app-dudes [count]="appointment.participantCount" [min]="appointment.minParticipants" [max]="appointment.maxParticipants" [subscribed]="isSubscribed(appointment.id)" /></span>
