@@ -1,10 +1,14 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { CalendarDay, monthGrid } from '../../shared/vienna-date';
+import { RainRisk } from '../../../services/weather.service';
 
 /** "3. Dezember 2026" – für den Vorlesetext. Einmal anlegen, Intl.DateTimeFormat ist teuer. */
 const ariaDateFormatter = new Intl.DateTimeFormat('de-AT', {
   day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
 });
+
+/** Vorlesetext zum Regenrisiko (#352). */
+const RISK_TEXT: Record<RainRisk, string> = { dry: 'voraussichtlich trocken', maybe: 'Regen möglich', rain: 'Regentag' };
 
 /** Zahlen für einen Kalendertag. */
 export interface DayStats {
@@ -33,6 +37,13 @@ export class MonthCalendarComponent implements OnChanges {
   @Input() stats: Record<string, DayStats> = {};
   @Input() todayKey = '';
   @Input() selectedKey: string | null = null;
+  /**
+   * Optional (#352): Regenrisiko je Tag ("YYYY-MM-DD"), nur für die Tage der Vorhersage.
+   * Diese Tage bekommen einen grünen, orangen oder roten Rahmen.
+   */
+  @Input() weather: Record<string, RainRisk> = {};
+  /** Schmale Variante für die Seitenspalte: nur Anzahl Leute statt "8 Leute · 2 Termine". */
+  @Input() compact = false;
 
   @Output() previousMonth = new EventEmitter<void>();
   @Output() nextMonth     = new EventEmitter<void>();
@@ -76,8 +87,19 @@ export class MonthCalendarComponent implements OnChanges {
     const s = this.stats[day.key];
     const [y, m, d] = day.key.split('-').map(Number);
     const base = ariaDateFormatter.format(new Date(Date.UTC(y, m - 1, d)));
-    if (!s) return `${base}: keine Termine`;
-    return `${base}: ${s.people} ${s.people === 1 ? 'Person' : 'Leute'}, ${s.appointments} ${s.appointments === 1 ? 'Termin' : 'Termine'}`;
+    const r = this.weather[day.key];
+    const rain = r ? `, Wetter: ${RISK_TEXT[r]}` : '';
+    if (!s) return `${base}: keine Termine${rain}`;
+    return `${base}${rain}: ${s.people} ${s.people === 1 ? 'Person' : 'Leute'}, ${s.appointments} ${s.appointments === 1 ? 'Termin' : 'Termine'}`;
+  }
+
+  /** Regenrisiko des Tages oder null, wenn es (noch) keine Vorhersage gibt. */
+  risk(key: string): RainRisk | null {
+    return this.weather[key] ?? null;
+  }
+
+  get hasWeather(): boolean {
+    return Object.keys(this.weather).length > 0;
   }
 
   select(day: CalendarDay): void {

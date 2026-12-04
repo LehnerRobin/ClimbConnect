@@ -1,6 +1,9 @@
 import { FavoritesService } from '../../../services/favorites.service';
 import { AreaWeatherComponent } from '../../shared/area-weather.component';
 import { areaInfoRows } from '../../shared/area-infos';
+import { MonthCalendarComponent, DayStats } from '../appointments/month-calendar.component';
+import { viennaCurrentMonth, viennaDayKey, viennaTodayKey } from '../../shared/vienna-date';
+import { WeatherService, RainRisk, rainRisk } from '../../../services/weather.service';
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -32,7 +35,7 @@ interface SectorWithRoutes extends Sector {
 @Component({
   selector: 'app-area-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, PinnwandComponent, PageBandComponent, DudesComponent, SafetyReportsComponent, RouteBadgesComponent, TopoViewerComponent, AreaWeatherComponent],
+  imports: [CommonModule, RouterLink, FormsModule, PinnwandComponent, PageBandComponent, DudesComponent, SafetyReportsComponent, RouteBadgesComponent, TopoViewerComponent, AreaWeatherComponent, MonthCalendarComponent],
   templateUrl: './area-detail.component.html',
   styleUrl: './area-detail.component.css'
 })
@@ -54,6 +57,16 @@ export class AreaDetailComponent implements OnInit {
   area?: Area;
   /** Ausgefüllte Gebietsinfos (#349). */
   readonly infoRows = areaInfoRows;
+
+  // ── Terminkalender des Gebiets (#352) ──────────────────────────────
+  private weatherService = inject(WeatherService);
+  calendarYear  = viennaCurrentMonth().year;
+  calendarMonth = viennaCurrentMonth().month;
+  readonly todayKey = viennaTodayKey();
+  /** Gewählter Tag filtert die Terminliste; null = alle Termine. */
+  selectedDay: string | null = null;
+  /** Regenrisiko der nächsten 7 Tage für die Rahmen im Kalender. */
+  weatherByDay: Record<string, RainRisk> = {};
   sectors: SectorWithRoutes[] = [];
   appointments: Appointment[] = [];
 
@@ -126,6 +139,12 @@ export class AreaDetailComponent implements OnInit {
         this.sectorsError = 'Sektoren konnten nicht geladen werden.';
         this.scrollToFragment();
       }
+    });
+
+    // Wetter für die Kalender-Rahmen (#352); das Backend hält es ohnehin 30 min zwischen
+    this.weatherByDay = {};
+    this.weatherService.getForArea(areaId).subscribe(w => {
+      this.weatherByDay = Object.fromEntries((w?.days ?? []).map(d => [d.date, rainRisk(d)]));
     });
 
     this.areasService.getAppointmentsByArea(areaId).subscribe({
@@ -290,6 +309,39 @@ export class AreaDetailComponent implements OnInit {
   /** Formatiert 1 → "01" für die Routen-Nummern. */
   pad(position: number): string {
     return position.toString().padStart(2, '0');
+  }
+
+
+  /** Pro Tag: Teilnehmer und Anzahl Termine für den Kalender (#352). */
+  get calendarStats(): Record<string, DayStats> {
+    const stats: Record<string, DayStats> = {};
+    for (const a of this.appointments) {
+      if (!a.date) continue;
+      const s = stats[viennaDayKey(a.date)] ??= { people: 0, appointments: 0 };
+      s.people += a.participantCount ?? 0;
+      s.appointments += 1;
+    }
+    return stats;
+  }
+
+  /** Termine der Liste – nur der gewählte Tag, sonst alle. */
+  get visibleAppointments(): Appointment[] {
+    return this.selectedDay
+      ? this.appointments.filter(a => a.date && viennaDayKey(a.date) === this.selectedDay)
+      : this.appointments;
+  }
+
+  /** Tag anklicken wählt ihn aus, nochmal anklicken hebt die Auswahl auf. */
+  selectCalendarDay(key: string): void {
+    this.selectedDay = this.selectedDay === key ? null : key;
+  }
+
+  /** Monat wechseln (-1 / +1); die Tagesauswahl wird dabei aufgehoben. */
+  shiftCalendarMonth(delta: number): void {
+    const d = new Date(Date.UTC(this.calendarYear, this.calendarMonth + delta, 1));
+    this.calendarYear = d.getUTCFullYear();
+    this.calendarMonth = d.getUTCMonth();
+    this.selectedDay = null;
   }
 
 }
