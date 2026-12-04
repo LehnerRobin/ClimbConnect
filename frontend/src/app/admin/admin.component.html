@@ -129,6 +129,24 @@
             </div>
           </div>
 
+          <!-- Sperre (#350) – Grund leer lassen = nicht gesperrt -->
+          <h4 class="form-subtitle">Sperre</h4>
+          <div class="form-row">
+            <label>Grund</label>
+            <input type="text" [(ngModel)]="areaForm.closureReason" maxlength="300" placeholder="z. B. Vogelschutz (Felsenschwalben)">
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label>Gesperrt ab (leer = sofort)</label>
+              <input type="date" [(ngModel)]="areaForm.closedFrom" [disabled]="!areaForm.closureReason.trim()">
+            </div>
+            <div class="form-row">
+              <label>Gesperrt bis (leer = bis auf Weiteres)</label>
+              <input type="date" [(ngModel)]="areaForm.closedUntil" [disabled]="!areaForm.closureReason.trim()">
+            </div>
+          </div>
+          <p class="form-hint">Nach dem Enddatum verschwindet die Sperre von selbst. Zum Aufheben den Grund löschen.</p>
+
           <div class="form-actions">
             <button class="btn btn-secondary btn-sm" (click)="showAreaForm = false">Abbrechen</button>
             <button class="btn btn-dark btn-sm" (click)="saveArea()">Speichern</button>

@@ -23,6 +23,10 @@ public static class AppTime
     /// <summary>
     /// Beginn und Ende des heutigen Tages in Wien, jeweils als UTC-Zeitpunkt.
     /// </summary>
+    /// <summary>Heutiges Datum in Österreich (z. B. für Gebietssperren, #350).</summary>
+    public static DateOnly TodayInVienna(DateTime? nowUtc = null) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(nowUtc ?? DateTime.UtcNow, Vienna));
+
     public static (DateTime StartUtc, DateTime EndUtc) TodayInViennaUtc() => ViennaDaysUtc(0, 1);
 
     /// <summary>

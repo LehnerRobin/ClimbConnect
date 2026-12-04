@@ -124,6 +124,10 @@
                   <span class="area-number area-grade">
                     @if (area.averageGrade) { <small>Ø</small>{{ area.averageGrade }} } @else { <small>noch keine Routen</small> }
                   </span>
+                  <!-- Sperre (#350) -->
+                  @if (area.isClosed) {
+                    <span class="closed-badge" [title]="area.closureReason">⛔ Gesperrt</span>
+                  }
                   @if (area.nowVisitors) {
                   <span class="cc-chip-glass cc-glass image-badge">{{ area.nowVisitors }} jetzt dort</span>
                 } @else {

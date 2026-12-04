@@ -1,6 +1,7 @@
 import { FavoritesService } from '../../../services/favorites.service';
 import { AreaWeatherComponent } from '../../shared/area-weather.component';
 import { areaInfoRows } from '../../shared/area-infos';
+import { closureState, closureText } from '../../shared/area-closure';
 import { MonthCalendarComponent, DayStats } from '../appointments/month-calendar.component';
 import { viennaCurrentMonth, viennaDayKey, viennaTodayKey } from '../../shared/vienna-date';
 import { WeatherService, RainRisk, rainRisk } from '../../../services/weather.service';
@@ -58,6 +59,9 @@ export class AreaDetailComponent implements OnInit {
   area?: Area;
   /** Ausgefüllte Gebietsinfos (#349). */
   readonly infoRows = areaInfoRows;
+  /** Sperre (#350) – nutzt todayKey vom Kalender unten */
+  readonly closureState = closureState;
+  readonly closureText = closureText;
 
   // ── Terminkalender des Gebiets (#352) ──────────────────────────────
   private weatherService = inject(WeatherService);

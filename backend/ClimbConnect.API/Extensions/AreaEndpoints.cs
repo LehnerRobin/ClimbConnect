@@ -68,6 +68,7 @@ public static class AreaEndpoints
                     .ToList();
             }
             var targetScale = scale ?? "french";
+            var todayVienna = AppTime.TodayInVienna();
 
             // Eine Abfrage für heute bis Ende der Woche – nur Gebiet, Datum und Teilnehmerzahl,
             // nur für die Gebiete dieser Seite
@@ -103,7 +104,10 @@ public static class AreaEndpoints
                 AverageRank  = difficulty.TryGetValue(a.Id, out var d) ? Math.Round(d.AverageRank, 2) : (double?)null,
                 AverageGrade = d is null ? null : GradeConversionService.Convert(
                     GradeConversionService.GetGrades()[(int)Math.Round(d.AverageRank)].French, targetScale),
-                GradeGroups  = d?.Groups ?? []
+                GradeGroups  = d?.Groups ?? [],
+                // Sperre (#350): IsClosed gilt für heute (österreichische Zeit)
+                a.ClosureReason, a.ClosedFrom, a.ClosedUntil,
+                IsClosed = a.IsClosedOn(todayVienna)
             });
 
             return Results.Ok(new { Total = total, Page = p, PageSize = ps, Items = result });
@@ -141,6 +145,8 @@ public static class AreaEndpoints
         {
             if (string.IsNullOrWhiteSpace(dto.Name))
                 return Results.BadRequest(new { error = "Name ist erforderlich" });
+            if (ClosureError(dto) is string closureError)
+                return Results.BadRequest(new { error = closureError });
 
             var area = new Area
             {
@@ -167,6 +173,8 @@ public static class AreaEndpoints
             if (area is null) return Results.NotFound();
             if (string.IsNullOrWhiteSpace(dto.Name))
                 return Results.BadRequest(new { error = "Name ist erforderlich" });
+            if (ClosureError(dto) is string closureError)
+                return Results.BadRequest(new { error = closureError });
 
             // Altes Titelbild merken – wird es ersetzt, kann die Datei weg (#238)
             var oldImageUrl = area.ImageUrl;
@@ -223,6 +231,20 @@ public static class AreaEndpoints
         area.Parking     = Clean(dto.Parking);
         area.Orientation = Clean(dto.Orientation);
         area.Rock        = Clean(dto.Rock);
+        // Sperre (#350): ohne Grund keine Daten speichern
+        area.ClosureReason = Clean(dto.ClosureReason);
+        area.ClosedFrom    = area.ClosureReason is null ? null : dto.ClosedFrom;
+        area.ClosedUntil   = area.ClosureReason is null ? null : dto.ClosedUntil;
+    }
+
+    /// <summary>Prüft die Sperr-Angaben (#350); null = in Ordnung.</summary>
+    private static string? ClosureError(AreaDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.ClosureReason) && (dto.ClosedFrom is not null || dto.ClosedUntil is not null))
+            return "Für eine Sperre bitte einen Grund angeben";
+        if (dto.ClosedFrom is DateOnly from && dto.ClosedUntil is DateOnly until && until < from)
+            return "Das Ende der Sperre liegt vor dem Beginn";
+        return null;
     }
 
     /// <summary>Ø-Rang der Routen eines Gebiets und Anzahl je Gradbereich (#360).</summary>

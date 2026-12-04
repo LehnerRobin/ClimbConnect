@@ -15,6 +15,12 @@ export interface Area {
   /** Ausrichtung mit Sonne/Schatten, z. B. "Süd – Sonne ab Mittag". */
   orientation?: string | null;
   rock?: string | null;
+  /** Sperre (#350): Grund, ab/bis als "YYYY-MM-DD" (jeweils inklusive, leer = offen). */
+  closureReason?: string | null;
+  closedFrom?: string | null;
+  closedUntil?: string | null;
+  /** Heute gesperrt? (nur in der Gebietsliste) */
+  isClosed?: boolean;
   location?: string | null;
   description?: string | null;
   imageUrl?: string | null;

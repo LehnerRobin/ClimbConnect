@@ -193,7 +193,11 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
       approach: area.approach ?? '',
       parking: area.parking ?? '',
       orientation: area.orientation ?? '',
-      rock: area.rock ?? ''
+      rock: area.rock ?? '',
+      // Sperre (#350)
+      closureReason: area.closureReason ?? '',
+      closedFrom: area.closedFrom ?? '',
+      closedUntil: area.closedUntil ?? ''
     };
     this.showAreaForm = true;
   }
@@ -214,7 +218,10 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
       approach:    this.areaForm.approach.trim() || null,
       parking:     this.areaForm.parking.trim() || null,
       orientation: this.areaForm.orientation.trim() || null,
-      rock:        this.areaForm.rock.trim() || null
+      rock:        this.areaForm.rock.trim() || null,
+      closureReason: this.areaForm.closureReason.trim() || null,
+      closedFrom:    this.areaForm.closureReason.trim() ? (this.areaForm.closedFrom || null) : null,
+      closedUntil:   this.areaForm.closureReason.trim() ? (this.areaForm.closedUntil || null) : null
     };
 
     const req = this.editingArea
@@ -240,7 +247,8 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     return {
       name: '', location: '', description: '', imageUrl: '',
       latitude: null as number | null, longitude: null as number | null,
-      approach: '', parking: '', orientation: '', rock: ''
+      approach: '', parking: '', orientation: '', rock: '',
+      closureReason: '', closedFrom: '', closedUntil: ''
     };
   }
 

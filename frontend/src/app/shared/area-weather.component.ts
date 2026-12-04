@@ -56,7 +56,8 @@ import { DailyWeather, WeatherForecast, WeatherService, dayLabel, rainRisk, weat
     .now-temp { font-size: 32px; font-weight: 700; }
     .now-text { font-size: 14px; line-height: 1.3; }
     .now-text small { color: var(--ink-500, #756C53); }
-    .days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(64px, 1fr)); gap: 6px; overflow-x: auto; }
+    /* Umbrechen statt seitlich scrollen – die Seitenspalte ist schmal */
+    .days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
     .day {
       display: grid; justify-items: center; gap: 4px; padding: 10px 4px;
       border-radius: 12px; background: var(--paper-50, #F6F2EA); border: 2px solid transparent;
@@ -76,7 +77,6 @@ import { DailyWeather, WeatherForecast, WeatherService, dayLabel, rainRisk, weat
     .day-rain small { display: block; color: var(--ink-500, #756C53); }
     .day-wind { color: var(--ink-500, #756C53); }
     .note { margin: 0; font-size: 12px; color: var(--ink-500, #756C53); }
-    @media (max-width: 600px) { .days { grid-template-columns: repeat(7, 68px); } }
   `]
 })
 export class AreaWeatherComponent implements OnChanges {
