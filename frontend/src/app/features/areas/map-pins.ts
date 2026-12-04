@@ -77,3 +77,14 @@ export function pinSvg(look: PinLook): string {
     + `<path d="M13 33s11-11 11-20A11 11 0 0 0 2 13c0 9 11 20 11 20Z" fill="${look.body}"${stroke}/>`
     + centre + '</svg>';
 }
+
+/** Ab dieser Zoomstufe stehen alle Namen dauerhaft auf der Karte (#385). */
+export const LABEL_ZOOM = 11;
+
+/**
+ * Alle Namen dauerhaft zeigen? Nur bei wenigen Pins oder genug Zoom – sonst überlappen die
+ * Schilder (live mit 25 Gebieten unlesbar). Sonst erscheint der Name beim Drüberfahren/Antippen.
+ */
+export function showAllLabels(zoom: number, pinCount: number): boolean {
+  return pinCount <= 8 || zoom >= LABEL_ZOOM;
+}

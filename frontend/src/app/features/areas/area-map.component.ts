@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import * as L from 'leaflet';
 import { Area } from '../../../services/areas.service';
 import { RainRisk } from '../../../services/weather.service';
-import { overlapOffsets, pinLook, pinSvg } from './map-pins';
+import { overlapOffsets, pinLook, pinSvg, showAllLabels } from './map-pins';
 
 // Eigene Pins als SVG (divIcon) statt des blauen Leaflet-Markers – siehe map-pins.ts.
 // Das HTML ist fest im Code und enthält keine Nutzerdaten.
@@ -83,6 +83,36 @@ export class AreaMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 18
     }).addTo(this.map);
+
+    // Namen beim Rein-/Rauszoomen ein- bzw. ausblenden (#385)
+    this.map.on('zoomend', () => this.updateLabels());
+  }
+
+  /** Am Handy zuletzt angetippter Pin – der zweite Tipp darauf öffnet das Gebiet. */
+  private tappedId: number | null = null;
+
+  /** Sind gerade alle Namen dauerhaft sichtbar? */
+  private labelsPermanent = true;
+
+  /**
+   * Schilder neu anbringen, wenn sich „alle Namen zeigen“ ändert (Leaflet kann permanent
+   * nicht nachträglich umstellen).
+   */
+  private updateLabels(force = false): void {
+    if (!this.map) return;
+    const permanent = showAllLabels(this.map.getZoom(), this.markers.size);
+    if (!force && permanent === this.labelsPermanent) return;
+    this.labelsPermanent = permanent;
+    this.markers.forEach((marker, areaId) => {
+      const area = this.areas.find(a => a.id === areaId);
+      if (!area) return;
+      const label = area.isClosed ? `${area.name} · gesperrt` : area.name;
+      marker.unbindTooltip().bindTooltip(this.createTooltipContent(label), {
+        direction: this.tooltipDirection(area.id),
+        permanent,
+        className: 'area-tooltip'
+      });
+    });
   }
 
   private renderMarkers(): void {
@@ -98,22 +128,28 @@ export class AreaMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.offsets = overlapOffsets(areasWithCoords.map(a => ({ id: a.id, lat: a.latitude!, lon: a.longitude! })));
 
     for (const area of areasWithCoords) {
-      // Namen dauerhaft als Etikett über dem Pin anzeigen (neues Design); gesperrt steht dabei
-      const label = area.isClosed ? `${area.name} · gesperrt` : area.name;
-      const marker = L.marker([area.latitude!, area.longitude!], { icon: this.iconFor(area.id) })
-        .addTo(this.map)
-        .bindTooltip(this.createTooltipContent(label), {
-          direction: this.tooltipDirection(area.id),
-          permanent: true,
-          className: 'area-tooltip'
-        });
+      const marker = L.marker([area.latitude!, area.longitude!], { icon: this.iconFor(area.id) }).addTo(this.map);
 
-      marker.on('click', () => this.router.navigate(['/areas', area.id]));
+      // Am Handy gibt es kein Drüberfahren: Sind die Namen ausgeblendet, zeigt der erste
+      // Tipp den Namen, erst der zweite öffnet das Gebiet
+      marker.on('click', (e: L.LeafletMouseEvent) => {
+        const touch = (e.originalEvent as PointerEvent | undefined)?.pointerType === 'touch';
+        if (touch && !this.labelsPermanent && this.tappedId !== area.id) {
+          // Leaflet schließt das Schild vor jedem Klick selbst – daher merken wir uns den Pin
+          this.tappedId = area.id;
+          marker.openTooltip();
+          return;
+        }
+        this.tappedId = null;
+        this.router.navigate(['/areas', area.id]);
+      });
       this.markers.set(area.id, marker);
     }
 
     const bounds = L.latLngBounds(areasWithCoords.map(a => [a.latitude!, a.longitude!] as [number, number]));
     this.map.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 });
+    // Gesperrt steht beim Namen dabei; dauerhaft nur bei wenigen Pins oder genug Zoom
+    this.updateLabels(true);
   }
 
   /** Etikett links/rechts für nebeneinanderliegende Pins, sonst oben. */
