@@ -234,13 +234,29 @@ public static class RouteEndpoints
                 .Select(p => p.SubjectiveGrade!)
                 .ToListAsync();
 
+            var targetScale = scale ?? "french";
             if (grades.Count == 0)
-                return Results.Ok(new { CommunityGrade = (string?)null, VoteCount = 0 });
+                return Results.Ok(new { CommunityGrade = (string?)null, VoteCount = 0, Distribution = Array.Empty<object>() });
+
+            // Verteilung der Stimmen (#357): wie viele Stimmen auf welchen Grad fallen, leicht → schwer.
+            // Gruppiert wird nach dem Grad in der Ziel-Skala (z. B. fallen 6a und 6a+ in UIAA evtl. zusammen).
+            var distribution = grades
+                .Where(GradeConversionService.IsValid)
+                .GroupBy(g => GradeConversionService.Convert(g, targetScale) ?? g)
+                .Select(g => new
+                {
+                    Grade = g.Key,
+                    Rank  = g.Min(GradeConversionService.Rank),
+                    Votes = g.Count()
+                })
+                .OrderBy(d => d.Rank)
+                .ToList();
 
             return Results.Ok(new
             {
-                CommunityGrade = GradeConversionService.Convert(GradeConversionService.AverageGrade(grades), scale ?? "french"),
-                VoteCount      = grades.Count
+                CommunityGrade = GradeConversionService.Convert(GradeConversionService.AverageGrade(grades), targetScale),
+                VoteCount      = grades.Count,
+                Distribution   = distribution
             });
         })
         .WithName("GetCommunityGrade")

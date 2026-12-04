@@ -75,6 +75,17 @@
         }
 
         <!-- Sicherheitsmeldungen zur Route, ihrem Sektor und dem Gebiet (#224) -->
+        <!-- Community-Grad mit Verteilung der Stimmen (#357) -->
+        @if (gradeVotes.length > 0) {
+          <section class="cc-card cc-stack card" aria-labelledby="votes-title">
+            <div>
+              <p class="cc-eyebrow">Gefühlter Grad</p>
+              <h2 id="votes-title" class="cc-h3 card-title">Was die <em>Community</em> sagt</h2>
+            </div>
+            <app-grade-votes [distribution]="gradeVotes" [officialGrade]="route.grade" [communityGrade]="communityGrade" />
+          </section>
+        }
+
         <app-safety-reports class="card" [routeId]="routeId" />
 
         <!-- Öffentliche Kommentare gibt es nicht mehr (#244) – Hinweise gehen als Feedback ans Team -->
