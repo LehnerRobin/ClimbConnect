@@ -13,6 +13,35 @@ export interface AreaVisit {
   visits: number;
 }
 
+/** Ein Balken der Grad-Pyramide (#356): Routen eines Grades nach bester Begehung. */
+export interface GradePyramidRow {
+  grade: string;
+  rank: number;
+  total: number;
+  onsight: number;
+  flash: number;
+  redpoint: number;
+}
+
+/** Gekletterte Routen nach bester Begehungsart (#356). */
+export interface StyleSplit {
+  onsight: number;
+  flash: number;
+  redpoint: number;
+}
+
+/** Offenes Projekt: Route mit Projekt-Eintrag, noch nicht geklettert (#356). */
+export interface ProjectRoute {
+  routeId: number;
+  routeName: string;
+  grade: string | null;
+  areaId: number;
+  areaName: string;
+  attempts: number;
+  /** yyyy-MM-dd */
+  lastTried: string;
+}
+
 export interface UserStats {
   totalClimbed: number;
   openProjects: number;
@@ -22,6 +51,10 @@ export interface UserStats {
   climbingDays: ClimbingDay[];
   /** Sortiert nach Besuchen, das meistbesuchte Gebiet zuerst. */
   areaVisits: AreaVisit[];
+  /** Schwerster Grad zuerst (#356). Fehlt bei älteren Backends. */
+  gradePyramid?: GradePyramidRow[];
+  styleSplit?: StyleSplit;
+  projectRoutes?: ProjectRoute[];
 }
 
 export interface UserListItem {

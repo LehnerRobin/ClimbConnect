@@ -129,13 +129,73 @@ public static class UserEndpoints
                 ? null
                 : string.Join(", ", areaVisits.Where(v => v.Visits == maxVisits).Select(v => v.AreaName));
 
+            // ── Grad-Pyramide und Begehungsarten (#356) ─────────────────────────
+            // Gezählt werden Routen, nicht Einträge: pro Route zählt die beste Begehung
+            // (Onsight vor Flash vor Rotpunkt). Wer eine Route erst flasht und später onsight
+            // eingetragen hat (z. B. Tippfehler), bekommt sie einmal als Onsight.
+            var bestPerRoute = ascents
+                .GroupBy(p => p.RouteId)
+                .Select(g => g.OrderByDescending(p => StyleOrder(p.Status)).First())
+                .ToList();
+
+            var gradePyramid = bestPerRoute
+                .Where(p => GradeConversionService.Rank(p.Route.Grade) >= 0)
+                // Nach dem Grad in der Ziel-Skala gruppieren: mehrere franz. Grade können in
+                // UIAA denselben Grad ergeben und sollen dann einen Balken bilden
+                .GroupBy(p => GradeConversionService.Convert(p.Route.Grade, targetScale) ?? p.Route.Grade!)
+                .Select(g => new
+                {
+                    Grade    = g.Key,
+                    Rank     = g.Max(p => GradeConversionService.Rank(p.Route.Grade)),
+                    Total    = g.Count(),
+                    Onsight  = g.Count(p => p.Status == "Onsight"),
+                    Flash    = g.Count(p => p.Status == "Flash"),
+                    Redpoint = g.Count(p => p.Status == "Rotpunkt")
+                })
+                .OrderByDescending(g => g.Rank)   // schwerster Grad oben – die Spitze der Pyramide
+                .ToList();
+
+            var styleSplit = new
+            {
+                Onsight  = bestPerRoute.Count(p => p.Status == "Onsight"),
+                Flash    = bestPerRoute.Count(p => p.Status == "Flash"),
+                Redpoint = bestPerRoute.Count(p => p.Status == "Rotpunkt")
+            };
+
+            // Offene Projekte: Routen mit Projekt-Eintrag, die noch nicht geklettert wurden
+            var climbedRouteIds = bestPerRoute.Select(p => p.RouteId).ToHashSet();
+            var projectRoutes = projects
+                .Where(p => !climbedRouteIds.Contains(p.RouteId))
+                .GroupBy(p => p.RouteId)
+                .Select(g =>
+                {
+                    var route = g.First().Route;
+                    return new
+                    {
+                        RouteId     = route.Id,
+                        RouteName   = route.Name,
+                        Grade       = GradeConversionService.Convert(route.Grade, targetScale),
+                        AreaId      = route.Sector.Area.Id,
+                        AreaName    = route.Sector.Area.Name,
+                        Attempts    = g.Sum(p => p.Attempts),
+                        LastTried   = g.Max(p => p.Date).ToString("yyyy-MM-dd"),
+                        Rank        = GradeConversionService.Rank(route.Grade)
+                    };
+                })
+                .OrderByDescending(p => p.LastTried)
+                .ThenByDescending(p => p.Rank)
+                .ToList();
+
             return Results.Ok(new
             {
                 TotalClimbed     = ascents.Count,
                 OpenProjects     = projects.Count,
                 FavoriteArea     = favoriteArea,
                 ClimbingDays     = climbingDays,
-                AreaVisits       = areaVisits
+                AreaVisits       = areaVisits,
+                GradePyramid     = gradePyramid,
+                StyleSplit       = styleSplit,
+                ProjectRoutes    = projectRoutes
             });
         })
         .WithName("GetUserStats")
@@ -336,4 +396,16 @@ public static class UserEndpoints
         await db.SaveChangesAsync();
         return photoUrls;
     }
+
+    /// <summary>
+    /// Rangfolge der Begehungsarten für die Grad-Pyramide (#356): Onsight ist die beste,
+    /// dann Flash, dann Rotpunkt. Projekte und Unbekanntes zählen nicht.
+    /// </summary>
+    public static int StyleOrder(string status) => status switch
+    {
+        "Onsight"  => 3,
+        "Flash"    => 2,
+        "Rotpunkt" => 1,
+        _          => 0
+    };
 }
