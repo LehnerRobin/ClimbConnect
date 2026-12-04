@@ -1,4 +1,4 @@
-import { RainRisk } from '../../../services/weather.service';
+import { AreaWeatherSummary, RainRisk, rainRisk } from '../../../services/weather.service';
 
 /**
  * Reine Hilfsfunktionen für die Gebietskarte (#380) – ohne Leaflet, damit sie testbar sind.
@@ -87,4 +87,19 @@ export const LABEL_ZOOM = 11;
  */
 export function showAllLabels(zoom: number, pinCount: number): boolean {
   return pinCount <= 8 || zoom >= LABEL_ZOOM;
+}
+
+/** Wetter-Ampel pro Gebiets-Id für einen Tag (0 = heute) aus der Sammel-Abfrage (#380). */
+export function weatherByArea(list: AreaWeatherSummary[] | null | undefined, dayIndex: number): Record<number, RainRisk> {
+  const out: Record<number, RainRisk> = {};
+  for (const w of list ?? []) {
+    const day = w.days[dayIndex];
+    if (day) out[w.areaId] = rainRisk(day);
+  }
+  return out;
+}
+
+/** Wie viele Gebiete an diesem Tag voraussichtlich trocken sind. */
+export function dryAreaCount(weather: Record<number, RainRisk>): number {
+  return Object.values(weather).filter(r => r === 'dry').length;
 }

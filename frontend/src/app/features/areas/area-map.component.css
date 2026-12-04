@@ -1,6 +1,7 @@
 .area-map {
   width: 100%;
-  height: 460px;
+  /* Höhe von außen einstellbar (Startseite kleiner), Standard 460px */
+  height: var(--map-height, 460px);
   border-radius: 26px;
   overflow: hidden;
   cursor: pointer;

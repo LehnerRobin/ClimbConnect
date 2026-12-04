@@ -158,6 +158,13 @@
         </div>
       </section>
 
+      <!-- Karte mit Wetter (#390) – wird erst geladen, wenn man hinscrollt -->
+      @defer (on viewport) {
+        <app-home-map [areas]="popularAreas" />
+      } @placeholder {
+        <div style="min-height: 720px" aria-hidden="true"></div>
+      }
+
       <!-- Gebiete -->
       <section class="areas" aria-labelledby="areas-title">
         <div class="section-head">
