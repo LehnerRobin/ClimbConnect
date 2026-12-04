@@ -9,6 +9,7 @@ import { EveningLightComponent } from './evening-light.component';
 import { HomeCommunityComponent } from './home-community.component';
 import { areaImage, showAreaFallbackPhoto } from '../../shared/design-utils';
 import { DudesComponent } from '../../shared/dudes.component';
+import { HomeDashboardComponent } from './home-dashboard.component';
 
 interface HomeAppointment extends Appointment {
   areaId: number;
@@ -19,7 +20,7 @@ interface HomeAppointment extends Appointment {
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, EveningLightComponent, HomeCommunityComponent, DudesComponent],
+  imports: [CommonModule, RouterLink, EveningLightComponent, HomeCommunityComponent, DudesComponent, HomeDashboardComponent],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.css'
 })
@@ -30,6 +31,8 @@ export class HomePageComponent implements OnInit {
   private readonly userService = inject(UserService);
 
   featuredAreas: Area[] = [];
+  /** Alle Gebiete, beliebteste zuerst – für „Dein Überblick“ (#379). */
+  popularAreas: Area[] = [];
   upcomingAppointments: HomeAppointment[] = [];
 
   areaCount = 0;
@@ -108,7 +111,8 @@ export class HomePageComponent implements OnInit {
       this.areaCount = areas.length;
       this.routeCount = routeCount;
       this.userCount = users.length;
-      this.featuredAreas = this.getFeaturedAreas(areas);
+      this.popularAreas = this.sortByPopularity(areas);
+      this.featuredAreas = this.popularAreas.slice(0, 3);
       this.loadUpcomingAppointments();
     });
   }
@@ -133,7 +137,8 @@ export class HomePageComponent implements OnInit {
     });
   }
 
-  private getFeaturedAreas(areas: Area[]): Area[] {
+  /** Meiste Besucher heute zuerst, dann Termine heute, dann die neuesten Gebiete. */
+  private sortByPopularity(areas: Area[]): Area[] {
     return [...areas]
       .sort((a, b) => {
         const visitorDifference = (b.todayVisitors ?? 0) - (a.todayVisitors ?? 0);
@@ -147,7 +152,6 @@ export class HomePageComponent implements OnInit {
         }
 
         return (b.createdAtUtc ?? '').localeCompare(a.createdAtUtc ?? '');
-      })
-      .slice(0, 3);
+      });
   }
 }
