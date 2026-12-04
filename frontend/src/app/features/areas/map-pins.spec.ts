@@ -1,4 +1,4 @@
-import { overlapOffsets, pinLook, pinSvg, RISK_COLOR } from './map-pins';
+import { overlapOffsets, pinLook, pinSvg, RISK_COLOR, showAllLabels } from './map-pins';
 
 describe('Karten-Pins (#380)', () => {
   it('verschiebt nur Gebiete mit gleichen Koordinaten seitlich, symmetrisch', () => {
@@ -26,5 +26,11 @@ describe('Karten-Pins (#380)', () => {
     expect(closed.closed).toBeTrue();
     expect(pinSvg(closed)).toContain('M9.5 9.5l7 7');
     expect(pinSvg(pinLook('maybe', false, false))).toContain(RISK_COLOR.maybe);
+  });
+
+  it('zeigt Namen dauerhaft nur bei wenigen Pins oder genug Zoom (#385)', () => {
+    expect(showAllLabels(8, 3)).toBeTrue();
+    expect(showAllLabels(8, 25)).toBeFalse();
+    expect(showAllLabels(11, 25)).toBeTrue();
   });
 });
