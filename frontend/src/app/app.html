@@ -7,13 +7,40 @@
 <footer class="app-footer">
   <div class="app-footer-inner">
     <span class="app-footer-brand">Climb<em>Connect</em></span>
-    <div class="app-footer-meta">
-      <span>Kletter-Community Oberösterreich</span>
-      <span>© {{ currentYear }} · Diplomarbeit HTBLA Leonding · Fotos: Unsplash</span>
-      <nav class="app-footer-links" aria-label="Rechtliches">
+
+    <!-- Link-Spalten (Robins Wunsch 04.12.2026); „bald“ = Platzhalter für später -->
+    <div class="app-footer-cols">
+      <nav aria-label="Entdecken">
+        <h2>Entdecken</h2>
+        <a routerLink="/areas">Klettergebiete</a>
+        <a routerLink="/areas" [queryParams]="{ ansicht: 'karte' }">Karte &amp; Wetter</a>
+        <a routerLink="/routes">Routen suchen</a>
+        <a routerLink="/appointments">Sessions</a>
+      </nav>
+      <nav aria-label="Mitmachen">
+        <h2>Mitmachen</h2>
+        <a routerLink="/register">Kostenlos registrieren</a>
+        <a routerLink="/logbook">Mein Logbuch</a>
+        <a routerLink="/appointments">Session planen</a>
+        <span class="soon">Gebiet vorschlagen <small>bald</small></span>
+      </nav>
+      <nav aria-label="Über ClimbConnect">
+        <h2>Über uns</h2>
+        <span class="soon">Das Team <small>bald</small></span>
+        <span class="soon">Instagram <small>bald</small></span>
+        <span class="soon">Kontakt &amp; Presse <small>bald</small></span>
         <a routerLink="/impressum">Impressum</a>
         <a routerLink="/datenschutz">Datenschutz</a>
       </nav>
+      <div class="app-footer-note">
+        <h2>Sicher klettern</h2>
+        <p>Infos zu Gebieten ohne Gewähr – Sperren, Zustiege und Fels können sich ändern. Achte auf Hinweise vor Ort.</p>
+      </div>
+    </div>
+
+    <div class="app-footer-meta">
+      <span>Kletter-Community Oberösterreich</span>
+      <span>© {{ currentYear }} · Diplomarbeit HTBLA Leonding · Fotos: Unsplash · Karte: © OpenStreetMap · Wetter: Open-Meteo</span>
     </div>
   </div>
 </footer>

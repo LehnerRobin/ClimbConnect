@@ -10,6 +10,7 @@ import { HomeCommunityComponent } from './home-community.component';
 import { areaImage, showAreaFallbackPhoto } from '../../shared/design-utils';
 import { DudesComponent } from '../../shared/dudes.component';
 import { HomeDashboardComponent } from './home-dashboard.component';
+import { popularAreas } from './popular-areas';
 
 interface HomeAppointment extends Appointment {
   areaId: number;
@@ -112,7 +113,8 @@ export class HomePageComponent implements OnInit {
       this.routeCount = routeCount;
       this.userCount = users.length;
       this.popularAreas = this.sortByPopularity(areas);
-      this.featuredAreas = this.popularAreas.slice(0, 3);
+      // „Beliebte Klettergebiete“: Dörnbach vorerst zuerst, dann nach Aktivität (popular-areas.ts)
+      this.featuredAreas = popularAreas(areas, 3);
       this.loadUpcomingAppointments();
     });
   }

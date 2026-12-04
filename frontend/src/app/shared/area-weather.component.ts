@@ -49,19 +49,22 @@ import { DailyWeather, RISK_TEXT, WeatherForecast, WeatherService, dayLabel, rai
     }
   `,
   styles: [`
-    .weather { display: grid; gap: 14px; }
+    /* Alles im Kasten richtet sich nach der Breite des Kastens (Container Queries, cqi = 1 % der Breite) */
+    :host { display: block; container-type: inline-size; }
+    .weather { display: grid; gap: clamp(8px, 3cqi, 14px); }
     .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
     .now { display: flex; align-items: center; gap: 10px; }
-    .now-icon { font-size: 34px; line-height: 1; }
-    .now-temp { font-size: 32px; font-weight: 700; }
-    .now-text { font-size: 14px; line-height: 1.3; }
+    .now-icon { font-size: clamp(24px, 7cqi, 34px); line-height: 1; }
+    .now-temp { font-size: clamp(22px, 6.5cqi, 32px); font-weight: 700; }
+    .now-text { font-size: clamp(12px, 3cqi, 14px); line-height: 1.3; }
     .now-text small { color: var(--ink-500, #756C53); }
-    /* Umbrechen statt seitlich scrollen – die Seitenspalte ist schmal */
-    .days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
+    /* 7 Tage immer in einer Reihe – die Kästchen werden mit dem Kasten kleiner statt umzubrechen */
+    .days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 1cqi, 6px); }
     .day {
-      display: grid; justify-items: center; gap: 4px; padding: 10px 4px;
-      border-radius: 12px; background: var(--paper-50, #F6F2EA); border: 2px solid transparent;
-      font-size: 13px; text-align: center;
+      display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0;
+      padding: clamp(6px, 1.6cqi, 10px) 2px;
+      border-radius: clamp(8px, 2cqi, 12px); background: var(--paper-50, #F6F2EA); border: 2px solid transparent;
+      font-size: clamp(10.5px, 2.3cqi, 13px); text-align: center;
     }
     .day.dry   { border-color: var(--pine-500, #3E6B49); background: var(--pine-100, #DCE8DA); }
     .day.maybe { border-color: #D98A1E; background: #FBEBD3; }
@@ -73,7 +76,16 @@ import { DailyWeather, RISK_TEXT, WeatherForecast, WeatherService, dayLabel, rai
     .key.maybe::before { border-color: #D98A1E; background: #FBEBD3; }
     .key.rain::before  { border-color: #B3261E; background: #F6DAD7; }
     .day-name { font-weight: 700; }
-    .day-icon { font-size: 24px; line-height: 1; }
+    .day-icon { font-size: clamp(16px, 4.5cqi, 24px); line-height: 1; }
+    .day-temp, .day-rain { white-space: nowrap; }
+    /* Schmaler Kasten: Details weglassen, damit nichts überläuft */
+    @container (max-width: 520px) {
+      .day-wind, .day-rain small { display: none; }
+    }
+    @container (max-width: 360px) {
+      .day-rain { display: none; }
+      .day-temp { display: grid; }
+    }
     .day-rain small { display: block; color: var(--ink-500, #756C53); }
     .day-wind { color: var(--ink-500, #756C53); }
     .note { margin: 0; font-size: 12px; color: var(--ink-500, #756C53); }

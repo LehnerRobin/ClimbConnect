@@ -75,7 +75,7 @@ import {
                   }
                 </ul>
               } @else if (weekendChecked) {
-                <p class="hint">Am Wochenende sieht's in deinen Gebieten nass aus.</p>
+                <p class="hint">Am Wochenende ist es in deinen Gebieten nass oder zu kalt.</p>
               } @else {
                 <p class="hint">Für deine Gebiete gibt's noch keine Wettervorhersage.</p>
               }
@@ -134,17 +134,17 @@ import {
   styles: [`
     .dash { display: grid; gap: 20px; margin-bottom: 56px; }
     .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
-    .dash-card { display: grid; gap: 10px; align-content: start; }
+    .dash-card { display: grid; gap: 10px; align-content: start; container-type: inline-size; min-width: 0; }
     .dash-card h3 a, .list a { color: inherit; text-decoration: none; }
     .dash-card h3 a:hover { text-decoration: underline; }
     .meta, .hint, .dash-empty { margin: 0; color: var(--ink-500, #756C53); font-size: 14px; }
-    .weather { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 12px; border-radius: 12px; border: 2px solid; font-size: 14px; }
-    .w-icon { font-size: 24px; }
+    .weather { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 12px; border-radius: 12px; border: 2px solid; font-size: clamp(12.5px, 4.5cqi, 14px); }
+    .w-icon { font-size: clamp(18px, 8cqi, 24px); }
     .dry   { border-color: var(--pine-500, #3E6B49); background: var(--pine-100, #DCE8DA); }
     .maybe { border-color: #D98A1E; background: #FBEBD3; }
     .rain  { border-color: #B3261E; background: #F6DAD7; }
     .weekend, .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-    .wk { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 12px; border: 2px solid; color: inherit; text-decoration: none; font-size: 14px; }
+    .wk { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; padding: 8px 12px; border-radius: 12px; border: 2px solid; color: inherit; text-decoration: none; font-size: clamp(12.5px, 4.5cqi, 14px); }
     .wk-name { font-weight: 700; }
     .wk-days { display: flex; gap: 10px; white-space: nowrap; }
     .star { color: var(--amber-600, #C77A1F); }
