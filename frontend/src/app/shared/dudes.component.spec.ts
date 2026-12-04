@@ -1,4 +1,5 @@
-import { dudesLabel, isFullyBooked, needsDudes } from './dudes.component';
+import { TestBed } from '@angular/core/testing';
+import { DudesComponent, dudesLabel, dudesStatus, isFullyBooked, missingDudes, needsDudes } from './dudes.component';
 
 describe('dudesLabel', () => {
   it('zeigt angemeldet / Maximum', () => {
@@ -40,5 +41,36 @@ describe('needsDudes', () => {
   it('nimmt ohne Minimum den Standard 2', () => {
     expect(needsDudes(1, null)).toBeTrue();
     expect(needsDudes(2, undefined)).toBeFalse();
+  });
+});
+
+describe('Terminstatus (#355)', () => {
+  it('zählt, wie viele Leute noch fehlen', () => {
+    expect(missingDudes(1, 4)).toBe(3);
+    expect(missingDudes(5, 4)).toBe(0);
+    expect(missingDudes(0, null)).toBe(2);
+  });
+
+  it('formuliert den Status', () => {
+    expect(dudesStatus(3, 4)).toBe('noch 1 fehlt');
+    expect(dudesStatus(1, 4)).toBe('noch 3 fehlen');
+    expect(dudesStatus(4, 4)).toBe('findet statt');
+  });
+
+  function render(count: number, min: number, past = false): string {
+    const fixture = TestBed.createComponent(DudesComponent);
+    fixture.componentRef.setInput('count', count);
+    fixture.componentRef.setInput('min', min);
+    fixture.componentRef.setInput('past', past);
+    fixture.detectChanges();
+    return (fixture.nativeElement as HTMLElement).textContent ?? '';
+  }
+
+  it('zeigt „findet statt“ oder „noch X fehlen“, bei vergangenen Terminen nichts', () => {
+    expect(render(1, 3)).toContain('noch 2 fehlen');
+    expect(render(3, 3)).toContain('findet statt');
+    const past = render(1, 3, true);
+    expect(past).not.toContain('fehlen');
+    expect(past).not.toContain('findet statt');
   });
 });
