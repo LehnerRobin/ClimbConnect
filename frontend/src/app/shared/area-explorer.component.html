@@ -1,0 +1,190 @@
+<div class="explorer" [class.is-inside]="phase !== 'overview'" [class.is-editing]="editing">
+
+  <div #frame class="frame" [style.aspect-ratio]="ratio" [style.width]="frameWidth"
+       [class.walk-in]="walking === 'in'" [class.walk-out]="walking === 'out'"
+       [class.walk-left]="walking === 'left'" [class.walk-right]="walking === 'right'"
+       role="region" [attr.aria-label]="'Gebiets-Explorer ' + areaName">
+
+    <!-- Bühne: Foto + Sektorflächen, wird von der „Kamera“ verschoben und vergrößert -->
+    <div class="bob">
+      <div class="stage" [style.transform]="stageTransform" (click)="addPoint($event)">
+        <img [src]="imageUrl" alt="" draggable="false" #img (load)="onImageLoad(img)" (error)="imageError.emit($event)">
+
+        <svg class="shapes" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="false">
+          <defs>
+            <mask [attr.id]="uid + '-mask'" maskContentUnits="userSpaceOnUse">
+              <rect x="0" y="0" width="1" height="1" fill="white" />
+              @if (!editing && (phase !== 'overview' || hovered !== null)) {
+                <polygon [attr.points]="polygonPoints(areas[phase === 'overview' ? hovered! : current])" fill="black" />
+              }
+            </mask>
+          </defs>
+
+          <!-- Rest abdunkeln, der gewählte Sektor bleibt hell -->
+          <rect class="dim" x="0" y="0" width="1" height="1" [attr.mask]="'url(#' + uid + '-mask)'"
+                [class.on]="!editing && (phase !== 'overview' || hovered !== null)" />
+
+          @if (!editing) {
+            @for (shape of areas; track $index; let i = $index) {
+              <polygon class="sector-shape" [attr.points]="polygonPoints(shape)"
+                       [attr.data-sector]="i"
+                       [class.active]="(phase === 'overview' && hovered === i) || (phase !== 'overview' && current === i)"
+                       [attr.tabindex]="phase === 'overview' ? 0 : -1"
+                       role="button"
+                       [attr.aria-label]="'Sektor ' + sectors[i].name + ' – ' + summary(sectors[i]) + '. Enter zum Hineingehen.'"
+                       (mouseenter)="hover(i)" (mouseleave)="hover(null)"
+                       (focus)="hover(i)" (blur)="hover(null)"
+                       (click)="enter(i); $event.stopPropagation()"
+                       (keydown)="onSectorKey($event, i)" />
+            }
+          } @else {
+            @for (shape of areas; track $index; let i = $index) {
+              @if (i !== editIndex) {
+                <polygon class="edit-other" [attr.points]="polygonPoints(shape)" />
+              }
+            }
+            @if (draft.length > 0) {
+              <polygon class="edit-draft" [attr.points]="polygonPoints(draft)" />
+            }
+          }
+        </svg>
+
+        @if (editing) {
+          @for (p of draft; track $index) {
+            <span class="edit-dot" [style.left.%]="p[0] * 100" [style.top.%]="p[1] * 100"></span>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- Namensschilder in der Übersicht (auch zum Antippen am Handy) -->
+    @if (phase === 'overview' && !editing) {
+      @for (pin of pins; track $index; let i = $index) {
+        <button type="button" class="pin" tabindex="-1" aria-hidden="true"
+                [class.active]="hovered === i"
+                [style.left.%]="pin[0] * 100" [style.top.%]="pin[1] * 100"
+                (mouseenter)="hover(i)" (mouseleave)="hover(null)" (click)="enter(i)">
+          <span class="pin-num">{{ i + 1 }}</span>
+          <span class="pin-name">{{ sectors[i].name }}</span>
+          @if (hovered === i) {
+            <span class="pin-info">{{ summary(sectors[i]) }}</span>
+          }
+        </button>
+      }
+      <p class="hint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5m0-1a1.5 1.5 0 0 1 3 0v2m0-1a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4 15a1.5 1.5 0 0 1 2.5-1.7L9 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Sektor antippen und hineingehen
+      </p>
+    }
+
+    <!-- Im Sektor: Wandfoto mit Topo-Linien, falls es eines gibt -->
+    @if (phase === 'inside' && currentSector; as sector) {
+      @if (sector.topos.length > 0) {
+        @for (s of [sector]; track s.id) {
+          <div class="topo-layer" [class.from-left]="walking === 'left'" [class.from-right]="walking === 'right'">
+            <app-topo-viewer [topos]="s.topos" [scale]="scale" [grades]="grades"
+                             [highlightedRouteId]="highlightedRouteId" />
+          </div>
+        }
+      }
+    }
+
+    <!-- HUD -->
+    <div class="hud-top">
+      <div class="hud-title">
+        @if (phase === 'overview') {
+          <span class="hud-eyebrow">{{ editing ? 'Flächen einzeichnen' : 'Gebiet erkunden' }}</span>
+          <strong>{{ editing ? sectors[editIndex].name : areaName }}</strong>
+        } @else {
+          <span class="hud-eyebrow">Sektor {{ current + 1 }} von {{ sectors.length }}</span>
+          <strong>{{ currentSector?.name }}</strong>
+        }
+      </div>
+      @if (phase !== 'overview') {
+        <button type="button" class="hud-btn" (click)="leave()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M4 12l5-5M4 12l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Übersicht
+        </button>
+      } @else if (canEdit && !editing) {
+        <button type="button" class="hud-btn" (click)="startEditing()">Flächen bearbeiten</button>
+      }
+    </div>
+
+    @if (phase === 'inside') {
+      @if (hasLeft) {
+        <button type="button" class="walk-btn left" (click)="go(-1)"
+                [attr.aria-label]="'Nach links zu ' + sectors[current - 1].name">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>{{ sectors[current - 1].name }}</span>
+        </button>
+      }
+      @if (hasRight) {
+        <button type="button" class="walk-btn right" (click)="go(1)"
+                [attr.aria-label]="'Nach rechts zu ' + sectors[current + 1].name">
+          <span>{{ sectors[current + 1].name }}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      }
+    }
+  </div>
+
+  <!-- Routen des Sektors -->
+  @if (phase === 'inside' && currentSector; as sector) {
+    @for (s of [sector]; track s.id) {
+      <aside class="route-panel" [class.from-left]="walking === 'left'" [class.from-right]="walking === 'right'"
+             aria-live="polite" [attr.aria-label]="'Routen im Sektor ' + s.name">
+        <p class="panel-eyebrow">{{ summary(s) }}</p>
+        <h3 class="panel-title">{{ s.name }}</h3>
+        @if (s.description) {
+          <p class="panel-desc">{{ s.description }}</p>
+        }
+        @if (s.routes.length > 0) {
+          <ol class="panel-routes">
+            @for (route of s.routes; track route.id; let ri = $index) {
+              <li>
+                <a [routerLink]="['/routes', route.id]"
+                   (mouseenter)="highlightedRouteId = route.hasTopoLine ? route.id : null"
+                   (mouseleave)="highlightedRouteId = null"
+                   (focus)="highlightedRouteId = route.hasTopoLine ? route.id : null"
+                   (blur)="highlightedRouteId = null">
+                  <span class="r-num">{{ ri + 1 }}</span>
+                  <span class="r-name">{{ route.name }}</span>
+                  @if (route.grade) {
+                    <span class="r-grade cc-grade" [ngClass]="gradeClass(route.grade)">{{ route.grade }}</span>
+                  }
+                </a>
+              </li>
+            }
+          </ol>
+        } @else if (!s.loadingRoutes) {
+          <p class="panel-empty">Die Routen für diesen Sektor werden gerade eingepflegt.</p>
+        }
+      </aside>
+    }
+  }
+
+  <!-- Admin: Bearbeiten -->
+  @if (editing) {
+    <div class="edit-bar">
+      <div class="edit-sectors" role="group" aria-label="Sektor wählen">
+        @for (s of sectors; track s.id; let i = $index) {
+          <button type="button" class="edit-chip" [class.on]="i === editIndex" (click)="selectForEdit(i)">
+            {{ i + 1 }}. {{ s.name }}@if (s.overview) { ✓ }
+          </button>
+        }
+      </div>
+      <p class="edit-help">Ins Foto klicken setzt Eckpunkte der Fläche von <strong>{{ sectors[editIndex].name }}</strong> (mindestens 3).</p>
+      <div class="edit-actions">
+        <button type="button" class="cc-btn-outline cc-btn-sm" (click)="move(-1)" [disabled]="saving || editIndex === 0">← weiter links</button>
+        <button type="button" class="cc-btn-outline cc-btn-sm" (click)="move(1)" [disabled]="saving || editIndex === sectors.length - 1">weiter rechts →</button>
+        <button type="button" class="cc-btn-outline cc-btn-sm" (click)="undoPoint()" [disabled]="draft.length === 0">Punkt zurück</button>
+        <button type="button" class="cc-btn-outline cc-btn-sm" (click)="saveArea(true)" [disabled]="saving || !sectors[editIndex].overview">Fläche löschen</button>
+        <button type="button" class="cc-btn cc-btn-sm" (click)="saveArea()" [disabled]="saving || draft.length < 3">Fläche speichern</button>
+        <button type="button" class="cc-btn-outline cc-btn-sm" (click)="stopEditing()">Fertig</button>
+      </div>
+      @if (editMessage) {
+        <p class="edit-msg" role="status">{{ editMessage }}</p>
+      }
+    </div>
+  }
+</div>

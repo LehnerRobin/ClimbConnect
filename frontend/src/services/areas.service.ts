@@ -57,6 +57,10 @@ export interface Sector {
   id: number;
   name: string;
   description?: string | null;
+  /** Reihenfolge von links nach rechts (#370). */
+  position?: number;
+  /** Fläche auf dem Gebietsfoto, Punkte [x, y] relativ zum Foto (0–1); null = automatisch (#370). */
+  overview?: number[][] | null;
 }
 
 export interface ClimbingRoute {
@@ -288,6 +292,14 @@ export class AreasService {
 
   getSectorsByArea(areaId: number): Observable<Sector[]> {
     return this.http.get<Sector[]>(`${this.apiUrl}/areas/${areaId}/sectors`);
+  }
+
+  /**
+   * Gebiets-Explorer (#370, nur Admin): Fläche eines Sektors auf dem Gebietsfoto und seine
+   * Position von links nach rechts. points = null löscht die Fläche.
+   */
+  setSectorOverview(sectorId: number, points: number[][] | null, position?: number): Observable<Sector> {
+    return this.http.put<Sector>(`${this.apiUrl}/sectors/${sectorId}/overview`, { points, position: position ?? null });
   }
 
   getAppointmentsByArea(areaId: number, all = false): Observable<Appointment[]> {

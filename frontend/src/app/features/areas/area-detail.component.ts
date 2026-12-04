@@ -18,9 +18,10 @@ import { PinnwandComponent } from '../pinnwand/pinnwand.component';
 import { PageBandComponent } from '../../shared/page-band.component';
 import { DudesComponent } from '../../shared/dudes.component';
 import { SafetyReportsComponent } from '../../shared/safety-reports.component';
-import { areaImage, gradeClass } from '../../shared/design-utils';
+import { areaImage, gradeClass, showAreaFallbackPhoto } from '../../shared/design-utils';
 import { RouteBadgesComponent } from '../../shared/route-badges.component';
 import { TopoViewerComponent } from '../../shared/topo-viewer.component';
+import { AreaExplorerComponent } from '../../shared/area-explorer.component';
 import { TopoImage, TopoService } from '../../../services/topo.service';
 import { Grade, GradeService } from '../../../services/grade.service';
 
@@ -32,12 +33,14 @@ interface SectorWithRoutes extends Sector {
   topos: TopoImage[];
   /** Route, über der in der Liste gerade die Maus oder der Fokus ist – wird im Topo hervorgehoben. */
   highlightedRouteId: number | null;
+  /** Routen wurden schon geladen (auch wenn es keine gibt) – nicht nochmal laden. */
+  routesLoaded?: boolean;
 }
 
 @Component({
   selector: 'app-area-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, PinnwandComponent, PageBandComponent, DudesComponent, SafetyReportsComponent, RouteBadgesComponent, TopoViewerComponent, AreaWeatherComponent, MonthCalendarComponent],
+  imports: [CommonModule, RouterLink, FormsModule, PinnwandComponent, PageBandComponent, DudesComponent, SafetyReportsComponent, RouteBadgesComponent, TopoViewerComponent, AreaWeatherComponent, MonthCalendarComponent, AreaExplorerComponent],
   templateUrl: './area-detail.component.html',
   styleUrl: './area-detail.component.css'
 })
@@ -55,6 +58,7 @@ export class AreaDetailComponent implements OnInit {
 
   /** Gemeinsamer Bild-Helfer aus design-utils, damit das Template ihn aufrufen kann. */
   readonly areaImage = areaImage;
+  readonly showAreaFallbackPhoto = showAreaFallbackPhoto;
 
   area?: Area;
   /** Ausgefüllte Gebietsinfos (#349). */
@@ -140,7 +144,8 @@ export class AreaDetailComponent implements OnInit {
           loadingRoutes: false,
           routes: [],
           topos: [],
-          highlightedRouteId: null
+          highlightedRouteId: null,
+          routesLoaded: false
         }));
         this.scrollToFragment();
       },
@@ -169,7 +174,19 @@ export class AreaDetailComponent implements OnInit {
   toggleSector(sector: SectorWithRoutes): void {
     sector.expanded = !sector.expanded;
 
-    if (sector.expanded && sector.routes.length === 0) {
+    if (sector.expanded && sector.routes.length === 0 && !sector.routesLoaded && !sector.loadingRoutes) {
+      this.loadRoutesForSector(sector);
+    }
+  }
+
+  /** Admins dürfen im Gebiets-Explorer Sektorflächen einzeichnen (#370). */
+  get isAdmin(): boolean {
+    return this.authService.hasRole('admin');
+  }
+
+  /** Der Gebiets-Explorer braucht die Routen eines Sektors – nur einmal laden (#370). */
+  ensureRoutes(sector: SectorWithRoutes): void {
+    if (!sector.loadingRoutes && sector.routes.length === 0 && !sector.routesLoaded) {
       this.loadRoutesForSector(sector);
     }
   }
@@ -181,6 +198,7 @@ export class AreaDetailComponent implements OnInit {
       next: (routes) => {
         sector.routes = routes;
         sector.loadingRoutes = false;
+        sector.routesLoaded = true;
       },
       error: () => { sector.loadingRoutes = false; }
     });

@@ -1,0 +1,391 @@
+/* Gebiets-Explorer (#370) – Foto als Bühne, „Kamera“ per CSS-transform */
+
+:host { display: block; }
+
+.explorer {
+  position: relative;
+  display: grid;
+  gap: 14px;
+}
+
+/* Rahmen: zeigt einen Ausschnitt der Bühne */
+.frame {
+  position: relative;
+  overflow: hidden;
+  margin-inline: auto;
+  border-radius: var(--radius-xl);
+  background: var(--ink-950);
+  box-shadow: var(--shadow-lg);
+  perspective: 1400px;
+  isolation: isolate;
+}
+
+/* Extra-Ebene nur für das „Gehen“ (Wippen, Drehen um die Ecke) – getrennt von der Kamera */
+.bob {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transition: transform 900ms cubic-bezier(0.65, 0, 0.25, 1);
+  will-change: transform;
+}
+
+.explorer:not(.is-inside) .stage { transition-duration: 450ms; }
+
+.stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+
+.shapes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dim {
+  fill: rgb(10 9 6 / 0);
+  transition: fill 350ms ease;
+  pointer-events: none;
+}
+.dim.on { fill: rgb(10 9 6 / 0.55); }
+
+.sector-shape {
+  fill: rgb(255 255 255 / 0);
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill 250ms ease, stroke 250ms ease;
+  outline: none;
+}
+.sector-shape:hover,
+.sector-shape.active {
+  fill: rgb(255 255 255 / 0.06);
+  stroke: var(--amber-200);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+.sector-shape:focus-visible {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.is-inside .sector-shape { pointer-events: none; }
+.is-inside .sector-shape.active { fill: none; stroke: rgb(255 255 255 / 0.25); }
+
+/* Namensschilder */
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 44%;
+  padding: 5px 11px 5px 5px;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: var(--radius-pill);
+  background: rgb(23 21 15 / 0.55);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font: 600 0.82rem/1.2 var(--font-body);
+  cursor: pointer;
+  transition: transform 250ms ease, background 250ms ease;
+  z-index: 2;
+}
+.pin.active {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: rgb(23 21 15 / 0.8);
+  border-color: var(--amber-200);
+}
+.pin-num {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--amber-500);
+  font-size: 0.75rem;
+}
+.pin-info {
+  flex-basis: 100%;
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--amber-100);
+  text-align: center;
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgb(23 21 15 / 0.55);
+  color: rgb(255 255 255 / 0.88);
+  font: 500 0.8rem var(--font-body);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 2;
+}
+.hint svg { width: 16px; height: 16px; }
+
+/* HUD oben */
+.hud-top {
+  position: absolute;
+  inset: 12px 12px auto 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 3;
+}
+.hud-title {
+  display: grid;
+  padding: 7px 13px;
+  border-radius: var(--radius-md);
+  background: rgb(23 21 15 / 0.55);
+  backdrop-filter: blur(6px);
+  color: #fff;
+}
+.hud-title strong { font: 600 1.05rem/1.2 var(--font-display); }
+.hud-eyebrow {
+  font: 700 0.66rem/1.4 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber-200);
+}
+.hud-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: var(--radius-pill);
+  background: rgb(23 21 15 / 0.6);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font: 600 0.85rem var(--font-body);
+  cursor: pointer;
+}
+.hud-btn:hover { background: rgb(23 21 15 / 0.85); }
+.hud-btn svg { width: 16px; height: 16px; }
+
+/* Pfeile zum Nachbarsektor */
+.walk-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 34%;
+  padding: 10px 12px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: var(--radius-pill);
+  background: rgb(23 21 15 / 0.55);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font: 600 0.85rem var(--font-body);
+  cursor: pointer;
+  z-index: 3;
+  transition: background 200ms ease, transform 200ms ease;
+}
+.walk-btn.left { left: 12px; }
+.walk-btn.right { right: 12px; }
+.walk-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.walk-btn svg { width: 20px; height: 20px; flex: none; }
+.walk-btn:hover { background: rgb(23 21 15 / 0.85); }
+.walk-btn.left:hover { transform: translateY(-50%) translateX(-3px); }
+.walk-btn.right:hover { transform: translateY(-50%) translateX(3px); }
+
+/* Wandfoto mit Topo-Linien im Sektor */
+.topo-layer {
+  position: absolute;
+  inset: 64px 70px 16px;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  animation: topo-in 500ms ease both;
+}
+.topo-layer app-topo-viewer {
+  width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.topo-layer.from-right { animation-name: corner-from-right; animation-duration: 900ms; }
+.topo-layer.from-left  { animation-name: corner-from-left;  animation-duration: 900ms; }
+
+/* Routenliste */
+.route-panel {
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--paper-0);
+  box-shadow: var(--shadow-md);
+  animation: topo-in 400ms ease both;
+}
+.route-panel.from-right { animation-name: panel-from-right; }
+.route-panel.from-left  { animation-name: panel-from-left; }
+.panel-eyebrow {
+  margin: 0;
+  font: 700 0.7rem var(--font-body);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--amber-600);
+}
+.panel-title { margin: 2px 0 6px; font: 600 1.3rem var(--font-display); }
+.panel-desc { margin: 0 0 10px; color: var(--ink-600); font-size: 0.9rem; }
+.panel-empty { margin: 0; color: var(--ink-500); }
+.panel-routes { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.panel-routes a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+.panel-routes a:hover, .panel-routes a:focus-visible { background: var(--paper-50); }
+.r-num { width: 22px; color: var(--ink-400); font-weight: 600; font-size: 0.85rem; }
+.r-name { flex: 1; font-weight: 600; }
+
+/* Breite Bildschirme: Routen als Karte im Bild rechts */
+@media (min-width: 900px) {
+  .is-inside .route-panel {
+    position: absolute;
+    top: 64px;
+    right: 66px;
+    width: 290px;
+    max-height: calc(100% - 90px);
+    overflow: auto;
+    z-index: 3;
+    background: rgb(255 255 255 / 0.94);
+    backdrop-filter: blur(8px);
+  }
+  .topo-layer { right: 380px; }
+  .route-panel { max-height: 60vh; }
+}
+
+/* ── „Gehen“: Kamerafahrt mit leichtem Wippen, um die Ecke drehen ── */
+.walk-in .bob    { animation: step-in 900ms ease-in-out; }
+.walk-out .bob   { animation: step-out 450ms ease-in-out; }
+.walk-right .bob { animation: turn-right 900ms ease-in-out; }
+.walk-left .bob  { animation: turn-left 900ms ease-in-out; }
+
+@keyframes step-in {
+  0%, 100% { transform: none; }
+  20% { transform: translateY(-5px); }
+  40% { transform: translateY(1px); }
+  60% { transform: translateY(-5px); }
+  80% { transform: translateY(1px); }
+}
+@keyframes step-out {
+  0%, 100% { transform: none; }
+  50% { transform: translateY(4px) scale(0.99); }
+}
+@keyframes turn-right {
+  0%, 100% { transform: none; }
+  25% { transform: rotateY(-7deg) translateY(-5px); }
+  50% { transform: rotateY(-10deg) translateY(1px); }
+  75% { transform: rotateY(-4deg) translateY(-5px); }
+}
+@keyframes turn-left {
+  0%, 100% { transform: none; }
+  25% { transform: rotateY(7deg) translateY(-5px); }
+  50% { transform: rotateY(10deg) translateY(1px); }
+  75% { transform: rotateY(4deg) translateY(-5px); }
+}
+@keyframes topo-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes corner-from-right {
+  0%   { opacity: 0; transform: perspective(1200px) translateX(60px) rotateY(-22deg); }
+  45%  { opacity: 0; transform: perspective(1200px) translateX(60px) rotateY(-22deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes corner-from-left {
+  0%   { opacity: 0; transform: perspective(1200px) translateX(-60px) rotateY(22deg); }
+  45%  { opacity: 0; transform: perspective(1200px) translateX(-60px) rotateY(22deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes panel-from-right {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes panel-from-left {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Admin: Flächen einzeichnen ── */
+.is-editing .stage { cursor: crosshair; }
+.edit-other { fill: rgb(255 255 255 / 0.08); stroke: rgb(255 255 255 / 0.5); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.edit-draft { fill: rgb(234 201 147 / 0.25); stroke: var(--amber-200); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.edit-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--amber-500);
+  pointer-events: none;
+}
+.edit-bar {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--paper-50);
+  border: 1px dashed var(--paper-300);
+}
+.edit-sectors, .edit-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.edit-chip {
+  padding: 5px 11px;
+  border: 1px solid var(--paper-300);
+  border-radius: var(--radius-pill);
+  background: var(--paper-0);
+  font: 600 0.82rem var(--font-body);
+  cursor: pointer;
+}
+.edit-chip.on { background: var(--ink-900); border-color: var(--ink-900); color: #fff; }
+.edit-help, .edit-msg { margin: 0; font-size: 0.88rem; color: var(--ink-600); }
+
+/* Handy: kleinere Bedienelemente */
+@media (max-width: 600px) {
+  .frame { border-radius: var(--radius-lg); }
+  .walk-btn span { display: none; }
+  .walk-btn { padding: 10px; }
+  .topo-layer { inset: 58px 52px 10px; }
+  .pin-name { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hint { font-size: 0.72rem; }
+}
+
+/* Wer weniger Bewegung eingestellt hat: keine Fahrten, kein Wippen */
+@media (prefers-reduced-motion: reduce) {
+  .stage, .dim, .pin, .walk-btn { transition: none; }
+  .bob, .topo-layer, .route-panel { animation: none !important; }
+}
