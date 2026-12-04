@@ -1,6 +1,7 @@
 import { FavoritesService } from '../../../services/favorites.service';
 import { AreaWeatherComponent } from '../../shared/area-weather.component';
 import { areaInfoRows } from '../../shared/area-infos';
+import { appleMapsDirections, googleMapsDirections, isAppleDevice } from '../../shared/navigation-links';
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -54,6 +55,10 @@ export class AreaDetailComponent implements OnInit {
   area?: Area;
   /** Ausgefüllte Gebietsinfos (#349). */
   readonly infoRows = areaInfoRows;
+  /** Navigation (#351): auf Apple-Geräten Apple Karten zuerst, sonst Google Maps. */
+  readonly appleFirst = isAppleDevice();
+  readonly googleMaps = googleMapsDirections;
+  readonly appleMaps = appleMapsDirections;
   sectors: SectorWithRoutes[] = [];
   appointments: Appointment[] = [];
 
