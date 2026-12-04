@@ -52,6 +52,27 @@ describe('MonthCalendarComponent', () => {
       day3.click();
       expect(selected).toBe('2026-12-03');
     });
+    it('rahmt Tage nach Regenrisiko ein und liest das Wetter vor (#352)', () => {
+      TestBed.configureTestingModule({ imports: [MonthCalendarComponent] });
+      const fixture = TestBed.createComponent(MonthCalendarComponent);
+      fixture.componentRef.setInput('year', 2026);
+      fixture.componentRef.setInput('month', 11);
+      fixture.componentRef.setInput('compact', true);
+      fixture.componentRef.setInput('stats', { '2026-12-05': { people: 3, appointments: 1 } });
+      fixture.componentRef.setInput('weather', { '2026-12-04': 'dry', '2026-12-05': 'maybe', '2026-12-06': 'rain' });
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      const day = (d: number) => el.querySelector<HTMLButtonElement>(`[aria-label^="${d}. Dezember 2026"]`)!;
+      expect(day(4).classList).toContain('rain-dry');
+      expect(day(5).classList).toContain('rain-maybe');
+      expect(day(6).classList).toContain('rain-rain');
+      expect(day(7).className).not.toContain('rain-');
+      expect(day(6).getAttribute('aria-label')).toContain('Regentag');
+      // Kompakt: nur die Zahl, kein "Leute"
+      expect(day(5).textContent).not.toContain('Leute');
+      expect(el.querySelector('.legend')?.textContent).toContain('Regen möglich');
+    });
   });
 
   describe('ariaLabel', () => {
