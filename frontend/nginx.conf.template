@@ -84,6 +84,17 @@ http {
             try_files $uri $uri/ /index.html;
         }
 
+        # Service Worker und Manifest nie lange zwischenspeichern, sonst kommen Updates nicht an (#358)
+        location = /sw.js {
+            add_header Cache-Control "no-cache";
+            add_header Service-Worker-Allowed "/";
+        }
+
+        location = /manifest.webmanifest {
+            default_type application/manifest+json;
+            add_header Cache-Control "no-cache";
+        }
+
         # Static Assets Caching
         location ~* \.(?:ico|css|js|gif|jpe?g|png|woff2?|eot|ttf|svg|map)$ {
             expires 1y;
