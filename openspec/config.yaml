@@ -1,0 +1,40 @@
+schema: spec-driven
+
+context: |
+  Language: German
+  All artifacts must be written in German.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Projekt: ClimbConnect – Diplomarbeit HTL Leonding. Web-App für Seilklettergebiete in Oberösterreich:
+  Gebiete → Sektoren → Routen (mit Topos), Fortschritt/Logbuch, Sessions (Terminplaner), Wetter, Kommentare,
+  Safety-Reports, öffentliche Profile.
+  Team: Robin Lehner (Projektleitung), Mohamed Attia (Ansichten & UI), Faru Hamid (Architektur & komplexe Features).
+
+  Stack:
+  - Backend: .NET 8 Minimal API (C#), EF Core, SQLite, xUnit-Tests (backend/)
+  - Frontend: Angular 20 standalone, Signals, Karma-Tests (frontend/)
+  - Auth: eigenes JWT-Login, Rollen `user` und `admin` (kein Keycloak)
+  - Deployment: Oracle Cloud Always Free, Docker Compose + Caddy (deploy/oracle/), live unter
+    https://climbconnect.duckdns.org – KEINE LeoCloud (Teamentscheidung 04.12.2026)
+  - CI: GitHub Actions (Backend + Frontend Build und Tests bei jedem Push/PR)
+
+  Fachliche Regeln:
+  - Grade intern französische Skala; Ausgabe je nach Benutzereinstellung französisch, UIAA oder amerikanisch
+    (zentrale Tabelle GradeConversionService, GET /api/grades)
+  - Nur Admins legen Gebiete, Sektoren und Routen an; User lesen, tragen Fortschritt ein, kommentieren,
+    erstellen Sessions und treten bei
+  - Keine Inhalte (Routenlisten, Topos, Fotos) aus urheberrechtlich geschützten Führern/Websites kopieren
+
+  Arbeitsweise:
+  - Jede Änderung: GitHub-Issue (User Story „Als … möchte ich …, damit …“) → OpenSpec-Change → Review durch
+    das Team → Umsetzung auf Feature-Branch → Pull Request → Merge durch Robin → archivieren
+  - Kommentare im Code auf Deutsch, XML-Doku (///) bei public C#-Methoden
+  - Neue Logik immer mit Tests
+
+rules:
+  proposal:
+    - Auf das zugehörige GitHub-Issue verweisen (z. B. „Issue #396“)
+    - Immer angeben, was NICHT Teil der Änderung ist
+  tasks:
+    - Tasks so schneiden, dass jeder einzeln als Sub-Issue am Project Board geführt werden kann
+    - Letzter Task immer: Tests grün (Backend + Frontend) und lokal im Browser geprüft
