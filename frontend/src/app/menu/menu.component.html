@@ -1,8 +1,8 @@
-<nav class="menu" [class.menu-home]="isHome">
+<nav class="menu" [class.menu-home]="isHome" aria-label="Hauptmenü">
 
   <div class="menu-bar">
 
-    <a routerLink="/home" class="logo" (click)="closeMobileMenu()">
+    <a routerLink="/home" class="logo" (click)="closeUserMenu()">
       <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
         <rect width="64" height="64" rx="14" fill="var(--ink-950)"/>
         <path d="M8 46 L24 20 L31 31 L38 16 L56 46 Z" fill="var(--amber-500)"/>
@@ -12,133 +12,82 @@
       <span class="logo-text">Climb<strong>Connect</strong></span>
     </a>
 
-    <button
-      type="button"
-      class="menu-toggle"
-      [class.is-open]="mobileOpen"
-      (click)="toggleMobileMenu()"
-      [attr.aria-expanded]="mobileOpen"
-      aria-label="Menü öffnen">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-
-    <div class="actions" [class.open]="mobileOpen">
-
-      <div class="nav-links">
-
-        <a
-          routerLink="/home"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="action-item"
-          (click)="closeMobileMenu()">
-          Home
+    <!-- Reiter (#378): am PC hier oben, am Handy als Leiste unten (siehe .tabbar) -->
+    <div class="nav-links">
+      @for (tab of mainTabs; track tab.path) {
+        <a [routerLink]="tab.path" class="action-item" [class.active]="isActive(tab)"
+           [attr.aria-current]="isActive(tab) ? 'page' : null">
+          {{ tab.label }}
         </a>
+      }
+    </div>
 
-        <a
-          routerLink="/areas"
-          routerLinkActive="active"
-          class="action-item"
-          (click)="closeMobileMenu()">
-          Gebiete
-        </a>
-
-        <a
-          routerLink="/appointments"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="action-item"
-          (click)="closeMobileMenu()">
-          Termine
-        </a>
-
-        <a
-          routerLink="/routes"
-          routerLinkActive="active"
-          class="action-item"
-          (click)="closeMobileMenu()">
-          Routen
-        </a>
-
-        <a
-          routerLink="/climbers"
-          routerLinkActive="active"
-          class="action-item"
-          (click)="closeMobileMenu()">
-          Kletterer
-        </a>
-
-        @if (isAdmin) {
-          <a
-            routerLink="/admin"
-            routerLinkActive="active"
-            class="action-item"
-            (click)="closeMobileMenu()">
-            Admin
-            @if (pendingReportCount > 0) {
-              <span class="nav-badge" [attr.aria-label]="pendingReportCount + ' Reports warten auf Prüfung'">{{ pendingReportCount }}</span>
-            }
-          </a>
-        }
-
-        <a
-          routerLink="/profile"
-          routerLinkActive="active"
-          class="action-item"
-          (click)="closeMobileMenu()">
-          Profil
-        </a>
-
-        <!-- Feedback an das Team (#244) – bezieht sich automatisch auf das offene Gebiet bzw. die Route -->
-        @if (authenticated) {
-          <button type="button" class="action-item action-button" (click)="openFeedback()">
-            Feedback
-          </button>
-        }
-
-      </div>
-
-      <div class="auth-area">
-
-        @if (!authenticated) {
-
-          <a
-            routerLink="/login"
-            routerLinkActive="active"
-            class="action-item"
-            (click)="closeMobileMenu()">
-            Anmelden
-          </a>
-
-          <a
-            routerLink="/register"
-            class="action-item cta-item"
-            (click)="closeMobileMenu()">
-            Registrieren
-          </a>
-
-        } @else {
-
-          <a routerLink="/profile" class="user-chip" (click)="closeMobileMenu()">
+    <div class="auth-area">
+      @if (!authenticated) {
+        <a routerLink="/login" routerLinkActive="active" class="action-item">Anmelden</a>
+        <a routerLink="/register" class="action-item cta-item">Registrieren</a>
+      } @else {
+        <div class="user-menu">
+          <button type="button" class="user-chip" (click)="toggleUserMenu($event)"
+                  [attr.aria-expanded]="userMenuOpen" aria-haspopup="menu"
+                  [attr.aria-label]="'Konto-Menü von ' + username">
             <span class="user-avatar">{{ userInitial }}</span>
             <span class="user-name">{{ username }}</span>
-          </a>
-
-          <button class="logout-btn" type="button" (click)="logout()">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 17l5-5-5-5M20 12H9M12 19H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span>Abmelden</span>
+            @if (pendingReportCount > 0) {
+              <span class="nav-badge" aria-hidden="true">{{ pendingReportCount }}</span>
+            }
+            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
 
-        }
-
-      </div>
-
+          @if (userMenuOpen) {
+            <div class="user-dropdown" role="menu" (click)="$event.stopPropagation()">
+              <a routerLink="/profile" role="menuitem" class="dropdown-item" (click)="closeUserMenu()">Mein Profil</a>
+              <a [routerLink]="['/users', userId]" role="menuitem" class="dropdown-item" (click)="closeUserMenu()">Öffentliches Profil ansehen</a>
+              @if (isAdmin) {
+                <a routerLink="/admin" role="menuitem" class="dropdown-item" (click)="closeUserMenu()">
+                  Admin
+                  @if (pendingReportCount > 0) {
+                    <span class="nav-badge" [attr.aria-label]="pendingReportCount + ' Reports warten auf Prüfung'">{{ pendingReportCount }}</span>
+                  }
+                </a>
+              }
+              <!-- Feedback an das Team (#244) – bezieht sich automatisch auf das offene Gebiet bzw. die Route -->
+              <button type="button" role="menuitem" class="dropdown-item" (click)="openFeedback()">Feedback ans Team</button>
+              <hr>
+              <button type="button" role="menuitem" class="dropdown-item logout-item" (click)="logout()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 17l5-5-5-5M20 12H9M12 19H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Abmelden
+              </button>
+            </div>
+          }
+        </div>
+      }
     </div>
 
   </div>
+</nav>
 
+<!-- Handy: feste Leiste unten mit 5 Reitern (#378) -->
+<nav class="tabbar" aria-label="Hauptmenü (Handy)">
+  @for (tab of mobileTabs; track tab.path) {
+    <a [routerLink]="tab.path" class="tab" [class.active]="isActive(tab)"
+       [attr.aria-current]="isActive(tab) ? 'page' : null">
+      <span class="tab-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          @switch (tab.icon) {
+            @case ('home') { <path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z" /> }
+            @case ('mountain') { <path d="M3 20 9.5 8l3.5 6 2.5-4L21 20z" /><path d="m8 12 1.5 1.2L11 12" /> }
+            @case ('calendar') { <rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /> }
+            @case ('chart') { <path d="M4 20V4M4 20h16" /><path d="m7 15 4-5 3 3 5-6" /> }
+            @case ('user') { <circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20.5c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5" /> }
+            @case ('login') { <path d="M10 17l5-5-5-5M15 12H3M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" /> }
+          }
+        </svg>
+        @if (tab.path === '/profile' && pendingReportCount > 0) {
+          <span class="tab-badge" [attr.aria-label]="pendingReportCount + ' Reports warten'">{{ pendingReportCount }}</span>
+        }
+      </span>
+      <span class="tab-label">{{ tab.label }}</span>
+    </a>
+  }
 </nav>

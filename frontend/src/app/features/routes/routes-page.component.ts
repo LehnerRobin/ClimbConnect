@@ -1,3 +1,4 @@
+import { ExploreSwitchComponent } from '../../shared/explore-switch.component';
 import { Component, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
@@ -37,7 +38,7 @@ const EMPTY_FILTER: RouteFilter = { search: '', minGrade: null, maxGrade: null, 
 @Component({
   selector: 'app-routes-page',
   standalone: true,
-  imports: [RouterLink, FormsModule, PageBandComponent, RouteBadgesComponent],
+  imports: [RouterLink, FormsModule, PageBandComponent, RouteBadgesComponent, ExploreSwitchComponent],
   templateUrl: './routes-page.component.html',
   styleUrl: './routes-page.component.css'
 })

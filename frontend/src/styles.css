@@ -374,3 +374,8 @@ input[type="radio"] {
 }
 @keyframes cc-running-pulse { 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { .cc-running::before { animation: none; } }
+
+/* Handy: Platz für die feste Menüleiste unten (#378) */
+@media (max-width: 880px) {
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+}

@@ -1,9 +1,43 @@
-import { Component } from '@angular/core';
-import { NavigationEnd, NavigationStart, Router, RouterModule } from '@angular/router';
+import { Component, HostListener } from '@angular/core';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { FeedbackService } from '../../services/feedback.service';
 import { PendingReportsService } from '../../services/pending-reports.service';
 
+/** Ein Reiter im Hauptmenü (#378). */
+export interface MenuTab {
+  label: string;
+  path: string;
+  /** Name des Symbols in der Handy-Leiste. */
+  icon: 'home' | 'mountain' | 'calendar' | 'chart' | 'user' | 'login';
+  /** Weitere Pfade, bei denen dieser Reiter aktiv ist (z. B. Routensuche gehört zu „Gebiete“). */
+  also?: string[];
+}
+
+/** Die vier Hauptreiter – am PC oben, am Handy unten (dort kommt noch „Profil“ dazu). */
+export const MAIN_TABS: MenuTab[] = [
+  { label: 'Start', path: '/home', icon: 'home' },
+  { label: 'Gebiete', path: '/areas', icon: 'mountain', also: ['/routes'] },
+  { label: 'Sessions', path: '/appointments', icon: 'calendar' },
+  { label: 'Logbuch', path: '/logbook', icon: 'chart', also: ['/progress'] }
+];
+
+/**
+ * Ist ein Reiter für diese URL aktiv? Ein Reiter gilt für seinen Pfad und alles darunter
+ * (/areas/5 → „Gebiete“), aber nicht für Pfade, die nur gleich anfangen (/areasX).
+ * Gebiets-Termine (/areas/5/appointments/new) gehören zu „Sessions“.
+ */
+export function isTabActive(tab: MenuTab, url: string): boolean {
+  const path = url.split(/[?#]/)[0];
+  if (/^\/areas\/\d+\/appointments/.test(path)) return tab.path === '/appointments';
+  return [tab.path, ...(tab.also ?? [])].some(p => path === p || path.startsWith(p + '/'));
+}
+
+/**
+ * Hauptmenü (#378): Start · Gebiete · Sessions · Logbuch · Profil.
+ * Am PC eine Glas-Leiste oben mit Avatar-Menü (Profil, Admin, Feedback, Abmelden),
+ * am Handy oben nur Logo + Avatar und unten eine feste Leiste mit 5 Symbolen.
+ */
 @Component({
   selector: 'app-menu',
   standalone: true,
@@ -12,12 +46,14 @@ import { PendingReportsService } from '../../services/pending-reports.service';
   styleUrls: ['./menu.component.css']
 })
 export class MenuComponent {
+  readonly mainTabs = MAIN_TABS;
 
-  /** Steuert das aufklappbare Mobile-Menü (Hamburger). */
-  mobileOpen = false;
-
+  /** Avatar-Menü offen? */
+  userMenuOpen = false;
   /** True auf der Startseite: Dort liegt das Menü als Glas-Leiste über dem großen Foto. */
   isHome = false;
+  /** Aktuelle URL – bestimmt, welcher Reiter hervorgehoben ist. */
+  url = '';
 
   constructor(
     private authService: AuthService,
@@ -25,18 +61,28 @@ export class MenuComponent {
     private feedbackService: FeedbackService,
     private pendingReports: PendingReportsService
   ) {
-    // Menü beim Navigieren automatisch schließen (z. B. nach Tap auf einen Link).
+    this.url = this.router.url;
     this.router.events.subscribe(event => {
-      if (event instanceof NavigationStart) {
-        this.mobileOpen = false;
-      }
-      // Nach jeder Navigation prüfen, ob wir auf der Startseite sind.
       if (event instanceof NavigationEnd) {
+        this.url = event.urlAfterRedirects;
         this.isHome = this.isHomeUrl(event.urlAfterRedirects);
+        this.userMenuOpen = false;
         // Admins: Zähler der wartenden Reports aktuell halten (#320)
         if (this.isAdmin) this.pendingReports.refresh();
       }
     });
+  }
+
+  /** Handy-Leiste: die vier Hauptreiter plus Profil bzw. Anmelden. */
+  get mobileTabs(): MenuTab[] {
+    const last: MenuTab = this.authenticated
+      ? { label: 'Profil', path: '/profile', icon: 'user', also: ['/admin'] }
+      : { label: 'Anmelden', path: '/login', icon: 'login', also: ['/register'] };
+    return [...MAIN_TABS, last];
+  }
+
+  isActive(tab: MenuTab): boolean {
+    return isTabActive(tab, this.url);
   }
 
   get authenticated(): boolean {
@@ -47,7 +93,7 @@ export class MenuComponent {
     return this.authService.hasRole('admin');
   }
 
-  /** Wartende Safety-Reports – wird als Zähler am Admin-Link gezeigt (#320). */
+  /** Wartende Safety-Reports – Zähler am Avatar und am Admin-Eintrag (#320). */
   get pendingReportCount(): number {
     return this.isAdmin ? this.pendingReports.count() : 0;
   }
@@ -56,9 +102,29 @@ export class MenuComponent {
     return this.authService.getUsername();
   }
 
-  /** Erstes Zeichen des Usernamens für den Avatar-Chip. */
+  get userId(): number | null {
+    return this.authService.getUserId();
+  }
+
+  /** Erstes Zeichen des Usernamens für den Avatar. */
   get userInitial(): string {
     return (this.username || '?').charAt(0).toUpperCase();
+  }
+
+  toggleUserMenu(event: Event): void {
+    event.stopPropagation();
+    this.userMenuOpen = !this.userMenuOpen;
+  }
+
+  closeUserMenu(): void {
+    this.userMenuOpen = false;
+  }
+
+  /** Klick irgendwo anders oder Esc schließt das Avatar-Menü. */
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  onOutside(): void {
+    this.userMenuOpen = false;
   }
 
   /**
@@ -66,7 +132,7 @@ export class MenuComponent {
    * offen, wird der Bezug vorgeschlagen – der User kann ihn im Dialog abwählen.
    */
   openFeedback(): void {
-    this.closeMobileMenu();
+    this.closeUserMenu();
     const path = this.router.url.split(/[?#]/)[0];
     const area  = /^\/areas\/(\d+)$/.exec(path);
     const route = /^\/routes\/(\d+)$/.exec(path);
@@ -82,17 +148,9 @@ export class MenuComponent {
     return path === '/home' || path === '/';
   }
 
-  toggleMobileMenu(): void {
-    this.mobileOpen = !this.mobileOpen;
-  }
-
-  closeMobileMenu(): void {
-    this.mobileOpen = false;
-  }
-
   logout(): void {
     this.authService.logout();
-    this.closeMobileMenu();
+    this.closeUserMenu();
     this.router.navigate(['/login']);
   }
 }

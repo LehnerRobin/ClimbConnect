@@ -54,11 +54,6 @@
 }
 
 /* ---- Desktop layout ---- */
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
 
 .nav-links {
   display: flex;
@@ -111,21 +106,26 @@
   color: var(--ink-950);
 }
 
-/* ---- User chip + Logout ---- */
+/* ---- Avatar + Konto-Menü (#378) ---- */
+.user-menu { position: relative; }
+
 .user-chip {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  padding: 6px 12px 6px 6px;
+  padding: 6px 10px 6px 6px;
+  border: none;
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.1);
   color: var(--paper-0);
-  text-decoration: none;
-  max-width: 160px;
+  font: inherit;
+  max-width: 220px;
+  cursor: pointer;
   transition: background-color 0.15s ease;
 }
 
-.user-chip:hover {
+.user-chip:hover,
+.user-chip[aria-expanded="true"] {
   background: rgba(255, 255, 255, 0.18);
 }
 
@@ -151,125 +151,131 @@
   white-space: nowrap;
 }
 
-.logout-btn {
-  display: inline-flex;
+.chevron { width: 16px; height: 16px; flex: none; opacity: 0.8; }
+
+.user-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 230px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--ink-950);
+  border: 1px solid var(--ink-800);
+  box-shadow: 0 18px 30px rgba(23, 21, 15, 0.35);
+  z-index: 1100;
+}
+
+.user-dropdown hr {
+  width: 100%;
+  margin: 6px 0;
+  border: none;
+  border-top: 1px solid var(--ink-800);
+}
+
+.dropdown-item {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 9px 12px;
+  gap: 8px;
+  padding: 10px 12px;
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--paper-300);
+  color: var(--paper-200);
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 13.5px;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.logout-btn svg {
-  width: 16px;
-  height: 16px;
-}
-
-.logout-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--brick-500);
-}
-
-/* ---- Mobile hamburger toggle ---- */
-.menu-toggle {
-  display: none;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 5px;
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.menu-toggle span {
-  width: 20px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--paper-50);
-  transition: transform 0.2s ease, opacity 0.2s ease;
+.dropdown-item:hover,
+.dropdown-item:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--paper-0);
 }
 
-.menu-toggle.is-open span:nth-child(1) {
-  transform: translateY(7px) rotate(45deg);
-}
+.logout-item svg { width: 16px; height: 16px; }
+.logout-item:hover { color: var(--brick-500); }
 
-.menu-toggle.is-open span:nth-child(2) {
-  opacity: 0;
-}
+/* ---- Handy-Leiste unten (#378) – am PC ausgeblendet ---- */
+.tabbar { display: none; }
 
-.menu-toggle.is-open span:nth-child(3) {
-  transform: translateY(-7px) rotate(-45deg);
-}
-
-/* ---- Mobile layout ---- */
 @media (max-width: 880px) {
   .menu-bar {
     width: calc(100% - 24px);
     margin-top: 12px;
-    padding: 8px 10px 8px 16px;
+    padding: 8px 8px 8px 14px;
   }
 
-  .menu-toggle {
-    display: flex;
-  }
+  /* Oben bleiben nur Logo und Avatar bzw. Anmelden */
+  .nav-links { display: none; }
+  .auth-area { padding-left: 0; border-left: none; }
+  .auth-area .action-item:not(.cta-item) { display: none; }
+  .user-name { display: none; }
+  .user-chip { padding: 5px 8px 5px 5px; }
 
-  .actions {
-    position: absolute;
-    top: calc(100% + 8px);
+  .tabbar {
+    position: fixed;
     left: 0;
     right: 0;
-    border-radius: 18px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-    max-height: 0;
-    overflow: hidden;
-    padding: 0 16px;
-    background: var(--ink-950);
-    border-bottom: 1px solid var(--ink-800);
-    box-shadow: 0 18px 30px rgba(23, 21, 15, 0.25);
-    transition: max-height 0.25s ease, padding 0.25s ease;
-  }
-
-  .actions.open {
-    max-height: 480px;
-    padding: 10px 16px 18px;
-  }
-
-  .nav-links,
-  .auth-area {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-  }
-
-  .auth-area {
-    padding-left: 0;
-    padding-top: 10px;
-    margin-top: 6px;
-    border-left: none;
+    bottom: 0;
+    z-index: 1000;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(23, 21, 15, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-top: 1px solid var(--ink-800);
   }
 
-  .action-item,
-  .logout-btn {
-    width: 100%;
-    padding: 12px 14px;
+  .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 2px;
+    border-radius: 12px;
+    color: var(--paper-300);
+    text-decoration: none;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
   }
 
-  .user-chip {
-    max-width: none;
+  .tab.active {
+    color: #E9A04B;
+    background: rgba(233, 160, 75, 0.12);
+  }
+
+  .tab-icon { position: relative; display: grid; place-items: center; }
+
+  .tab-icon svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tab-badge {
+    position: absolute;
+    top: -5px;
+    right: -9px;
+    min-width: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #c0392b;
+    color: #fff;
+    font-size: 10px;
+    line-height: 16px;
+    text-align: center;
   }
 }
 

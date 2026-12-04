@@ -134,7 +134,7 @@ export class ProgressFormComponent implements OnInit {
 
     if (this.isEditMode) {
       this.areasService.updateProgress(this.progressId, payload).subscribe({
-        next: () => this.router.navigate(['/profile']),
+        next: () => this.router.navigate(['/logbook']),
         error: (err) => {
           this.errorMessage = err?.error?.error ?? 'Begehung konnte nicht gespeichert werden.';
           this.submitting = false;
@@ -151,7 +151,7 @@ export class ProgressFormComponent implements OnInit {
         if (this.routeId) {
           this.router.navigate(['/routes', this.routeId]);
         } else {
-          this.router.navigate(['/profile']);
+          this.router.navigate(['/logbook']);
         }
       },
       error: (err) => {
@@ -163,14 +163,14 @@ export class ProgressFormComponent implements OnInit {
 
   cancel(): void {
     if (this.isEditMode) {
-      this.router.navigate(['/profile']);
+      this.router.navigate(['/logbook']);
       return;
     }
 
     if (this.routeId) {
       this.router.navigate(['/routes', this.routeId]);
     } else {
-      this.router.navigate(['/profile']);
+      this.router.navigate(['/logbook']);
     }
   }
 

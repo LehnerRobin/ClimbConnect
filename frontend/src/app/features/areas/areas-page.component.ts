@@ -1,3 +1,4 @@
+import { ExploreSwitchComponent } from '../../shared/explore-switch.component';
 import { Component, OnInit, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -13,7 +14,7 @@ import { gradeGroupsLabel } from '../../shared/grade-groups';
 @Component({
   selector: 'app-areas-page',
   standalone: true,
-  imports: [RouterLink, FormsModule, CommonModule, AreaMapComponent, PageBandComponent],
+  imports: [RouterLink, FormsModule, CommonModule, AreaMapComponent, PageBandComponent, ExploreSwitchComponent],
   templateUrl: './areas-page.component.html',
   styleUrl: './areas-page.component.css',
 })

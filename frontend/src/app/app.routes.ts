@@ -98,6 +98,14 @@ export const routes: Routes = [
     canActivate: [canActivateAuthRole]
   },
 
+  // Logbuch (#378): Begehungen, Statistik, Pyramide, Projekte – gleiche Komponente, andere Ansicht
+  {
+    path: 'logbook',
+    loadComponent: () => import('./user-profile/user-profile.component').then(m => m.UserProfileComponent),
+    canActivate: [canActivateAuthRole],
+    data: { view: 'logbook' }
+  },
+
   {
     path: 'forbidden',
     loadComponent: () => import('./forbidden/forbidden.component').then(m => m.ForbiddenComponent)
