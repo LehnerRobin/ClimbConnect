@@ -1,3 +1,4 @@
+import { clearOfflineData } from '../app/offline/offline.service';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
@@ -85,6 +86,8 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem(this.tokenKey);
+    // Gespeicherte Offline-Daten mitlöschen (#358) – wichtig auf geteilten Geräten
+    clearOfflineData();
   }
 
   getToken(): string | null {

@@ -1,0 +1,16 @@
+{
+  "name": "ClimbConnect – Klettern in Oberösterreich",
+  "short_name": "ClimbConnect",
+  "description": "Klettergebiete, Routen und Sessions in Oberösterreich – auch offline am Fels.",
+  "lang": "de",
+  "start_url": "/home",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F6F2EA",
+  "theme_color": "#17150F",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
