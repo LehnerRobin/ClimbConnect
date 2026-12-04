@@ -90,6 +90,42 @@
       }
     </div>
 
+    <!-- ================= Grad-Pyramide + offene Projekte (#356) ================= -->
+    @if (gradePyramid.length > 0 || projectRoutes.length > 0) {
+      <div class="duo">
+        @if (gradePyramid.length > 0) {
+          <section class="cc-card pyramid-card" aria-labelledby="pyramid-title">
+            <p class="cc-eyebrow">Statistik</p>
+            <h2 id="pyramid-title" class="cc-h3 card-title">Grad-<em>Pyramide</em></h2>
+            <p class="cc-small chart-hint">Gekletterte Routen pro Grad, jede Route einmal mit ihrer besten Begehung.</p>
+            <app-grade-pyramid [rows]="gradePyramid" [split]="styleSplit" />
+          </section>
+        }
+
+        @if (projectRoutes.length > 0) {
+          <section class="cc-card projects-card" aria-labelledby="projects-title">
+            <p class="cc-eyebrow">Noch offen</p>
+            <h2 id="projects-title" class="cc-h3 card-title">Meine <em>Projekte</em></h2>
+            <ul class="project-list">
+              @for (p of projectRoutes; track p.routeId) {
+                <li class="project">
+                  <a class="project-name" [routerLink]="['/routes', p.routeId]">{{ p.routeName }}</a>
+                  @if (p.grade) {
+                    <span class="cc-chip tnum">{{ p.grade }}</span>
+                  }
+                  <span class="project-meta">
+                    <a [routerLink]="['/areas', p.areaId]">{{ p.areaName }}</a>
+                    · {{ p.attempts }} {{ p.attempts === 1 ? 'Versuch' : 'Versuche' }}
+                    · zuletzt {{ p.lastTried | date:'d.M.yyyy' }}
+                  </span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+
     <!-- ================= Termine ================= -->
     <section class="block" aria-labelledby="appointments-title">
       <div class="cc-section-head">

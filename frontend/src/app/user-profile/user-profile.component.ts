@@ -2,11 +2,12 @@ import { Component, OnInit, ElementRef, ViewChild, AfterViewInit } from '@angula
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { AreaVisit, UserService } from '../../services/user.service';
+import { AreaVisit, UserService, GradePyramidRow, ProjectRoute, StyleSplit } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
 import { Appointment, AreasService, ClimbingSession, ProgressEntry } from '../../services/areas.service';
 import { Chart, registerables } from 'chart.js';
 import { PageBandComponent } from '../shared/page-band.component';
+import { GradePyramidComponent } from '../shared/grade-pyramid.component';
 import { DudesComponent } from '../shared/dudes.component';
 import { ascentStatusClass, gradeClass as gradeColorClass } from '../shared/design-utils';
 import { Grade, GradeService } from '../../services/grade.service';
@@ -23,7 +24,7 @@ interface MyAppointment extends Appointment {
 @Component({
   selector: 'app-user-profile',
   standalone: true,
-  imports: [FormsModule, CommonModule, RouterLink, PageBandComponent, DudesComponent],
+  imports: [FormsModule, CommonModule, RouterLink, PageBandComponent, DudesComponent, GradePyramidComponent],
   templateUrl: './user-profile.component.html',
   styleUrls: ['./user-profile.component.css']
 })
@@ -52,6 +53,10 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
 
   /** Grad-Entwicklung pro Klettertag (#253). */
   climbingDays: ClimbingDay[] = [];
+  /** Grad-Pyramide, Begehungsarten und offene Projekte (#356). */
+  gradePyramid: GradePyramidRow[] = [];
+  styleSplit: StyleSplit | null = null;
+  projectRoutes: ProjectRoute[] = [];
   /** Umschalter über dem Diagramm: Durchschnitt (Standard) oder Peak. */
   dayMode: DayMode = 'average';
   /** Grad-Tabelle für die Beschriftung der Y-Achse in der Skala des Users. */
@@ -128,6 +133,9 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
         this.stats.openProjects = s.openProjects ?? 0;
         this.stats.favoriteArea = s.favoriteArea ?? '-';
         this.climbingDays       = s.climbingDays ?? [];
+        this.gradePyramid       = s.gradePyramid ?? [];
+        this.styleSplit         = s.styleSplit ?? null;
+        this.projectRoutes      = s.projectRoutes ?? [];
         this.areaVisits         = s.areaVisits ?? [];
         this.maxAreaVisits      = Math.max(1, ...this.areaVisits.map(v => v.visits));
 

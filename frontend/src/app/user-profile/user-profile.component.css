@@ -433,3 +433,50 @@
   .session-item { grid-template-columns: 1fr; }
   .session-date { grid-row: auto; }
 }
+
+/* ---------- Grad-Pyramide + Projekte (#356) ---------- */
+.pyramid-card {
+  flex: 1 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.projects-card {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.project {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--cc-line);
+}
+
+.project:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.project-name {
+  font-weight: 800;
+  color: inherit;
+}
+
+.project-meta {
+  flex-basis: 100%;
+  font-size: 0.88rem;
+  color: var(--cc-soft);
+}
