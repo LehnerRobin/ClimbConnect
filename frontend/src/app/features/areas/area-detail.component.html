@@ -35,6 +35,18 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-10-9.3C.5 7.8 2.3 4.5 5.8 4c2-.3 4 .6 6.2 3 2.2-2.4 4.2-3.3 6.2-3 3.5.5 5.3 3.8 3.8 7.2-2.5 4.7-10 9.3-10 9.3Z" [attr.fill]="favoritesService.isFavorite(area.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
             {{ favoritesService.isFavorite(area.id) ? 'Favorit' : 'Zu Favoriten' }}
           </button>
+          <!-- Navigation starten (#351) – nur mit Koordinaten -->
+          @if (area.latitude != null && area.longitude != null) {
+            <a class="cc-btn-glass cc-glass nav-action" target="_blank" rel="noopener"
+               [href]="appleFirst ? appleMaps(area.latitude, area.longitude) : googleMaps(area.latitude, area.longitude)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8-8-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              Navigation starten
+            </a>
+            <a class="nav-alt" target="_blank" rel="noopener"
+               [href]="appleFirst ? googleMaps(area.latitude, area.longitude) : appleMaps(area.latitude, area.longitude)">
+              {{ appleFirst ? 'oder Google Maps' : 'oder Apple Karten' }}
+            </a>
+          }
           @if (isLoggedIn()) {
             <a class="cc-btn" [routerLink]="['/areas', area.id, 'appointments', 'new']">+ Session planen</a>
           }
