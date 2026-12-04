@@ -10,6 +10,7 @@ import { PinnwandComponent } from '../pinnwand/pinnwand.component';
 import { PageBandComponent } from '../../shared/page-band.component';
 import { DudesComponent, dudesLabel, isFullyBooked } from '../../shared/dudes.component';
 import { areaFallbackPhoto, gradeClass } from '../../shared/design-utils';
+import { buildIcs, downloadIcs } from '../../shared/calendar-ics';
 
 /**
  * Eigene Seite für einen Termin (/appointments/:id).
@@ -156,6 +157,26 @@ export class AppointmentDetailComponent implements OnInit {
   }
 
   /** Bild des Gebiets für den Kopfbereich, sonst ein festes Ersatzfoto. */
+  /**
+   * Termin als .ics-Datei herunterladen (#353) – öffnet sich in Google-, Apple- oder
+   * Outlook-Kalender. Ort = Gebiet (+ Treffpunkt), dazu Beschreibung und Link zur Session.
+   */
+  addToCalendar(): void {
+    const a = this.appointment;
+    if (!a?.date) return;
+    const place = [this.area?.name, this.area?.location].filter(Boolean).join(', ');
+    const location = a.meetingPoint ? `${a.meetingPoint} (${place || 'Klettergebiet'})` : place;
+    const ics = buildIcs({
+      uid: `appointment-${a.id}@climbconnect`,
+      title: `Klettern: ${a.title}`,
+      start: a.date,
+      location: location || null,
+      description: a.description,
+      url: `${window.location.origin}/appointments/${a.id}`
+    });
+    downloadIcs(`climbconnect-session-${a.id}.ics`, ics);
+  }
+
   get bandImage(): string {
     if (this.area?.imageUrl) return this.area.imageUrl;
     return areaFallbackPhoto(this.appointment?.areaId ?? 0);

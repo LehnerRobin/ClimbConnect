@@ -285,3 +285,18 @@
 
 /* Auschecken (#242): etwas Abstand zu den Teilnahme-Knöpfen darunter */
 .checkout-btn { margin-bottom: 10px; }
+
+/* Aktionen unter den Details: Kalender (#353), Teilen (#354) */
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.detail-actions:empty { display: none; }
+.detail-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.detail-actions svg { width: 17px; height: 17px; }

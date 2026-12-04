@@ -123,6 +123,15 @@
                 <p class="description">{{ appointment.description }}</p>
               </div>
             }
+
+            <div class="detail-actions">
+              @if (appointment.date && !isPast) {
+                <button type="button" class="cc-btn-outline cc-btn-sm" (click)="addToCalendar()">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  Zum Kalender hinzufügen
+                </button>
+              }
+            </div>
           </section>
 
           <!-- Gebiet: Link direkt zum Abschnitt "Sektoren & Routen" -->
