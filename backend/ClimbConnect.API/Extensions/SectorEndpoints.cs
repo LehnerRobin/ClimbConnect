@@ -17,7 +17,9 @@ public static class SectorEndpoints
 
             var sectors = await db.Sectors
                 .Where(s => s.AreaId == id)
-                .OrderBy(s => s.Name)
+                // Von links nach rechts (#370); ohne gesetzte Position wie bisher nach Name
+                .OrderBy(s => s.Position)
+                .ThenBy(s => s.Name)
                 .ToListAsync();
 
             return Results.Ok(sectors);
@@ -69,6 +71,29 @@ public static class SectorEndpoints
             return Results.Ok(sector);
         })
         .WithName("UpdateSector")
+        .WithTags("Sectors")
+        .RequireAuthorization("Admin");
+
+        // Gebiets-Explorer (#370): Fläche auf dem Gebietsfoto und Reihenfolge setzen
+        app.MapPut("/api/sectors/{id:int}/overview", async (int id, SectorOverviewDto dto, AppDbContext db) =>
+        {
+            var sector = await db.Sectors.FindAsync(id);
+            if (sector is null) return Results.NotFound();
+
+            if (dto.Points is not null)
+            {
+                if (dto.Points.Length < 3)
+                    return Results.BadRequest(new { error = "Eine Fläche braucht mindestens 3 Punkte." });
+                if (TopoLine.Validate(dto.Points) is string error)
+                    return Results.BadRequest(new { error });
+            }
+
+            sector.OverviewArea = dto.Points is null ? null : TopoLine.Serialize(dto.Points);
+            if (dto.Position is int position) sector.Position = position;
+            await db.SaveChangesAsync();
+            return Results.Ok(sector);
+        })
+        .WithName("SetSectorOverview")
         .WithTags("Sectors")
         .RequireAuthorization("Admin");
 
