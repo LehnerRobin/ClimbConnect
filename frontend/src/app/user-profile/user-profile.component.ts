@@ -1,7 +1,7 @@
 import { Component, OnInit, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AreaVisit, UserService, GradePyramidRow, ProjectRoute, StyleSplit } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
 import { Appointment, AreasService, ClimbingSession, ProgressEntry } from '../../services/areas.service';
@@ -95,8 +95,17 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
     private areasService: AreasService,
     private authService: AuthService,
     private router: Router,
-    private gradeService: GradeService
+    private gradeService: GradeService,
+    private route: ActivatedRoute
   ) {}
+
+  /**
+   * Welche Ansicht (#378): „logbook“ = Zahlen, Diagramme, Pyramide, Projekte, Begehungen;
+   * „profile“ = Sessions und Einstellungen. Kommt aus den Routendaten (/logbook bzw. /profile).
+   */
+  get view(): 'logbook' | 'profile' {
+    return this.route.snapshot.data['view'] === 'logbook' ? 'logbook' : 'profile';
+  }
 
   ngOnInit(): void {
     this.userService.getMe().subscribe({
@@ -112,10 +121,14 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
           next: (g) => { this.grades = g; this.buildChart(); },
           error: () => { /* ohne Tabelle bleiben nur die Achsenbeschriftungen leer */ }
         });
-        this.loadStats();
-        this.loadMyProgress();
-        this.loadMyAppointments();
-        this.loadPastSessions();
+        // Nur laden, was die Ansicht zeigt
+        if (this.view === 'logbook') {
+          this.loadStats();
+          this.loadMyProgress();
+        } else {
+          this.loadMyAppointments();
+          this.loadPastSessions();
+        }
       },
       error: () => { this.profileError = 'Profil konnte nicht geladen werden. Bitte lade die Seite neu.'; }
     });

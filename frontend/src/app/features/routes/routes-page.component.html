@@ -2,7 +2,8 @@
 
   <app-page-band image="/assets/home/gebiet-fels-wald.jpg" position="center 40%">
     <div class="band-content">
-      <p class="cc-eyebrow">ClimbConnect · Routen</p>
+      <app-explore-switch active="routes" />
+      <p class="cc-eyebrow">ClimbConnect · Gebiete · Routen</p>
       <h1 class="cc-h1">Route suchen,<br><em>schnell finden.</em></h1>
 
       <form class="cc-search-toolbar cc-glass" role="search" (ngSubmit)="onSearchInput(filter.search)">
