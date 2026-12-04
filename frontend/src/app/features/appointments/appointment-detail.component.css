@@ -300,3 +300,9 @@
   gap: 7px;
 }
 .detail-actions svg { width: 17px; height: 17px; }
+.share-msg {
+  align-self: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--pine-600);
+}

@@ -11,6 +11,7 @@ import { PageBandComponent } from '../../shared/page-band.component';
 import { DudesComponent, dudesLabel, isFullyBooked } from '../../shared/dudes.component';
 import { areaFallbackPhoto, gradeClass } from '../../shared/design-utils';
 import { buildIcs, downloadIcs } from '../../shared/calendar-ics';
+import { shareLink } from '../../shared/share-link';
 
 /**
  * Eigene Seite für einen Termin (/appointments/:id).
@@ -175,6 +176,31 @@ export class AppointmentDetailComponent implements OnInit {
       url: `${window.location.origin}/appointments/${a.id}`
     });
     downloadIcs(`climbconnect-session-${a.id}.ics`, ics);
+  }
+
+  /** Rückmeldung nach dem Teilen, z. B. "Link kopiert!" (#354). */
+  shareMessage = '';
+  private shareTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** Link zur Session teilen (#354): am Handy System-Menü, am PC in die Zwischenablage. */
+  async share(): Promise<void> {
+    const a = this.appointment;
+    if (!a) return;
+    const when = a.date
+      ? new Date(a.date).toLocaleString('de-AT', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Vienna' })
+      : null;
+    const result = await shareLink({
+      title: a.title,
+      text: [`Kletter-Session: ${a.title}`, this.area?.name, when].filter(Boolean).join(' · '),
+      url: `${window.location.origin}/appointments/${a.id}`
+    });
+    const messages: Record<string, string> = {
+      copied: 'Link kopiert – jetzt einfügen und verschicken.',
+      failed: 'Kopieren ging nicht – bitte den Link aus der Adresszeile kopieren.'
+    };
+    this.shareMessage = messages[result] ?? '';
+    if (this.shareTimer) clearTimeout(this.shareTimer);
+    if (this.shareMessage) this.shareTimer = setTimeout(() => this.shareMessage = '', 4000);
   }
 
   get bandImage(): string {
