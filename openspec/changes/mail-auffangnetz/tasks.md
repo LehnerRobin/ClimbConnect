@@ -11,14 +11,14 @@
 - [x] 2.1 Label `störung` im Repo anlegen
 - [x] 2.2 `.github/workflows/monitoring.yml`: Zeitplan alle 6 Stunden + `workflow_dispatch`, `permissions: issues: write`
 - [x] 2.3 Prüfung mit Wiederholung nach 2 Minuten; Issue anlegen, kommentieren oder schließen
-- [ ] 2.4 Einmal per Knopfdruck ausführen und Ergebnis prüfen; `docs/DEPLOYMENT.md` ergänzen
+- [x] 2.4 Einmal per Knopfdruck ausführen und Ergebnis prüfen; `docs/DEPLOYMENT.md` ergänzen
 
 ## 3. Frontend: Admin-Hinweis (#427)
 
-- [ ] 3.1 `admin.service.ts`: `getMailHealth()`
-- [ ] 3.2 Hinweis-Banner im Admin-Bereich mit verständlichem Text je Grund-Code
-- [ ] 3.3 Komponenten-Test: Banner bei `gestört`, kein Banner bei `ok`
+- [x] 3.1 `admin.service.ts`: `getMailHealth()`
+- [x] 3.2 Hinweis-Banner im Admin-Bereich mit verständlichem Text je Grund-Code
+- [x] 3.3 Komponenten-Test: Banner bei `gestört`, kein Banner bei `ok`
 
 ## 4. Abschluss
 
-- [ ] 4.1 Tests grün (Backend + Frontend) und lokal im Browser geprüft (Status ohne Schlüssel = gestört, Banner sichtbar)
+- [x] 4.1 Tests grün (Backend + Frontend) und lokal im Browser geprüft (Status ohne Schlüssel = gestört, Banner sichtbar)

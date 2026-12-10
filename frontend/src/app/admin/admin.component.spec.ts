@@ -117,3 +117,53 @@ describe('AdminComponent – Beispieldaten', () => {
     expect(component.successMsg).toContain('35 Routen');
   });
 });
+
+describe('AdminComponent – Hinweis Mailversand (#427)', () => {
+  let component: AdminComponent;
+  let httpMock: HttpTestingController;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AdminComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+    }).compileComponents();
+
+    component = TestBed.createComponent(AdminComponent).componentInstance;
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  it('zeigt bei Störung (HTTP 503) den roten Hinweis mit verständlichem Grund', () => {
+    component.loadMailHealth();
+    httpMock.expectOne(r => r.url.endsWith('/api/health/mail')).flush(
+      { status: 'gestört', grund: 'kein_schluessel', geprueftUm: '2026-12-10T12:00:00Z' },
+      { status: 503, statusText: 'Service Unavailable' });
+
+    expect(component.mailHinweis?.art).toBe('gestört');
+    expect(component.mailHinweis?.text).toContain('neue Konten können ihre E-Mail nicht bestätigen');
+    expect(component.mailHinweis?.text).toContain('kein Brevo-Schlüssel');
+  });
+
+  it('zeigt bei der 80-Tage-Warnung einen gelben Hinweis', () => {
+    component.loadMailHealth();
+    httpMock.expectOne(r => r.url.endsWith('/api/health/mail')).flush(
+      { status: 'warnung', grund: 'schluessel_laeuft_bald_ab', geprueftUm: '2026-12-10T12:00:00Z' });
+
+    expect(component.mailHinweis?.art).toBe('warnung');
+    expect(component.mailHinweis?.text).toContain('80 Tagen');
+  });
+
+  it('zeigt keinen Hinweis, wenn alles ok ist', () => {
+    component.loadMailHealth();
+    httpMock.expectOne(r => r.url.endsWith('/api/health/mail')).flush(
+      { status: 'ok', grund: null, geprueftUm: '2026-12-10T12:00:00Z' });
+
+    expect(component.mailHinweis).toBeNull();
+  });
+
+  it('zeigt keinen Hinweis, wenn die Abfrage selbst scheitert', () => {
+    component.loadMailHealth();
+    httpMock.expectOne(r => r.url.endsWith('/api/health/mail')).flush('weg', { status: 500, statusText: 'Server Error' });
+
+    expect(component.mailHinweis).toBeNull();
+  });
+});

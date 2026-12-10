@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, HttpContext, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { errorInterceptor } from './error.interceptor';
+import { SKIP_ERROR_TOAST, errorInterceptor } from './error.interceptor';
 import { NotificationService } from '../../services/notification.service';
 
 describe('errorInterceptor', () => {
@@ -45,6 +45,16 @@ describe('errorInterceptor', () => {
     httpMock.expectOne('/api/progress').flush({ error: 'ungültig' }, { status: 400, statusText: 'Bad Request' });
 
     expect(status).toBe(400);
+    expect(notifications.message()).toBeNull();
+  });
+
+  it('zeigt mit SKIP_ERROR_TOAST keine Meldung – z. B. 503 vom Mail-Status (#427)', () => {
+    let status = 0;
+    http.get('/api/health/mail', { context: new HttpContext().set(SKIP_ERROR_TOAST, true) })
+      .subscribe({ error: e => status = e.status });
+    httpMock.expectOne('/api/health/mail').flush({ status: 'gestört' }, { status: 503, statusText: 'Service Unavailable' });
+
+    expect(status).toBe(503);
     expect(notifications.message()).toBeNull();
   });
 });
