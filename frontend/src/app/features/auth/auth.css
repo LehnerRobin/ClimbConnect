@@ -80,6 +80,15 @@
   font-weight: 800;
 }
 
+/* Link „Passwort vergessen?“ unter dem Passwortfeld (#436) */
+.auth-forgot {
+  justify-self: end;
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--cc-rust);
+}
+
 /* Hinweis auf die Datenschutzerklärung bei der Registrierung (#231) */
 .auth-privacy {
   margin: 0;

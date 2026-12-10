@@ -10,10 +10,10 @@
 
 ## 2. Frontend (#436)
 
-- [ ] 2.1 Login-Seite: Link „Passwort vergessen?“
-- [ ] 2.2 Seite „Passwort vergessen“: Adresse eingeben, neutrale Bestätigung mit Spam-Hinweis
-- [ ] 2.3 Seite `/passwort-neu`: neues Passwort zweimal, Fehlertexte für abgelaufen/benutzt mit Link „neuen Link anfordern“, danach angemeldet weiter
-- [ ] 2.4 `auth.service.ts` + Routen; Komponenten-Tests
+- [x] 2.1 Login-Seite: Link „Passwort vergessen?“
+- [x] 2.2 Seite „Passwort vergessen“: Adresse eingeben, neutrale Bestätigung mit Spam-Hinweis
+- [x] 2.3 Seite `/passwort-neu`: neues Passwort zweimal, Fehlertexte für abgelaufen/benutzt mit Link „neuen Link anfordern“, danach angemeldet weiter
+- [x] 2.4 `auth.service.ts` + Routen; Komponenten-Tests
 
 ## 3. Betrieb
 
@@ -21,4 +21,4 @@
 
 ## 4. Abschluss
 
-- [ ] 4.1 Tests grün (Backend + Frontend) und lokal im Browser geprüft (kompletter Ablauf mit Link aus dem Log)
+- [x] 4.1 Tests grün (Backend + Frontend) und lokal im Browser geprüft (kompletter Ablauf mit Link aus dem Log)

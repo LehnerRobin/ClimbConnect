@@ -122,6 +122,16 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/confirm-email/confirm-email.component').then(m => m.ConfirmEmailComponent)
   },
   {
+    // „Passwort vergessen“ (#436): Adresse eingeben, Link kommt per Mail
+    path: 'passwort-vergessen',
+    loadComponent: () => import('./features/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent)
+  },
+  {
+    // Link aus der Rücksetz-Mail (#436)
+    path: 'passwort-neu',
+    loadComponent: () => import('./features/auth/reset-password/reset-password.component').then(m => m.ResetPasswordComponent)
+  },
+  {
     path: 'register',
     loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent)
   },
