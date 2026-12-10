@@ -121,6 +121,53 @@ public static class AuthEndpoints
         .WithName("ResendConfirmation")
         .WithTags("Auth")
         .RequireRateLimiting(RateLimitPolicies.Auth);
+
+        // „Passwort vergessen“ (#435): Link nur an die im Konto gespeicherte Adresse. Die Antwort ist
+        // immer gleich, damit man damit nicht herausfinden kann, welche Adressen registriert sind.
+        app.MapPost("/api/auth/forgot-password", async (ForgotPasswordDto dto, AppDbContext db,
+            IEmailSender mail, IConfiguration config, HttpRequest request, ILogger<Program> logger) =>
+        {
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Email == dto.Email.ToLower().Trim());
+            var now  = DateTime.UtcNow;
+            if (user is not null && !PasswordReset.RecentlySent(user, now))
+            {
+                var token = PasswordReset.NewToken(user, now);
+                await db.SaveChangesAsync();
+                try
+                {
+                    await PasswordReset.SendAsync(mail, user, token, EmailVerification.PublicUrl(config, request));
+                }
+                catch (Exception ex)
+                {
+                    // Nicht an den Aufrufer weitergeben (würde verraten, dass das Konto existiert);
+                    // der Ausfall wird über /api/health/mail gemeldet (#423)
+                    logger.LogError(ex, "Rücksetz-Mail an User {UserId} konnte nicht verschickt werden.", user.Id);
+                }
+            }
+            return Results.Ok(new { message = "Falls ein Konto mit dieser Adresse existiert, ist eine E-Mail unterwegs." });
+        })
+        .WithName("ForgotPassword")
+        .WithTags("Auth")
+        .RequireRateLimiting(RateLimitPolicies.Auth);
+
+        // Neues Passwort mit dem Link aus der Mail (#435): einmalig, 1 Stunde gültig, meldet direkt an
+        app.MapPost("/api/auth/reset-password", async (ResetPasswordDto dto, AppDbContext db, JwtService jwt) =>
+        {
+            var hash = EmailVerification.Hash(dto.Token.Trim());
+            var user = await db.Users.FirstOrDefaultAsync(u => u.PasswordResetTokenHash == hash);
+            if (user is null)
+                return Results.BadRequest(new { error = "Der Link ist ungültig oder wurde schon benutzt. Fordere einen neuen an.", code = "invalid" });
+            if (user.PasswordResetExpiresUtc < DateTime.UtcNow)
+                return Results.BadRequest(new { error = "Der Link ist abgelaufen. Fordere einen neuen an.", code = "expired" });
+
+            PasswordReset.Apply(user, dto.NewPassword, DateTime.UtcNow);
+            await db.SaveChangesAsync();
+
+            return Results.Ok(new { token = jwt.GenerateToken(user), user.Id, user.Username, user.Email, user.Role });
+        })
+        .WithName("ResetPassword")
+        .WithTags("Auth")
+        .RequireRateLimiting(RateLimitPolicies.Auth);
     }
 
     /// <summary>

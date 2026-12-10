@@ -32,7 +32,10 @@ public class JwtService
             new Claim(JwtRegisteredClaimNames.Sub,   user.Id.ToString()),
             new Claim(JwtRegisteredClaimNames.Email, user.Email),
             new Claim("username",                    user.Username),
-            new Claim(ClaimTypes.Role,               user.Role)
+            new Claim(ClaimTypes.Role,               user.Role),
+            // Ausstellungszeitpunkt – damit nach „Passwort vergessen“ ältere Anmeldungen ungültig werden (#435)
+            new Claim(JwtRegisteredClaimNames.Iat,
+                      DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
         };
 
         var token = new JwtSecurityToken(

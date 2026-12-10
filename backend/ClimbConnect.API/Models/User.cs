@@ -31,6 +31,21 @@ public class User
     [JsonIgnore]
     public DateTime? EmailConfirmationExpiresUtc { get; set; }
 
+    /// <summary>SHA-256 des Tokens aus dem Link „Passwort vergessen“ (#435) – der Token steht nur in der E-Mail.</summary>
+    [JsonIgnore]
+    public string? PasswordResetTokenHash { get; set; }
+
+    /// <summary>Bis wann der Rücksetz-Link gilt (UTC).</summary>
+    [JsonIgnore]
+    public DateTime? PasswordResetExpiresUtc { get; set; }
+
+    /// <summary>
+    /// Wann das Passwort zuletzt zurückgesetzt wurde (UTC, auf Sekunden gekürzt). Anmeldungen (JWT),
+    /// die davor ausgestellt wurden, lehnt <see cref="Services.CurrentRoleCheck"/> ab.
+    /// </summary>
+    [JsonIgnore]
+    public DateTime? PasswordChangedUtc { get; set; }
+
     public ICollection<Progress> Progresses { get; set; } = [];
     public ICollection<Appointment> CreatedAppointments { get; set; } = [];
     public ICollection<AppointmentUser> AppointmentUsers { get; set; } = [];
