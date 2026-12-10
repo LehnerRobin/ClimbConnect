@@ -84,6 +84,18 @@ export class AuthService {
     return this.http.post<{ message: string }>(`${this.apiUrl}/resend-confirmation`, { email });
   }
 
+  /** „Passwort vergessen“ (#436): Link an die registrierte Adresse anfordern. Antwortet immer gleich. */
+  forgotPassword(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/forgot-password`, { email });
+  }
+
+  /** Neues Passwort mit dem Token aus der Mail setzen – meldet bei Erfolg direkt an (#436). */
+  resetPassword(token: string, newPassword: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/reset-password`, { token, newPassword }).pipe(
+      tap(response => this.saveToken(response))
+    );
+  }
+
   logout(): void {
     localStorage.removeItem(this.tokenKey);
     // Gespeicherte Offline-Daten mitlöschen (#358) – wichtig auf geteilten Geräten
