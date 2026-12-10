@@ -20,11 +20,14 @@ public static class EmailVerification
     /// <summary>Erzeugt einen neuen Token, speichert Hash und Ablaufzeit am User und gibt den Token zurück.</summary>
     public static string NewToken(User user, DateTime nowUtc)
     {
-        var token = Base64Url(RandomNumberGenerator.GetBytes(32));
+        var token = NewRandomToken();
         user.EmailConfirmationTokenHash  = Hash(token);
         user.EmailConfirmationExpiresUtc = nowUtc + Lifetime;
         return token;
     }
+
+    /// <summary>32 Zufallsbytes als URL-tauglicher Text – auch für den Rücksetz-Link (#435).</summary>
+    public static string NewRandomToken() => Base64Url(RandomNumberGenerator.GetBytes(32));
 
     /// <summary>SHA-256 als Hex – so wird der Token gesucht und verglichen.</summary>
     public static string Hash(string token) =>

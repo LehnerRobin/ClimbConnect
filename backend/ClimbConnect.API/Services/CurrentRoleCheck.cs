@@ -27,12 +27,27 @@ public static class CurrentRoleCheck
         }
 
         var db   = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
-        var role = await db.Users.Where(u => u.Id == userId).Select(u => u.Role).FirstOrDefaultAsync();
-        if (role is null)
+        var user = await db.Users.Where(u => u.Id == userId)
+            .Select(u => new { u.Role, u.PasswordChangedUtc })
+            .FirstOrDefaultAsync();
+        if (user is null)
         {
             context.Fail("Das Konto existiert nicht mehr");
             return;
         }
+
+        // Nach „Passwort vergessen“ (#435) gelten nur Anmeldungen ab dem Zurücksetzen.
+        // Tokens ohne Ausstellungszeit (von vor dieser Änderung) sind dann ebenfalls ungültig.
+        if (user.PasswordChangedUtc is { } changed)
+        {
+            var iat = long.TryParse(identity.FindFirst("iat")?.Value, out var s) ? s : 0;
+            if (iat < new DateTimeOffset(DateTime.SpecifyKind(changed, DateTimeKind.Utc)).ToUnixTimeSeconds())
+            {
+                context.Fail("Anmeldung ist älter als die letzte Passwortänderung");
+                return;
+            }
+        }
+        var role = user.Role;
 
         // Rolle aus dem Token durch die aktuelle ersetzen
         foreach (var claim in identity.FindAll(identity.RoleClaimType).ToList())

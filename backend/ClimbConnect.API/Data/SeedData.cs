@@ -17,7 +17,9 @@ public static class SeedData
     /// </summary>
     public static async Task InitAsync(AppDbContext db, IHostEnvironment env, IConfiguration config)
     {
-        if (await db.Users.AnyAsync(u => u.Email == "admin@climbconnect.at")) return;
+        // Nur wenn es noch gar keinen Admin gibt (#435) – so kann die Adresse des Start-Admins
+        // geändert werden, ohne dass beim nächsten Start ein zweiter angelegt wird
+        if (await db.Users.AnyAsync(u => u.Role == "admin")) return;
 
         // Die Test-Passwörter stehen öffentlich im Repo und dürfen nur lokal verwendet werden
         var useTestAccounts = env.IsDevelopment() || env.IsEnvironment("Testing");
