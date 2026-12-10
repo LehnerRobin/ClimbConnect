@@ -23,6 +23,17 @@ Das System SHALL unter `GET /api/health/mail` ohne Anmeldung den Zustand des Mai
 - **WHEN** der Versand an eine Adresse fehlschlägt
 - **THEN** enthält die Antwort weder diese Adresse noch den Fehlertext von Brevo
 
+### Requirement: Vorwarnung vor Abschaltung des Schlüssels
+Das System SHALL den Zeitpunkt des letzten erfolgreichen Mailversands dauerhaft speichern und den Status `warnung` mit Grund `schluessel_laeuft_bald_ab` melden, wenn seit 80 Tagen keine Mail erfolgreich verschickt wurde. Bei `warnung` antwortet der Endpunkt mit HTTP 200.
+
+#### Scenario: 80 Tage ohne Versand
+- **WHEN** der letzte erfolgreiche Versand 80 Tage oder länger zurückliegt und sonst alles in Ordnung ist
+- **THEN** liefert `GET /api/health/mail` HTTP 200 mit `status: "warnung"` und `grund: "schluessel_laeuft_bald_ab"`
+
+#### Scenario: Neustart der App
+- **WHEN** die App neu gestartet wird
+- **THEN** bleibt der Zeitpunkt des letzten erfolgreichen Versands erhalten
+
 ### Requirement: Schonende Prüfung des Schlüssels
 Das System SHALL den Brevo-Schlüssel ohne Versand einer E-Mail prüfen und das Ergebnis höchstens einmal pro Stunde neu ermitteln.
 
@@ -40,6 +51,10 @@ Ein geplanter GitHub-Actions-Workflow SHALL alle 6 Stunden `GET /api/health` und
 #### Scenario: Seite nicht erreichbar
 - **WHEN** `GET /api/health` nicht mit HTTP 200 antwortet
 - **THEN** legt der Workflow ein Issue „Störung: Seite nicht erreichbar“ an
+
+#### Scenario: Vorwarnung
+- **WHEN** `GET /api/health/mail` `status: "warnung"` meldet und kein Warn-Issue offen ist
+- **THEN** legt der Workflow ein Issue „Warnung: Brevo-Schlüssel läuft bald ab“ mit Label `störung` an
 
 #### Scenario: Störung dauert an
 - **WHEN** bereits ein offenes Störungs-Issue für denselben Bereich existiert

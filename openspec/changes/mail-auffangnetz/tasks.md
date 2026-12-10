@@ -1,9 +1,10 @@
 ## 1. Backend: Mail-Status (#425)
 
-- [ ] 1.1 `MailHealthService` (Singleton): letzten Versand merken, Schlüssel lesend bei Brevo prüfen, Ergebnis 1 Stunde cachen
-- [ ] 1.2 `BrevoEmailSender` meldet Erfolg/Fehler an den Service; ohne Schlüssel liefert der Service `kein_schluessel`
-- [ ] 1.3 Endpunkt `GET /api/health/mail` (200/503, nur Grund-Code + Zeitpunkt, Rate-Limit)
-- [ ] 1.4 Tests: alle Grund-Codes, Cache (höchstens ein Brevo-Aufruf pro Stunde), keine Adressen/Fehlertexte in der Antwort
+- [x] 1.1 `MailHealthService` (Singleton): letzten Versand merken, Schlüssel lesend bei Brevo prüfen, Ergebnis 1 Stunde cachen
+- [x] 1.2 `BrevoEmailSender` meldet Erfolg/Fehler an den Service; ohne Schlüssel liefert der Service `kein_schluessel`
+- [x] 1.2b Letzten erfolgreichen Versand in `Data/mail-status.json` speichern; nach 80 Tagen ohne Versand Status `warnung` (`schluessel_laeuft_bald_ab`)
+- [x] 1.3 Endpunkt `GET /api/health/mail` (200/503, nur Grund-Code + Zeitpunkt, Rate-Limit)
+- [x] 1.4 Tests: alle Grund-Codes inkl. 80-Tage-Warnung und Neustart, Cache (höchstens ein Brevo-Aufruf pro Stunde), keine Adressen/Fehlertexte in der Antwort
 
 ## 2. GitHub Action (#426)
 

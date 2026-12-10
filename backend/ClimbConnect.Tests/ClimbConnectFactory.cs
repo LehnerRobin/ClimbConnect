@@ -43,7 +43,9 @@ public class ClimbConnectFactory : WebApplicationFactory<Program>
         builder.ConfigureAppConfiguration(config => config.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["EmailVerification:Required"] = EmailVerificationRequired.ToString(),
-            ["App:PublicUrl"]              = "https://climbconnect.test"
+            ["App:PublicUrl"]              = "https://climbconnect.test",
+            // Eigene Mail-Status-Datei pro Factory, damit Tests nichts im bin-Ordner teilen (#425)
+            ["MailHealth:StateFile"]       = Path.Combine(Path.GetTempPath(), $"mail-status-{_dbName}.json")
         }));
 
         builder.ConfigureServices(services =>
