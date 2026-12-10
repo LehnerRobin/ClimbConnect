@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using ClimbConnect.API.Data;
 using ClimbConnect.API.Dtos;
 using ClimbConnect.API.Models;
@@ -121,6 +122,20 @@ public static class AuthEndpoints
         .WithName("ResendConfirmation")
         .WithTags("Auth")
         .RequireRateLimiting(RateLimitPolicies.Auth);
+
+        // Anmeldung auffrischen (#442): neues Token mit der aktuellen Rolle aus der Datenbank.
+        // Das Frontend fragt das beim Start nach – so erscheint ein neu vergebenes Admin-Recht
+        // im Menü ohne neue Anmeldung. Ungültige Anmeldungen bekommen hier 401.
+        app.MapPost("/api/auth/refresh", async (ClaimsPrincipal principal, AppDbContext db, JwtService jwt) =>
+        {
+            if (principal.GetUserId() is not int userId) return Results.Unauthorized();
+            var user = await db.Users.FindAsync(userId);
+            if (user is null) return Results.Unauthorized();
+            return Results.Ok(new { token = jwt.GenerateToken(user), user.Id, user.Username, user.Email, user.Role });
+        })
+        .WithName("RefreshSession")
+        .WithTags("Auth")
+        .RequireAuthorization("User");
 
         // „Passwort vergessen“ (#435): Link nur an die im Konto gespeicherte Adresse. Die Antwort ist
         // immer gleich, damit man damit nicht herausfinden kann, welche Adressen registriert sind.

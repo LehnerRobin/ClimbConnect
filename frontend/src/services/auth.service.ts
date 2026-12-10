@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../environments/environment';
-import { SKIP_FORBIDDEN_REDIRECT } from '../app/interceptors/error.interceptor';
+import { SKIP_ERROR_TOAST, SKIP_FORBIDDEN_REDIRECT } from '../app/interceptors/error.interceptor';
 
 interface JwtPayload {
   exp?: number;
@@ -94,6 +94,25 @@ export class AuthService {
     return this.http.post<AuthResponse>(`${this.apiUrl}/reset-password`, { token, newPassword }).pipe(
       tap(response => this.saveToken(response))
     );
+  }
+
+  /**
+   * Gleicht die Anmeldung mit dem Server ab (#442) – beim Start der App und wenn der Tab wieder
+   * in den Vordergrund kommt. Hat sich die Rolle geändert (z. B. Admin-Recht vergeben oder entzogen),
+   * wird das neue Token gespeichert, damit Menü und Seiten sie sofort kennen. Ist die Anmeldung
+   * ungültig (Konto gelöscht, Passwort zurückgesetzt), wird abgemeldet. Offline passiert nichts.
+   */
+  refreshSession(): void {
+    if (!this.isAuthenticated()) return;
+    const context = new HttpContext().set(SKIP_ERROR_TOAST, true);
+    this.http.post<AuthResponse>(`${this.apiUrl}/refresh`, null, { context }).subscribe({
+      next: response => {
+        if (response?.role?.toLowerCase() !== this.getRole()) this.saveToken(response);
+      },
+      error: (err: { status?: number }) => {
+        if (err.status === 401) this.logout();
+      }
+    });
   }
 
   logout(): void {
