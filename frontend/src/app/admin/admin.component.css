@@ -269,6 +269,19 @@
 .msg-success { background: #E3F0E4; border: 1px solid #B9D6BD; color: #2F5239; }
 .msg-error { background: #FBEDE6; border: 1px solid #E3B7A3; color: #8A3417; }
 
+/* Mailversand gestört / Schlüssel läuft bald ab (#427) */
+.mail-alert {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  background: #F9E0DA;
+  border: 2px solid #C2410C;
+  color: #7A2109;
+}
+.mail-alert-warn { background: #FDF3D8; border-color: #C99A1A; color: #6B4E05; }
+.mail-alert-help { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; opacity: 0.85; }
+
 .toggle-label {
   display: inline-flex;
   align-items: center;

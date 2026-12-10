@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AdminService, AreaSaveRequest, RouteSaveRequest, SectorSaveRequest } from '../../services/admin.service';
+import { AdminService, AreaSaveRequest, RouteSaveRequest, SectorSaveRequest, mailHinweis } from '../../services/admin.service';
 import { Area, AreasService, ClimbingRoute, Sector } from '../../services/areas.service';
 import { Grade, GradeService, gradeLabel } from '../../services/grade.service';
 import { ActivatedRoute } from '@angular/router';
@@ -65,6 +65,9 @@ export class AdminComponent implements OnInit {
 
   errorMsg = '';
   successMsg = '';
+
+  /** Hinweis, wenn der Mailversand gestört ist oder der Schlüssel bald abläuft (#427); null = alles gut. */
+  mailHinweis: { art: 'gestört' | 'warnung'; text: string } | null = null;
   backupLoading = false;
 
   readonly styles = ['Sport', 'Trad', 'Boulder', 'Multi-Pitch', 'Klettersteig'];
@@ -76,9 +79,18 @@ export class AdminComponent implements OnInit {
       this.setTab(tab);
     }
     this.loadAreas();
+    this.loadMailHealth();
     this.gradeService.getGrades().subscribe({
       next: grades => this.grades = grades,
       error: () => this.errorMsg = 'Grad-Liste konnte nicht geladen werden.'
+    });
+  }
+
+  /** Fragt einmal beim Öffnen den Mailversand ab. Ein Fehler beim Abfragen selbst zeigt keinen Hinweis. */
+  loadMailHealth(): void {
+    this.adminService.getMailHealth().subscribe({
+      next: health => this.mailHinweis = mailHinweis(health),
+      error: () => this.mailHinweis = null
     });
   }
 

@@ -10,6 +10,12 @@ import { NotificationService } from '../../services/notification.service';
  */
 export const SKIP_FORBIDDEN_REDIRECT = new HttpContextToken<boolean>(() => false);
 
+/**
+ * Gesetzt auf true: keine Fehlermeldung (Toast) anzeigen – die Komponente wertet die Antwort selbst aus.
+ * Z. B. GET /api/health/mail, das bei gestörtem Mailversand absichtlich 503 liefert (#427).
+ */
+export const SKIP_ERROR_TOAST = new HttpContextToken<boolean>(() => false);
+
 /** Nach so vielen Millisekunden ohne Antwort gilt eine Anfrage als gescheitert. */
 const REQUEST_TIMEOUT_MS = 20_000;
 
@@ -28,6 +34,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       if (error instanceof TimeoutError) {
         notifications.showError('Der Server antwortet gerade nicht. Bitte versuche es gleich noch einmal.');
         return throwError(() => new HttpErrorResponse({ status: 0, statusText: 'Timeout', url: req.url }));
+      }
+
+      if (req.context.get(SKIP_ERROR_TOAST)) {
+        return throwError(() => error);
       }
 
       if (error.status === 401) {

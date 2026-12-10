@@ -10,6 +10,13 @@
 
   <div class="cc-wrap admin-body">
 
+  @if (mailHinweis; as hinweis) {
+    <p class="mail-alert" [class.mail-alert-warn]="hinweis.art === 'warnung'" role="alert">
+      <strong>{{ hinweis.art === 'warnung' ? 'Achtung' : 'Störung' }}:</strong> {{ hinweis.text }}
+      <span class="mail-alert-help">Was tun: docs/DEPLOYMENT.md → „Überwachung“.</span>
+    </p>
+  }
+
   @if (successMsg) { <p class="msg-success">{{ successMsg }}</p> }
   @if (errorMsg)   { <p class="msg-error">{{ errorMsg }}</p> }
 

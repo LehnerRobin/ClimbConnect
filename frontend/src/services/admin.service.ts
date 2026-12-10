@@ -1,8 +1,38 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
+import { Observable, catchError, of, throwError } from 'rxjs';
 import { environment } from '../environments/environment';
+import { SKIP_ERROR_TOAST } from '../app/interceptors/error.interceptor';
 import { Appointment, Area, ClimbingRoute, ReportTarget, Sector } from './areas.service';
+
+/** Zustand des Mailversands (GET /api/health/mail, #427). */
+export interface MailHealth {
+  status: 'ok' | 'warnung' | 'gestört';
+  /** Grund-Code bei warnung/gestört, z. B. "kein_schluessel". */
+  grund: string | null;
+  geprueftUm: string;
+}
+
+/** Verständlicher Text zu den Grund-Codes aus der OpenSpec (mail-auffangnetz). */
+const MAIL_GRUND_TEXT: Record<string, string> = {
+  kein_schluessel:          'Auf dem Server ist kein Brevo-Schlüssel eingetragen.',
+  schluessel_abgelehnt:     'Brevo lehnt den Schlüssel ab – er ist abgelaufen oder wurde gelöscht.',
+  brevo_nicht_erreichbar:   'Brevo ist gerade nicht erreichbar.',
+  versand_fehlgeschlagen:   'Die letzte E-Mail konnte nicht verschickt werden.',
+  schluessel_laeuft_bald_ab: 'Seit 80 Tagen wurde keine E-Mail verschickt – Brevo schaltet den Schlüssel nach 90 Tagen ohne Nutzung ab.'
+};
+
+/**
+ * Hinweis für den Admin-Bereich: null bei "ok", sonst Art und Text.
+ * Unbekannte Grund-Codes bekommen einen allgemeinen Text, damit nie ein leerer Hinweis erscheint.
+ */
+export function mailHinweis(health: MailHealth | null): { art: 'gestört' | 'warnung'; text: string } | null {
+  if (!health || health.status === 'ok') return null;
+  const grund = (health.grund && MAIL_GRUND_TEXT[health.grund]) || 'Der Mailversand meldet ein Problem.';
+  return health.status === 'warnung'
+    ? { art: 'warnung', text: `Mailversand: Schlüssel läuft bald ab. ${grund}` }
+    : { art: 'gestört', text: `Mailversand gestört – neue Konten können ihre E-Mail nicht bestätigen. ${grund}` };
+}
 
 /** Formulardaten zum Anlegen oder Bearbeiten eines Gebiets. */
 export interface AreaSaveRequest {
@@ -180,6 +210,22 @@ export class AdminService {
   /** Report endgültig löschen, samt Foto. */
   deleteReport(id: number): Observable<void> {
     return this.http.delete<void>(`${this.api}/reports/${id}`);
+  }
+
+  // ── Mailversand (#427) ─────────────────────────────────────────────────────
+
+  /**
+   * Zustand des Mailversands. Das Backend antwortet bei Störung mit 503 – der Inhalt ist trotzdem
+   * der Status, deshalb wird er hier aus der Fehlerantwort geholt statt als Fehler weitergereicht.
+   */
+  getMailHealth(): Observable<MailHealth> {
+    return this.http.get<MailHealth>(`${this.api}/health/mail`, {
+      // 503 heißt hier „Mailversand gestört“, nicht „Server weg“ – kein allgemeiner Fehler-Toast
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true)
+    }).pipe(
+      catchError((err: HttpErrorResponse) =>
+        err.status === 503 && err.error?.status ? of(err.error as MailHealth) : throwError(() => err))
+    );
   }
 
   // ── Benutzer und Rollen (#237) ─────────────────────────────────────────────
