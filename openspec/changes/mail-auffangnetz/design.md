@@ -38,6 +38,9 @@ Mails verschickt die App über `IEmailSender`: `BrevoEmailSender`, wenn `Brevo:A
 - [Brevo-Ausfall kurz während der Prüfung erzeugt ein Issue] → Workflow prüft bei `gestört` nach 2 Minuten ein zweites Mal, erst dann wird gemeldet.
 - [Öffentlicher Endpunkt könnte missbraucht werden, um Brevo-Aufrufe auszulösen] → Ergebnis 1 Stunde im Cache + Rate-Limit.
 
+5. **Vorwarnung nach 80 Tagen (Entscheidung Robin, Review #428).** Der Zeitpunkt des letzten erfolgreichen Versands wird in `Data/mail-status.json` gespeichert (liegt auf dem Daten-Volume, überlebt Neustarts und Updates). Gab es 80 Tage lang keinen erfolgreichen Versand, meldet der Status `warnung` mit Grund `schluessel_laeuft_bald_ab` (HTTP 200 – noch funktioniert alles). Ohne bisherigen Versand zählt ab dem ersten Start mit dieser Funktion. Der Workflow legt dafür ein Issue „Warnung: Brevo-Schlüssel läuft bald ab“ an.
+   - *Alternative verworfen:* eine Datenbanktabelle – eine Migration nur für zwei Zeitstempel ist zu viel.
+
 ## Open Questions
 
-- Zählt der lesende Aufruf für Brevos Inaktivitätsregel? Falls nein: Vor Ablauf (z. B. nach 80 Tagen ohne Versand) meldet der Status `schluessel_laeuft_bald_ab`? – Entscheidung beim Review.
+(keine – die Vorwarnung wurde im Review mit „ja, nach 80 Tagen“ entschieden)

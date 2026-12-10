@@ -94,8 +94,16 @@ builder.Services.AddHttpClient<IWeatherSource, OpenMeteoSource>(c => c.Timeout =
 builder.Services.AddSingleton<WeatherService>();
 // E-Mail-Bestätigung (#243): Versand über Brevo, wenn ein API-Schlüssel gesetzt ist – sonst nur ins Log
 builder.Services.AddSingleton<IEmailDomainChecker, DnsEmailDomainChecker>();
+// Auffangnetz (#425): jeder Versand wird an MailHealthService gemeldet, Status unter /api/health/mail
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<MailHealthService>();
 if (!string.IsNullOrWhiteSpace(builder.Configuration["Brevo:ApiKey"]))
-    builder.Services.AddHttpClient<IEmailSender, BrevoEmailSender>();
+{
+    builder.Services.AddHttpClient<BrevoEmailSender>();
+    builder.Services.AddHttpClient<IMailKeyProbe, BrevoKeyProbe>(c => c.Timeout = TimeSpan.FromSeconds(10));
+    builder.Services.AddTransient<IEmailSender>(sp => new MonitoredEmailSender(
+        sp.GetRequiredService<BrevoEmailSender>(), sp.GetRequiredService<MailHealthService>()));
+}
 else
     builder.Services.AddSingleton<IEmailSender, LogEmailSender>();
 builder.Services.AddSingleton<UploadStorage>();
@@ -271,6 +279,20 @@ using (var scope = app.Services.CreateScope())
 // ENDPOINTS
 // --------------------
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" })).WithName("Health");
+
+// Zustand des Mailversands (#425) – öffentlich, deshalb nur Status, Grund-Code und Zeitpunkt.
+// 503 bei Störung, damit die Überwachung (GitHub Action) nur den Statuscode prüfen muss.
+app.MapGet("/api/health/mail", async (MailHealthService health, CancellationToken ct) =>
+{
+    var s = await health.GetStatusAsync(ct);
+    var body = new { status = s.Status, grund = s.Grund, geprueftUm = s.GeprueftUm };
+    return s.Status == MailHealth.Gestoert
+        ? Results.Json(body, statusCode: StatusCodes.Status503ServiceUnavailable)
+        : Results.Ok(body);
+})
+.WithName("MailHealth")
+.WithTags("Health")
+.RequireRateLimiting(RateLimitPolicies.Auth);
 
 // Alle API-Endpoints laufen durch den ValidationFilter, der die DataAnnotations der DTOs prüft
 var api = app.MapGroup(string.Empty).AddEndpointFilter<ValidationFilter>();
