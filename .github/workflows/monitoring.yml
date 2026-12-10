@@ -1,0 +1,34 @@
+name: Monitoring
+
+# Auffangnetz (#426, OpenSpec mail-auffangnetz): prüft alle 6 Stunden die Live-Seite und den
+# Mailversand. Störungen werden als Issue mit Label "störung" gemeldet und bei Erholung geschlossen.
+# Kann unter Actions → Monitoring → "Run workflow" auch per Knopfdruck gestartet werden.
+# Hinweis: GitHub pausiert geplante Workflows nach 60 Tagen ohne Aktivität im Repo.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: monitoring
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Seite + Mailversand prüfen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Prüfen und melden
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SITE: https://climbconnect.duckdns.org
+        run: bash .github/scripts/monitoring.sh

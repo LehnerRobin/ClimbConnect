@@ -88,11 +88,20 @@ docker compose up -d --build
 
 Frontend: http://localhost · Backend direkt (nur Debug): http://localhost:5004
 
+## Überwachung (Auffangnetz, #423)
+
+- `GET /api/health` – läuft die App?
+- `GET /api/health/mail` – funktioniert der Mailversand? Antwort `ok`, `warnung` (seit 80 Tagen keine Mail → Brevo schaltet den Schlüssel nach 90 Tagen ab) oder `gestört` (HTTP 503) mit Grund-Code: `kein_schluessel`, `schluessel_abgelehnt`, `brevo_nicht_erreichbar`, `versand_fehlgeschlagen`.
+- Der Workflow **Monitoring** (`.github/workflows/monitoring.yml`) prüft beides alle 6 Stunden. Bei einer Störung legt er ein Issue mit Label `störung` an – GitHub schickt dann eine Benachrichtigung. Ist alles wieder gut, schließt er das Issue selbst.
+- Per Knopfdruck: GitHub → Actions → Monitoring → **Run workflow**.
+- Achtung: GitHub pausiert geplante Workflows nach 60 Tagen ohne Aktivität im Repo – dann unter Actions wieder aktivieren.
+- Der Brevo-Schlüssel läuft außerdem am 10.12.2027 ab → vorher in Brevo einen neuen erzeugen und in `.env` eintragen.
+
 ## Fehlersuche
 
 | Problem | Lösung |
 |---|---|
 | Seite nicht erreichbar | Security List (80/443) und `sudo iptables -L INPUT` prüfen; `docker compose ps` |
 | Kein HTTPS-Zertifikat | DuckDNS-IP stimmt nicht oder Port 80 blockiert – `docker compose logs caddy` |
-| Bestätigungs-Mail kommt nicht an | Spam-Ordner prüfen; `docker compose logs api | grep -i brevo`; Absender in Brevo bestätigt? `BREVO_API_KEY` und `MAIL_FROM` in `.env` gesetzt? |
+| Bestätigungs-Mail kommt nicht an | `https://climbconnect.duckdns.org/api/health/mail` aufrufen (Grund-Code); Spam-Ordner prüfen; `docker compose logs api | grep -i brevo`; Absender in Brevo bestätigt? `BREVO_API_KEY` und `MAIL_FROM` in `.env` gesetzt? |
 | Backend startet nicht | `docker compose logs api` – meist fehlt `JWT_KEY` oder `SEED_ADMIN_PASSWORD` beim ersten Start |
