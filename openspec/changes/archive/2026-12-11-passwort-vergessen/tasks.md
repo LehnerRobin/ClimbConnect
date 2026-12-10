@@ -17,7 +17,7 @@
 
 ## 3. Betrieb
 
-- [ ] 3.1 Deploy, dann Adresse des Notfall-Admins auf `r.lehner1@students.htl-leonding.ac.at` umstellen (Backup vorher) und Rücksetzen einmal live testen
+- [x] 3.1 Deploy, dann Adresse des Notfall-Admins auf `r.lehner1@students.htl-leonding.ac.at` umstellen (Backup vorher) und Rücksetzen einmal live testen
 
 ## 4. Abschluss
 
