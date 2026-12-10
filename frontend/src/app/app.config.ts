@@ -1,5 +1,5 @@
 import { ApplicationConfig, LOCALE_ID } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, withComponentInputBinding, withNavigationErrorHandler } from '@angular/router';
 
 import {
   provideHttpClient,
@@ -8,6 +8,7 @@ import {
 } from '@angular/common/http';
 
 import { routes } from './app.routes';
+import { handleNavigationError } from './shared/chunk-reload';
 import { jwtInterceptor } from './interceptors/jwt.interceptor';
 import { errorInterceptor } from './interceptors/error.interceptor';
 import { pinnwandMockInterceptor } from './interceptors/pinnwand-mock.interceptor';
@@ -19,7 +20,9 @@ export const appConfig: ApplicationConfig = {
 
     provideRouter(
       routes,
-      withComponentInputBinding()
+      withComponentInputBinding(),
+      // Nach einem Update fehlende Seiten-Dateien: einmal neu laden statt still nichts tun (#441)
+      withNavigationErrorHandler(handleNavigationError)
     ),
 
     provideHttpClient(
