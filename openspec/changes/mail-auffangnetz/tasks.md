@@ -8,9 +8,9 @@
 
 ## 2. GitHub Action (#426)
 
-- [ ] 2.1 Label `störung` im Repo anlegen
-- [ ] 2.2 `.github/workflows/monitoring.yml`: Zeitplan alle 6 Stunden + `workflow_dispatch`, `permissions: issues: write`
-- [ ] 2.3 Prüfung mit Wiederholung nach 2 Minuten; Issue anlegen, kommentieren oder schließen
+- [x] 2.1 Label `störung` im Repo anlegen
+- [x] 2.2 `.github/workflows/monitoring.yml`: Zeitplan alle 6 Stunden + `workflow_dispatch`, `permissions: issues: write`
+- [x] 2.3 Prüfung mit Wiederholung nach 2 Minuten; Issue anlegen, kommentieren oder schließen
 - [ ] 2.4 Einmal per Knopfdruck ausführen und Ergebnis prüfen; `docs/DEPLOYMENT.md` ergänzen
 
 ## 3. Frontend: Admin-Hinweis (#427)
