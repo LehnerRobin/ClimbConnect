@@ -35,6 +35,14 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-10-9.3C.5 7.8 2.3 4.5 5.8 4c2-.3 4 .6 6.2 3 2.2-2.4 4.2-3.3 6.2-3 3.5.5 5.3 3.8 3.8 7.2-2.5 4.7-10 9.3-10 9.3Z" [attr.fill]="favoritesService.isFavorite(area.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
             {{ favoritesService.isFavorite(area.id) ? 'Favorit' : 'Zu Favoriten' }}
           </button>
+          <!-- Nur für Admins: Gebiet direkt im Admin-Bereich bearbeiten (#465) -->
+          @if (isAdmin) {
+            <a class="cc-btn-glass cc-glass nav-action edit-action" [routerLink]="['/admin']"
+               [queryParams]="{ tab: 'areas', edit: area.id }">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              Bearbeiten
+            </a>
+          }
           <!-- Navigation starten (#351) – nur mit Koordinaten -->
           @if (area.latitude != null && area.longitude != null) {
             <a class="cc-btn-glass cc-glass nav-action" target="_blank" rel="noopener"
@@ -130,6 +138,10 @@
                     <div class="routes-box">
                       <!-- Sonne oder Schatten (#323) -->
                       <app-sector-sun [sectorId]="sector.id" [orientation]="sector.orientationDegrees" />
+                      @if (isAdmin) {
+                        <a class="sector-edit-link" [routerLink]="['/admin']"
+                           [queryParams]="{ tab: 'sectors', area: area.id, edit: sector.id }">✏️ Sektor bearbeiten</a>
+                      }
                       @if (sector.loadingRoutes) {
                         <div class="mini-loading">
                           <div class="spinner spinner-sm"></div>

@@ -415,3 +415,9 @@
   color: #6B655B;
   text-align: center;
 }
+
+/* Admin: Sektor bearbeiten (#465) */
+.sector-edit-link {
+  display: inline-block; margin: 0 0 10px; font-size: 13px; font-weight: 700;
+  color: var(--cc-ink-soft, #5E554A); text-decoration: underline; text-underline-offset: 3px;
+}

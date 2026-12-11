@@ -20,8 +20,8 @@
 
 ## 4. Bearbeiten von der Gebietsseite (#465, Hoch)
 
-- [ ] 4.1 Knopf „Bearbeiten“ und Link „Sektor bearbeiten“, nur für Admins
-- [ ] 4.2 Tests
+- [x] 4.1 Knopf „Bearbeiten“ und Link „Sektor bearbeiten“, nur für Admins
+- [x] 4.2 Tests
 
 ## 5. Kopf, Reiter, Werkzeuge (#466, Mittel)
 
