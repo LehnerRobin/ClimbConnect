@@ -130,6 +130,8 @@ export interface AdminUser {
   role: UserRole;
   /** "YYYY-MM-DD" */
   memberSince?: string;
+  /** false = E-Mail-Adresse noch nicht bestätigt (#469). */
+  emailConfirmed?: boolean;
 }
 
 /** Ein Termin in der Admin-Liste (GET /api/admin/appointments, #223) – zusätzlich mit Ersteller. */
@@ -248,6 +250,13 @@ export class AdminService {
   }
 
   /** Admin-Rechte vergeben ("admin") oder entziehen ("user"). Wirkt im Backend sofort. */
+  /** Bestätigungsmail an ein unbestätigtes Konto erneut senden (#469). Fehler kommen mit Meldung zurück (409, 429, 503). */
+  resendConfirmation(id: number): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.api}/admin/users/${id}/resend-confirmation`, null, {
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true)
+    });
+  }
+
   setUserRole(id: number, role: UserRole): Observable<AdminUser> {
     return this.http.put<AdminUser>(`${this.api}/admin/users/${id}/role`, { role });
   }

@@ -44,8 +44,8 @@
 
 ## 8. Unbestätigte Konten (#469, Mittel)
 
-- [ ] 8.1 Backend: `emailConfirmed` in der Admin-Benutzerliste; `POST /api/admin/users/{id}/resend-confirmation` (429, 409) plus Tests
-- [ ] 8.2 Frontend: Markierung, Filter, Knopf, Tests
+- [x] 8.1 Backend: `emailConfirmed` in der Admin-Benutzerliste; `POST /api/admin/users/{id}/resend-confirmation` (429, 409) plus Tests
+- [x] 8.2 Frontend: Markierung, Filter, Knopf, Tests
 
 ## 9. Abschluss
 

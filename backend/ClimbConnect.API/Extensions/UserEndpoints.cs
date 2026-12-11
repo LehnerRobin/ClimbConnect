@@ -324,11 +324,36 @@ public static class UserEndpoints
         {
             var users = await db.Users
                 .OrderBy(u => u.Username)
-                .Select(u => new { u.Id, u.Username, u.Role, MemberSince = u.CreatedAtUtc.ToString("yyyy-MM-dd") })
+                .Select(u => new { u.Id, u.Username, u.Role, u.EmailConfirmed, MemberSince = u.CreatedAtUtc.ToString("yyyy-MM-dd") })
                 .ToListAsync();
             return Results.Ok(users);
         })
         .WithName("GetUsersWithRoles")
+        .WithTags("Users")
+        .RequireAuthorization("Admin");
+
+        // Admin: Bestätigungsmail erneut senden (#469) – z. B. wenn ein neues Teammitglied die Mail
+        // nicht gefunden hat. Die Adresse bleibt beim Admin unsichtbar; 2 Minuten Sperre gegen Mehrfachversand.
+        app.MapPost("/api/admin/users/{id:int}/resend-confirmation", async (int id, AppDbContext db,
+            IEmailSender mail, IConfiguration config, HttpRequest request, ILogger<Program> logger) =>
+        {
+            var user = await db.Users.FindAsync(id);
+            if (user is null) return Results.NotFound();
+            if (user.EmailConfirmed)
+                return Results.Conflict(new { error = "Dieses Konto ist schon bestätigt." });
+
+            var now = DateTime.UtcNow;
+            if (EmailVerification.RecentlySent(user, now))
+                return Results.Json(new { error = "Gerade erst verschickt – bitte 2 Minuten warten." }, statusCode: StatusCodes.Status429TooManyRequests);
+
+            var token = EmailVerification.NewToken(user, now);
+            await db.SaveChangesAsync();
+            if (!await AuthEndpoints.TrySendAsync(mail, user, token, EmailVerification.PublicUrl(config, request), logger))
+                return Results.Json(new { error = "Die Mail konnte nicht verschickt werden – Mailversand prüfen." }, statusCode: StatusCodes.Status503ServiceUnavailable);
+
+            return Results.Ok(new { message = "Bestätigungsmail verschickt." });
+        })
+        .WithName("AdminResendConfirmation")
         .WithTags("Users")
         .RequireAuthorization("Admin");
 

@@ -21,6 +21,10 @@
       <option ngValue="user">User</option>
     </select>
   </label>
+  <label class="check-filter">
+    <input type="checkbox" name="onlyUnconfirmed" [(ngModel)]="onlyUnconfirmed">
+    nur nicht bestätigt ({{ unconfirmedCount }})
+  </label>
 </div>
 
 @if (error) {
@@ -51,12 +55,22 @@
             <td>
               <a [routerLink]="['/users', u.id]" class="username">{{ u.username }}</a>
               @if (isSelf(u)) { <span class="self">(du)</span> }
+              @if (u.emailConfirmed === false) {
+                <span class="unconfirmed" title="Hat die E-Mail-Adresse noch nicht bestätigt und kann sich noch nicht anmelden">✉️ nicht bestätigt</span>
+              }
             </td>
             <td data-label="Mitglied seit" class="tnum">{{ formatDate(u.memberSince) }}</td>
             <td data-label="Rolle">
               <span class="role" [class.role-admin]="u.role === 'admin'">{{ u.role === 'admin' ? 'Admin' : 'User' }}</span>
             </td>
             <td class="actions-col">
+              @if (u.emailConfirmed === false) {
+                <button type="button" class="cc-btn-outline cc-btn-sm resend"
+                        (click)="resendConfirmation(u)" [disabled]="resendId === u.id"
+                        [attr.aria-label]="'Bestätigungsmail an ' + u.username + ' erneut senden'">
+                  {{ resendId === u.id ? 'Sende …' : 'Mail erneut senden' }}
+                </button>
+              }
               @if (u.role === 'admin') {
                 <button type="button" class="cc-btn-danger cc-btn-sm"
                         (click)="removeAdmin(u)"

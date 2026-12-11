@@ -17,6 +17,13 @@ public static class EmailVerification
     /// <summary>Ist die Bestätigung eingeschaltet? Standard ja; die Tests schalten sie aus.</summary>
     public static bool IsRequired(IConfiguration config) => config.GetValue("EmailVerification:Required", true);
 
+    /// <summary>Mindestabstand zwischen zwei Bestätigungsmails, die ein Admin auslöst (#469).</summary>
+    public static readonly TimeSpan ResendDelay = TimeSpan.FromMinutes(2);
+
+    /// <summary>Wurde vor weniger als <see cref="ResendDelay"/> schon ein Link erzeugt? Die Sendezeit ergibt sich aus Ablauf minus Gültigkeit.</summary>
+    public static bool RecentlySent(User user, DateTime nowUtc) =>
+        user.EmailConfirmationExpiresUtc is { } expires && expires - Lifetime > nowUtc - ResendDelay;
+
     /// <summary>Erzeugt einen neuen Token, speichert Hash und Ablaufzeit am User und gibt den Token zurück.</summary>
     public static string NewToken(User user, DateTime nowUtc)
     {
