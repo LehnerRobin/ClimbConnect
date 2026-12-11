@@ -5,6 +5,7 @@ import { map, switchMap } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { fetchAllPages, PagedResponse } from './paging';
 import { prepareImageForUpload } from '../app/shared/image-prepare';
+import { SectorSun } from '../app/shared/sun';
 
 export interface Area {
   id: number;
@@ -67,6 +68,8 @@ export interface Sector {
   position?: number;
   /** Fläche auf dem Gebietsfoto, Punkte [x, y] relativ zum Foto (0–1); null = automatisch (#370). */
   overview?: number[][] | null;
+  /** Blickrichtung der Wand in Grad (0 = Nord, 180 = Süd) für die Sonnenzeiten (#323). */
+  orientationDegrees?: number | null;
 }
 
 export interface ClimbingRoute {
@@ -303,6 +306,11 @@ export class AreasService {
 
   getAreaById(id: number): Observable<Area> {
     return this.http.get<Area>(`${this.apiUrl}/areas/${id}`);
+  }
+
+  /** Sonnenzeiten eines Sektors für heute sowie 21.6. und 21.12. (#323). */
+  getSectorSun(sectorId: number): Observable<SectorSun> {
+    return this.http.get<SectorSun>(`${this.apiUrl}/sectors/${sectorId}/sun`);
   }
 
   getSectorsByArea(areaId: number): Observable<Sector[]> {
