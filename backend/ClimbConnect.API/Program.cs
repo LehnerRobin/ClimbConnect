@@ -334,6 +334,7 @@ api.MapDemoDataEndpoints();
 api.MapPinnwandEndpoints();
 api.MapModerationEndpoints();
 api.MapFavoriteEndpoints();
+api.MapStatsEndpoints();
 
 app.Run();
 

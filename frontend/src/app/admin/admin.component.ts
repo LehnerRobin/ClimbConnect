@@ -16,21 +16,22 @@ import { uploadErrorMessage } from '../shared/image-prepare';
 import { CaseListComponent } from './moderation/case-list.component';
 import { FeedbackListComponent } from './feedback/feedback-list.component';
 import { AdminReportsComponent } from './reports/admin-reports.component';
+import { AdminOverviewComponent } from './admin-overview.component';
 import { TopoEditorComponent } from './topos/topo-editor.component';
 import { AdminAppointmentsComponent } from './appointments/admin-appointments.component';
 import { AdminUsersComponent } from './users/admin-users.component';
 import { PendingReportsService } from '../../services/pending-reports.service';
 import { COMPASS, orientationError } from '../shared/sun';
 
-type AdminTab = 'areas' | 'sectors' | 'routes' | 'topos' | 'appointments' | 'users' | 'reports' | 'moderation' | 'feedback';
+type AdminTab = 'overview' | 'areas' | 'sectors' | 'routes' | 'topos' | 'appointments' | 'users' | 'reports' | 'moderation' | 'feedback';
 
 /** Alle Tabs – zum Prüfen von ?tab=… in der URL. */
-const ADMIN_TABS: AdminTab[] = ['areas', 'sectors', 'routes', 'topos', 'appointments', 'users', 'reports', 'moderation', 'feedback'];
+const ADMIN_TABS: AdminTab[] = ['overview', 'areas', 'sectors', 'routes', 'topos', 'appointments', 'users', 'reports', 'moderation', 'feedback'];
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule, CaseListComponent, FeedbackListComponent, AdminReportsComponent, AdminAppointmentsComponent, AdminUsersComponent, TopoEditorComponent, AreaPickerComponent],
+  imports: [CommonModule, FormsModule, CaseListComponent, FeedbackListComponent, AdminReportsComponent, AdminAppointmentsComponent, AdminUsersComponent, TopoEditorComponent, AreaPickerComponent, AdminOverviewComponent],
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.css']
 })
@@ -52,7 +53,8 @@ export class AdminComponent implements OnInit {
   grades: Grade[] = [];
   readonly gradeLabel = gradeLabel;
 
-  activeTab: AdminTab = 'areas';
+  /** Ohne ?tab= startet der Admin-Bereich mit der Übersicht (#327). */
+  activeTab: AdminTab = 'overview';
 
   /**
    * Gewähltes Gebiet und Sektor – gelten für alle Reiter und stehen in der Adresse

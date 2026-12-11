@@ -28,6 +28,13 @@
   <!-- Tabs -->
   <!-- Reiter in Gruppen; am Handy waagrecht wischbar (#466) -->
   <nav class="tabs cc-tabs" aria-label="Admin-Bereiche">
+    <div class="tab-group" role="group" aria-label="Übersicht">
+      <span class="tab-group-label">Start</span>
+      <button [class.active]="activeTab === 'overview'" (click)="setTab('overview')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Übersicht
+      </button>
+    </div>
     <div class="tab-group" role="group" aria-label="Inhalte">
       <span class="tab-group-label">Inhalte</span>
       <button [class.active]="activeTab === 'areas'"   (click)="setTab('areas')">
@@ -87,6 +94,12 @@
   <!-- ══════════════════════════════════════════════════════════════════════ -->
   <!-- TAB: GEBIETE                                                          -->
   <!-- ══════════════════════════════════════════════════════════════════════ -->
+  @if (activeTab === 'overview') {
+    <section class="tab-content">
+      <app-admin-overview (openTab)="setTab($event)" />
+    </section>
+  }
+
   @if (activeTab === 'areas') {
     <section class="tab-content">
 

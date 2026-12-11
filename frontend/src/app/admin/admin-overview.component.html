@@ -1,0 +1,71 @@
+<section class="overview">
+  @if (loading) {
+    <p class="ov-muted" role="status">Kennzahlen werden geladen …</p>
+  } @else if (error) {
+    <div class="ov-error" role="alert">
+      <p>{{ error }}</p>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="load()">Erneut versuchen</button>
+    </div>
+  } @else if (stats) {
+    <!-- Offene Arbeit zuerst – das ist, was wir Admins tun sollten -->
+    <h3 class="ov-title">{{ openWorkTotal ? 'Wartet auf euch' : 'Alles erledigt ✓' }}</h3>
+    <div class="ov-tiles">
+      <button type="button" class="ov-tile ov-work" [class.ov-hot]="stats.openWork.pendingReports" (click)="openTab.emit('reports')">
+        <strong>{{ stats.openWork.pendingReports }}</strong><span>Reports zu prüfen</span>
+      </button>
+      <button type="button" class="ov-tile ov-work" [class.ov-hot]="stats.openWork.openModerationCases" (click)="openTab.emit('moderation')">
+        <strong>{{ stats.openWork.openModerationCases }}</strong><span>Pinnwand-Fälle offen</span>
+      </button>
+      <button type="button" class="ov-tile ov-work" [class.ov-hot]="stats.openWork.unreadFeedback" (click)="openTab.emit('feedback')">
+        <strong>{{ stats.openWork.unreadFeedback }}</strong><span>Feedback ungelesen</span>
+      </button>
+    </div>
+
+    <h3 class="ov-title">Gesamt</h3>
+    <div class="ov-tiles">
+      <div class="ov-tile"><strong>{{ stats.totals.users }}</strong><span>Benutzer</span></div>
+      <div class="ov-tile"><strong>{{ stats.totals.areas }}</strong><span>Gebiete</span></div>
+      <div class="ov-tile"><strong>{{ stats.totals.routes }}</strong><span>Routen in {{ stats.totals.sectors }} Sektoren</span></div>
+      <div class="ov-tile"><strong>{{ stats.totals.ascents }}</strong><span>Begehungen</span></div>
+      <button type="button" class="ov-tile ov-work" (click)="openTab.emit('topos')">
+        <strong>{{ topoPercent }} %</strong>
+        <span>Routen mit Topo-Linie ({{ stats.topos.routesWithLine }}/{{ stats.topos.routesTotal }}, {{ stats.topos.topoImages }} Wandfotos)</span>
+      </button>
+    </div>
+
+    <div class="ov-charts">
+      <figure class="ov-chart">
+        <figcaption><strong>Aktivität</strong> – {{ sum('ascents') }} Begehungen, {{ sum('newUsers') }} neue Benutzer in 12 Monaten</figcaption>
+        <div class="ov-canvas"><canvas #activityChart aria-label="Begehungen und neue Benutzer pro Monat" role="img"></canvas></div>
+      </figure>
+      <figure class="ov-chart">
+        <figcaption><strong>Sessions</strong> – {{ sum('sessions') }} Sessions, {{ sum('participants') }} Teilnahmen in 12 Monaten</figcaption>
+        <div class="ov-canvas"><canvas #sessionChart aria-label="Sessions und Teilnahmen pro Monat" role="img"></canvas></div>
+      </figure>
+    </div>
+
+    <div class="ov-tops">
+      <div class="ov-top">
+        <h3 class="ov-title">Beliebteste Routen</h3>
+        @if (stats.topRoutes.length) {
+          <ol>
+            @for (r of stats.topRoutes; track r.id) {
+              <li><span>{{ r.name }} <small>{{ r.areaName }}</small></span><b>{{ r.count }}</b></li>
+            }
+          </ol>
+        } @else { <p class="ov-muted">Noch keine Begehungen.</p> }
+      </div>
+      <div class="ov-top">
+        <h3 class="ov-title">Beliebteste Gebiete</h3>
+        @if (stats.topAreas.length) {
+          <ol>
+            @for (a of stats.topAreas; track a.id) {
+              <li><span>{{ a.name }}</span><b>{{ a.count }}</b></li>
+            }
+          </ol>
+        } @else { <p class="ov-muted">Noch keine Begehungen.</p> }
+      </div>
+    </div>
+    <p class="ov-muted ov-note">Nur Summen, keine Personendaten. Beispieldaten zählen mit.</p>
+  }
+</section>

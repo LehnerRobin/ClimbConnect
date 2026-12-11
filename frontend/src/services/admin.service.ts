@@ -6,6 +6,26 @@ import { SKIP_ERROR_TOAST } from '../app/interceptors/error.interceptor';
 import { Appointment, Area, ClimbingRoute, ReportTarget, Sector } from './areas.service';
 import { AreaOverviewItem } from '../app/shared/area-overview';
 
+/** Admin-Kennzahlen (GET /api/admin/stats, #327) – nur Summen, keine Personendaten. */
+export interface AdminStats {
+  totals: { users: number; areas: number; sectors: number; routes: number; ascents: number };
+  /** 12 Monate, ältester zuerst; month im Format "yyyy-MM". */
+  monthly: { month: string; newUsers: number; ascents: number; sessions: number; participants: number }[];
+  topRoutes: AdminStatsTopItem[];
+  topAreas: AdminStatsTopItem[];
+  openWork: { pendingReports: number; openModerationCases: number; unreadFeedback: number };
+  topos: { routesWithLine: number; routesTotal: number; topoImages: number };
+}
+
+/** Eintrag der Top-Listen: Route bzw. Gebiet mit Anzahl Begehungen. */
+export interface AdminStatsTopItem {
+  id: number;
+  name: string;
+  /** Nur bei Routen: Name des Gebiets. */
+  areaName: string | null;
+  count: number;
+}
+
 /** Zustand des Mailversands (GET /api/health/mail, #427). */
 export interface MailHealth {
   status: 'ok' | 'warnung' | 'gestört';
@@ -222,6 +242,13 @@ export class AdminService {
   // ── Gebietsübersicht (#463) ────────────────────────────────────────────────
 
   /** Alle Gebiete mit Sektor-/Routenanzahl und fehlenden Infos (nur Admin). */
+  /** Kennzahlen für den Reiter „Übersicht“ (#327); Fehler zeigt die Übersicht selbst an. */
+  getStats(): Observable<AdminStats> {
+    return this.http.get<AdminStats>(`${this.api}/admin/stats`, {
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true)
+    });
+  }
+
   getAreaOverview(): Observable<AreaOverviewItem[]> {
     return this.http.get<AreaOverviewItem[]>(`${this.api}/admin/areas/overview`);
   }
