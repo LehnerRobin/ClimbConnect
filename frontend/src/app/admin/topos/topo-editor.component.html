@@ -8,10 +8,7 @@
   <div class="pickers">
     <label>
       Gebiet
-      <select [ngModel]="areaId" (ngModelChange)="selectArea($event)">
-        <option [ngValue]="null">– Gebiet wählen –</option>
-        @for (a of areas; track a.id) { <option [ngValue]="a.id">{{ a.name }}</option> }
-      </select>
+      <app-area-picker [areas]="areas" [selectedId]="areaId" (picked)="selectArea($event.id)" />
     </label>
     <label>
       Sektor

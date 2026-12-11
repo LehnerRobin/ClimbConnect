@@ -1,4 +1,5 @@
-import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, inject } from '@angular/core';
+import { AreaPickerComponent } from '../../shared/area-picker.component';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { AdminService } from '../../../services/admin.service';
@@ -22,7 +23,7 @@ const CANVAS_WIDTH = 1000;
 @Component({
   selector: 'app-topo-editor',
   standalone: true,
-  imports: [FormsModule],
+  imports: [AreaPickerComponent, FormsModule],
   templateUrl: './topo-editor.component.html',
   styleUrls: ['./topo-editor.component.css']
 })
@@ -37,6 +38,12 @@ export class TopoEditorComponent implements OnInit {
   readonly width = CANVAS_WIDTH;
   readonly gradeLabel = gradeLabel;
   readonly gradeColor = gradeColor;
+
+  /** Auswahl aus den anderen Admin-Reitern (#464). */
+  @Input() initialAreaId: number | null = null;
+  @Input() initialSectorId: number | null = null;
+  /** Meldet jede Auswahl zurück, damit sie in den anderen Reitern gilt. */
+  @Output() selectionChange = new EventEmitter<{ areaId: number | null; sectorId: number | null }>();
 
   // Auswahl
   areas: Area[] = [];
@@ -75,25 +82,34 @@ export class TopoEditorComponent implements OnInit {
 
   ngOnInit(): void {
     this.areasService.getAreas().subscribe({ next: areas => this.areas = areas });
+    if (this.initialAreaId) this.selectArea(this.initialAreaId, this.initialSectorId, false);
     this.gradeService.getGrades().subscribe({ next: grades => this.grades = grades });
   }
 
   // ── Auswahl ────────────────────────────────────────────────────────────────
 
   /** Gebiet gewählt: Sektoren laden, alles darunter zurücksetzen. */
-  selectArea(areaId: number | null): void {
+  selectArea(areaId: number | null, sectorId: number | null = null, notify = true): void {
     this.areaId = areaId;
     this.sectorId = null;
     this.sectors = [];
     this.topos = [];
     this.routes = [];
     this.stopEditing();
-    if (areaId) this.areasService.getSectorsByArea(areaId).subscribe({ next: s => this.sectors = s });
+    if (notify) this.selectionChange.emit({ areaId, sectorId: null });
+    if (areaId) this.areasService.getSectorsByArea(areaId).subscribe({
+      next: s => {
+        this.sectors = s;
+        // Gemerkter Sektor aus den anderen Reitern (#464)
+        if (sectorId && s.some(x => x.id === sectorId)) this.selectSector(sectorId, notify);
+      }
+    });
   }
 
   /** Sektor gewählt: Wandfotos und Routen laden. */
-  selectSector(sectorId: number | null): void {
+  selectSector(sectorId: number | null, notify = true): void {
     this.sectorId = sectorId;
+    if (notify) this.selectionChange.emit({ areaId: this.areaId, sectorId });
     this.stopEditing();
     this.reload();
   }
