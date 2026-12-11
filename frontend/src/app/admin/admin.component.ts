@@ -1,5 +1,6 @@
 import { AreaOverviewItem, countsText, filterOverview, missingLabel } from '../shared/area-overview';
-import { Component, OnInit, inject } from '@angular/core';
+import { NotificationService } from '../../services/notification.service';
+import { Component, OnInit, inject, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService, AreaSaveRequest, RouteSaveRequest, SectorSaveRequest, mailHinweis } from '../../services/admin.service';
@@ -34,6 +35,8 @@ export class AdminComponent implements OnInit {
   private areasService = inject(AreasService);
   private gradeService = inject(GradeService);
   private route = inject(ActivatedRoute);
+  private notifications = inject(NotificationService);
+  private host = inject(ElementRef<HTMLElement>);
   /** Zähler wartender Reports für den Reiter (#320) – wird vom Menü aktuell gehalten. */
   readonly pendingReports = inject(PendingReportsService);
 
@@ -75,6 +78,10 @@ export class AdminComponent implements OnInit {
 
   errorMsg = '';
   successMsg = '';
+  /** Fehler beim Speichern – steht direkt über den Knöpfen des offenen Formulars (#462). */
+  formError = '';
+  /** true, solange ein Formular gespeichert wird: Knopf gesperrt, zeigt „Speichere …“ (#462). */
+  saving = false;
 
   /** Hinweis, wenn der Mailversand gestört ist oder der Schlüssel bald abläuft (#427); null = alles gut. */
   mailHinweis: { art: 'gestört' | 'warnung'; text: string } | null = null;
@@ -242,6 +249,7 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     this.editingArea = null;
     this.areaForm = this.emptyAreaForm();
     this.showAreaForm = true;
+    this.openForm();
   }
 
   startEditArea(area: Area): void {
@@ -267,12 +275,14 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
       closedUntil: area.closedUntil ?? ''
     };
     this.showAreaForm = true;
+    this.openForm();
   }
 
   saveArea(): void {
-    if (!this.areaForm.name.trim()) { this.errorMsg = 'Name ist erforderlich.'; return; }
+    if (this.saving) return;
+    if (!this.areaForm.name.trim()) { this.fail('Name ist erforderlich.'); return; }
     const coordinateError = this.validateCoordinates(this.areaForm.latitude, this.areaForm.longitude);
-    if (coordinateError) { this.errorMsg = coordinateError; return; }
+    if (coordinateError) { this.fail(coordinateError); return; }
     this.clearMessages();
 
     const payload: AreaSaveRequest = {
@@ -296,13 +306,14 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
       ? this.adminService.updateArea(this.editingArea.id, payload)
       : this.adminService.createArea(payload);
 
+    this.saving = true;
     req.subscribe({
       next: () => {
-        this.successMsg = this.editingArea ? 'Gebiet aktualisiert.' : 'Gebiet erstellt.';
+        this.ok(this.editingArea ? 'Gebiet aktualisiert.' : 'Gebiet erstellt.');
         this.showAreaForm = false;
         this.loadAreas();
       },
-      error: (err) => { this.errorMsg = err?.error?.error ?? 'Fehler beim Speichern.'; }
+      error: (err) => this.fail(err?.error?.error ?? 'Fehler beim Speichern.')
     });
   }
 
@@ -333,8 +344,8 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
   deleteArea(area: Area): void {
     if (!confirm(`Gebiet "${area.name}" wirklich löschen? Alle zugehörigen Sektoren und Routen werden ebenfalls gelöscht.`)) return;
     this.adminService.deleteArea(area.id).subscribe({
-      next: () => { this.successMsg = 'Gebiet gelöscht.'; this.loadAreas(); },
-      error: (err) => { this.errorMsg = err?.error?.error ?? 'Fehler beim Löschen.'; }
+      next: () => { this.ok('Gebiet gelöscht.'); this.loadAreas(); },
+      error: (err) => this.notifications.showError(err?.error?.error ?? 'Fehler beim Löschen.')
     });
   }
 
@@ -357,6 +368,7 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     this.editingSector = null;
     this.sectorForm = { name: '', description: '', orientation: null };
     this.showSectorForm = true;
+    this.openForm();
   }
 
   /** Ist die Ausrichtung keine der 8 Himmelsrichtungen? Dann zeigt die Auswahl „genau“. */
@@ -376,12 +388,14 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     this.sectorForm = { name: sector.name ?? '', description: sector.description ?? '',
                         orientation: sector.orientationDegrees ?? null };
     this.showSectorForm = true;
+    this.openForm();
   }
 
   saveSector(): void {
-    if (!this.sectorForm.name.trim()) { this.errorMsg = 'Name ist erforderlich.'; return; }
+    if (this.saving) return;
+    if (!this.sectorForm.name.trim()) { this.fail('Name ist erforderlich.'); return; }
     const orientationProblem = orientationError(this.sectorForm.orientation);
-    if (orientationProblem) { this.errorMsg = orientationProblem; return; }
+    if (orientationProblem) { this.fail(orientationProblem); return; }
     const area = this.selectedAreaForSectors;
     if (!area) return;
     this.clearMessages();
@@ -396,13 +410,14 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
       ? this.adminService.updateSector(this.editingSector.id, payload)
       : this.adminService.createSector(area.id, payload);
 
+    this.saving = true;
     req.subscribe({
       next: () => {
-        this.successMsg = this.editingSector ? 'Sektor aktualisiert.' : 'Sektor erstellt.';
+        this.ok(this.editingSector ? 'Sektor aktualisiert.' : 'Sektor erstellt.');
         this.showSectorForm = false;
         this.selectAreaForSectors(area);
       },
-      error: (err) => { this.errorMsg = err?.error?.error ?? 'Fehler beim Speichern.'; }
+      error: (err) => this.fail(err?.error?.error ?? 'Fehler beim Speichern.')
     });
   }
 
@@ -411,10 +426,10 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     const area = this.selectedAreaForSectors;
     this.adminService.deleteSector(sector.id).subscribe({
       next: () => {
-        this.successMsg = 'Sektor gelöscht.';
+        this.ok('Sektor gelöscht.');
         this.selectAreaForSectors(area ?? undefined);
       },
-      error: (err) => { this.errorMsg = err?.error?.error ?? 'Fehler beim Löschen.'; }
+      error: (err) => this.notifications.showError(err?.error?.error ?? 'Fehler beim Löschen.')
     });
   }
 
@@ -471,6 +486,7 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     this.editingRoute = null;
     this.routeForm = { name: '', grade: '', style: 'Sport', lengthMeters: null, description: '' };
     this.showRouteForm = true;
+    this.openForm();
   }
 
   startEditRoute(route: ClimbingRoute): void {
@@ -483,11 +499,13 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
       description:  route.description ?? ''
     };
     this.showRouteForm = true;
+    this.openForm();
   }
 
   saveRoute(): void {
-    if (!this.routeForm.name.trim()) { this.errorMsg = 'Name ist erforderlich.'; return; }
-    if (!this.routeForm.grade.trim()) { this.errorMsg = 'Bitte einen Grad auswählen.'; return; }
+    if (this.saving) return;
+    if (!this.routeForm.name.trim()) { this.fail('Name ist erforderlich.'); return; }
+    if (!this.routeForm.grade.trim()) { this.fail('Bitte einen Grad auswählen.'); return; }
     const sector = this.selectedSectorForRoutes;
     if (!sector) return;
     this.clearMessages();
@@ -504,13 +522,14 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
       ? this.adminService.updateRoute(this.editingRoute.id, payload)
       : this.adminService.createRoute(sector.id, payload);
 
+    this.saving = true;
     req.subscribe({
       next: () => {
-        this.successMsg = this.editingRoute ? 'Route aktualisiert.' : 'Route erstellt.';
+        this.ok(this.editingRoute ? 'Route aktualisiert.' : 'Route erstellt.');
         this.showRouteForm = false;
         this.selectSectorForRoutes(sector);
       },
-      error: (err) => { this.errorMsg = err?.error?.error ?? 'Fehler beim Speichern.'; }
+      error: (err) => this.fail(err?.error?.error ?? 'Fehler beim Speichern.')
     });
   }
 
@@ -519,10 +538,10 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     const sector = this.selectedSectorForRoutes;
     this.adminService.deleteRoute(route.id).subscribe({
       next: () => {
-        this.successMsg = 'Route gelöscht.';
+        this.ok('Route gelöscht.');
         this.selectSectorForRoutes(sector ?? undefined);
       },
-      error: (err) => { this.errorMsg = err?.error?.error ?? 'Fehler beim Löschen.'; }
+      error: (err) => this.notifications.showError(err?.error?.error ?? 'Fehler beim Löschen.')
     });
   }
 
@@ -534,7 +553,36 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     }
   }
 
-  private clearMessages(): void { this.errorMsg = ''; this.successMsg = ''; }
+  private clearMessages(): void { this.errorMsg = ''; this.successMsg = ''; this.formError = ''; }
+
+  /** Erfolg: kurzer grüner Hinweis unten am Bildschirm – sichtbar, egal wo man gerade ist (#462). */
+  private ok(text: string): void {
+    this.saving = false;
+    this.formError = '';
+    this.successMsg = '';
+    this.notifications.showSuccess(text);
+  }
+
+  /** Fehler: bleibt beim offenen Formular über den Knöpfen stehen und kommt zusätzlich als Hinweis (#462). */
+  private fail(text: string): void {
+    this.saving = false;
+    this.formError = text;
+    this.notifications.showError(text);
+  }
+
+  /**
+   * Ein Formular wurde geöffnet: alte Fehler weg, Formular in den Blick scrollen und das erste Feld
+   * fokussieren (#462). setTimeout, weil das Formular erst nach dem nächsten Rendern existiert.
+   */
+  private openForm(): void {
+    this.formError = '';
+    setTimeout(() => {
+      const form = (this.host.nativeElement as HTMLElement).querySelector?.('.inline-form');
+      if (!form) return;
+      form.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      (form.querySelector('input, textarea, select') as HTMLElement | null)?.focus({ preventScroll: true });
+    });
+  }
 
   private resetForms(): void {
     this.showAreaForm = false;

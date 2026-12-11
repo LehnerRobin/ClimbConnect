@@ -353,3 +353,5 @@
 }
 .area-complete { font-size: 12.5px; font-weight: 600; color: #2F5239; }
 .area-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Fehler beim Speichern direkt über den Knöpfen (#462) */
+.form-error { margin-top: 12px; }
