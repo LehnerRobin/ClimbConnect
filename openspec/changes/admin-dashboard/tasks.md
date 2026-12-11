@@ -2,9 +2,9 @@
 
 ## 1. Backend: Kennzahlen-Endpoint (#415)
 
-- [ ] 1.1 Hilfsfunktion für 12 Monatsschlüssel (Wiener Zeit) mit Auffüllen auf 0 – geprüft durch Unit-Tests (Monat ohne Daten = 0, Jahreswechsel)
-- [ ] 1.2 `GET /api/admin/stats` mit Gesamtzahlen, Monatsreihen (Benutzer, Begehungen, Sessions inkl. archivierter, Teilnahmen), Top 5 Routen/Gebiete, offener Arbeit und Topo-Fortschritt, nur für Admin – geprüft durch Integrationstests (401/403/200, Zahlen stimmen nach Anlegen von Testdaten)
-- [ ] 1.3 Test, dass die Antwort keine Benutzernamen oder E-Mail-Adressen enthält – Integrationstest grün
+- [x] 1.1 Hilfsfunktion für 12 Monatsschlüssel (Wiener Zeit) mit Auffüllen auf 0 – geprüft durch Unit-Tests (Monat ohne Daten = 0, Jahreswechsel)
+- [x] 1.2 `GET /api/admin/stats` mit Gesamtzahlen, Monatsreihen (Benutzer, Begehungen, Sessions inkl. archivierter, Teilnahmen), Top 5 Routen/Gebiete, offener Arbeit und Topo-Fortschritt, nur für Admin – geprüft durch Integrationstests (401/403/200, Zahlen stimmen nach Anlegen von Testdaten)
+- [x] 1.3 Test, dass die Antwort keine Benutzernamen oder E-Mail-Adressen enthält – Integrationstest grün
 
 ## 2. Frontend: Reiter „Übersicht“ (#416)
 
