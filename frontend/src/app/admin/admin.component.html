@@ -161,9 +161,10 @@
           </div>
           <p class="form-hint">Nach dem Enddatum verschwindet die Sperre von selbst. Zum Aufheben den Grund löschen.</p>
 
+          @if (formError) { <p class="msg-error form-error" role="alert">{{ formError }}</p> }
           <div class="form-actions">
             <button class="btn btn-secondary btn-sm" (click)="showAreaForm = false">Abbrechen</button>
-            <button class="btn btn-dark btn-sm" (click)="saveArea()">Speichern</button>
+            <button class="btn btn-dark btn-sm" [disabled]="saving" (click)="saveArea()">{{ saving ? 'Speichere …' : 'Speichern' }}</button>
           </div>
         </div>
       }
@@ -261,9 +262,10 @@
               </div>
             </div>
 
+            @if (formError) { <p class="msg-error form-error" role="alert">{{ formError }}</p> }
             <div class="form-actions">
               <button class="btn btn-secondary btn-sm" (click)="showSectorForm = false">Abbrechen</button>
-              <button class="btn btn-dark btn-sm"   (click)="saveSector()">Speichern</button>
+              <button class="btn btn-dark btn-sm" [disabled]="saving" (click)="saveSector()">{{ saving ? 'Speichere …' : 'Speichern' }}</button>
             </div>
           </div>
         }
@@ -376,9 +378,10 @@
               <textarea [(ngModel)]="routeForm.description" placeholder="Routenbeschreibung, Charakter..."></textarea>
             </div>
 
+            @if (formError) { <p class="msg-error form-error" role="alert">{{ formError }}</p> }
             <div class="form-actions">
               <button class="btn btn-secondary btn-sm" (click)="showRouteForm = false">Abbrechen</button>
-              <button class="btn btn-dark btn-sm"   (click)="saveRoute()">Speichern</button>
+              <button class="btn btn-dark btn-sm" [disabled]="saving" (click)="saveRoute()">{{ saving ? 'Speichere …' : 'Speichern' }}</button>
             </div>
           </div>
         }

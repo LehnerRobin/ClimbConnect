@@ -7,7 +7,8 @@ import { NotificationService } from '../../services/notification.service';
   standalone: true,
   template: `
     @if (notifications.message(); as text) {
-      <div class="toast" role="alert">
+      <div class="toast" [class.success]="notifications.kind() === 'success'"
+           [attr.role]="notifications.kind() === 'success' ? 'status' : 'alert'">
         <span>{{ text }}</span>
         <button type="button" (click)="notifications.dismiss()" aria-label="Meldung schließen">×</button>
       </div>
@@ -32,6 +33,11 @@ import { NotificationService } from '../../services/notification.service';
       box-shadow: var(--shadow-md);
       font-size: 14px;
       line-height: 1.4;
+    }
+    .toast.success {
+      background: #E3F0E4;
+      color: #2F5239;
+      border-color: #B9D6BD;
     }
     button {
       border: none;
