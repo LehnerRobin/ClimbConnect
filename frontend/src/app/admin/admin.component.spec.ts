@@ -216,3 +216,37 @@ describe('AdminComponent – Hinweis Mailversand (#427)', () => {
     expect(component.mailHinweis).toBeNull();
   });
 });
+
+describe('AdminComponent – Stil im Routen-Formular (#461)', () => {
+  let component: AdminComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AdminComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+    }).compileComponents();
+    component = TestBed.createComponent(AdminComponent).componentInstance;
+  });
+
+  it('zeigt einen Stil, der nicht in der festen Liste steht, und behält ihn', () => {
+    component.startEditRoute({ id: 1, name: 'Fingerkante', grade: '6c', style: 'Vorstieg' } as any);
+
+    expect(component.routeForm.style).toBe('Vorstieg');
+    expect(component.styleOptions).toContain('Vorstieg');
+  });
+
+  it('nimmt Stile aus der Datenbank ohne Doppelte dazu', () => {
+    component.knownStyles = ['Toprope', 'sport', 'Vorstieg'];
+
+    const options = component.styleOptions;
+
+    expect(options).toContain('Toprope');
+    expect(options.filter(s => s.toLowerCase() === 'sport').length).toBe(1);
+  });
+
+  it('lässt eine Route ohne Stil ohne Stil', () => {
+    component.startEditRoute({ id: 2, name: 'Ohne', grade: '5a' } as any);
+
+    expect(component.routeForm.style).toBe('');
+  });
+});

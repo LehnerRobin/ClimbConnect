@@ -359,7 +359,8 @@
               <div class="form-row">
                 <label>Stil</label>
                 <select [(ngModel)]="routeForm.style">
-                  @for (s of styles; track s) {
+                  <option value="">— kein Stil —</option>
+                  @for (s of styleOptions; track s) {
                     <option [value]="s">{{ s }}</option>
                   }
                 </select>

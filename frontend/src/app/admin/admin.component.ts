@@ -74,6 +74,8 @@ export class AdminComponent implements OnInit {
   backupLoading = false;
 
   readonly styles = ['Sport', 'Trad', 'Boulder', 'Multi-Pitch', 'Klettersteig'];
+  /** Stile, die es in der Datenbank schon gibt (z. B. „Vorstieg“ aus dem Topo-Import, #461). */
+  knownStyles: string[] = [];
 
   ngOnInit(): void {
     // ?tab=moderation öffnet direkt einen Tab (z. B. nach "Fall erledigen")
@@ -83,6 +85,8 @@ export class AdminComponent implements OnInit {
     }
     this.loadAreas();
     this.loadMailHealth();
+    // Ohne diese Liste fehlt nur die Auswahl vorhandener Stile – kein Fehlerhinweis nötig
+    this.areasService.getRouteStyles().subscribe({ next: styles => this.knownStyles = styles, error: () => {} });
     this.gradeService.getGrades().subscribe({
       next: grades => this.grades = grades,
       error: () => this.errorMsg = 'Grad-Liste konnte nicht geladen werden.'
@@ -401,6 +405,22 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     });
   }
 
+  /**
+   * Auswahl im Stil-Feld: feste Liste, Stile aus der Datenbank und der aktuelle Stil der Route –
+   * ohne Doppelte, damit ein unbekannter Stil nie leer angezeigt wird und beim Speichern verloren geht (#461).
+   */
+  get styleOptions(): string[] {
+    const current = this.routeForm.style.trim();
+    const all = [...this.styles, ...this.knownStyles, ...(current ? [current] : [])];
+    const seen = new Set<string>();
+    return all.filter(s => {
+      const key = s.toLowerCase();
+      if (!s.trim() || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+
   startCreateRoute(): void {
     this.editingRoute = null;
     this.routeForm = { name: '', grade: '', style: 'Sport', lengthMeters: null, description: '' };
@@ -412,7 +432,7 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     this.routeForm = {
       name:         route.name ?? '',
       grade:        route.grade ?? '',
-      style:        route.style ?? 'Sport',
+      style:        route.style ?? '',
       lengthMeters: route.lengthMeters ?? null,
       description:  route.description ?? ''
     };
