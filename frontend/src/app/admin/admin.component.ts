@@ -13,6 +13,7 @@ import { AdminAppointmentsComponent } from './appointments/admin-appointments.co
 import { AdminUsersComponent } from './users/admin-users.component';
 import { PageBandComponent } from '../shared/page-band.component';
 import { PendingReportsService } from '../../services/pending-reports.service';
+import { COMPASS, orientationError } from '../shared/sun';
 
 type AdminTab = 'areas' | 'sectors' | 'routes' | 'topos' | 'appointments' | 'users' | 'reports' | 'moderation' | 'feedback';
 
@@ -52,7 +53,9 @@ export class AdminComponent implements OnInit {
   sectors: Sector[] = [];
   showSectorForm = false;
   editingSector: Sector | null = null;
-  sectorForm = { name: '', description: '' };
+  sectorForm = { name: '', description: '', orientation: null as number | null };
+  /** Himmelsrichtungen für die Auswahl der Ausrichtung (#323). */
+  readonly compass = COMPASS;
 
   // ── Routen ─────────────────────────────────────────────────────────────────
   selectedAreaForRoutes: Area | null = null;
@@ -302,25 +305,41 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
 
   startCreateSector(): void {
     this.editingSector = null;
-    this.sectorForm = { name: '', description: '' };
+    this.sectorForm = { name: '', description: '', orientation: null };
     this.showSectorForm = true;
+  }
+
+  /** Ist die Ausrichtung keine der 8 Himmelsrichtungen? Dann zeigt die Auswahl „genau“. */
+  get customOrientation(): boolean {
+    const o = this.sectorForm.orientation;
+    return o != null && !COMPASS.some(c => c.degrees === o);
+  }
+
+  /** Leeres Gradfeld → keine Ausrichtung (statt 0 = Nord). */
+  setOrientation(value: number | string | null): void {
+    this.sectorForm.orientation = value === '' || value == null ? null : Number(value);
   }
 
   startEditSector(sector: Sector): void {
     this.editingSector = sector;
-    this.sectorForm = { name: sector.name ?? '', description: sector.description ?? '' };
+    // Ausrichtung übernehmen, sonst würde das Speichern sie löschen (PUT ersetzt alle Felder)
+    this.sectorForm = { name: sector.name ?? '', description: sector.description ?? '',
+                        orientation: sector.orientationDegrees ?? null };
     this.showSectorForm = true;
   }
 
   saveSector(): void {
     if (!this.sectorForm.name.trim()) { this.errorMsg = 'Name ist erforderlich.'; return; }
+    const orientationProblem = orientationError(this.sectorForm.orientation);
+    if (orientationProblem) { this.errorMsg = orientationProblem; return; }
     const area = this.selectedAreaForSectors;
     if (!area) return;
     this.clearMessages();
 
     const payload: SectorSaveRequest = {
       name:        this.sectorForm.name.trim(),
-      description: this.sectorForm.description.trim() || null
+      description: this.sectorForm.description.trim() || null,
+      orientationDegrees: this.sectorForm.orientation
     };
 
     const req = this.editingSector

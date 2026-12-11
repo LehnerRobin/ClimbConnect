@@ -128,6 +128,8 @@
 
                   @if (sector.expanded) {
                     <div class="routes-box">
+                      <!-- Sonne oder Schatten (#323) -->
+                      <app-sector-sun [sectorId]="sector.id" [orientation]="sector.orientationDegrees" />
                       @if (sector.loadingRoutes) {
                         <div class="mini-loading">
                           <div class="spinner spinner-sm"></div>

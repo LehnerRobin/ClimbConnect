@@ -240,6 +240,26 @@
               <label>Beschreibung</label>
               <textarea [(ngModel)]="sectorForm.description" placeholder="Kurze Beschreibung..."></textarea>
             </div>
+            <!-- Ausrichtung für die Sonnenzeiten (#323): Himmelsrichtung oder genaue Gradzahl -->
+            <div class="form-grid">
+              <div class="form-row">
+                <label>Wand schaut nach</label>
+                <select [ngModel]="sectorForm.orientation" (ngModelChange)="setOrientation($event)">
+                  <option [ngValue]="null">unbekannt</option>
+                  @for (c of compass; track c.degrees) {
+                    <option [ngValue]="c.degrees">{{ c.label }} ({{ c.degrees }}°)</option>
+                  }
+                  @if (customOrientation) {
+                    <option [ngValue]="sectorForm.orientation">genau {{ sectorForm.orientation }}°</option>
+                  }
+                </select>
+              </div>
+              <div class="form-row">
+                <label>oder genau in Grad (0 = Nord, 180 = Süd)</label>
+                <input type="number" min="0" max="359" step="1"
+                       [ngModel]="sectorForm.orientation" (ngModelChange)="setOrientation($event)" placeholder="z. B. 200">
+              </div>
+            </div>
 
             <div class="form-actions">
               <button class="btn btn-secondary btn-sm" (click)="showSectorForm = false">Abbrechen</button>

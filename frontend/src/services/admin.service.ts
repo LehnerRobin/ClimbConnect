@@ -61,6 +61,8 @@ export interface AreaSaveRequest {
 export interface SectorSaveRequest {
   name: string;
   description?: string | null;
+  /** Blickrichtung der Wand in Grad (0–359) für die Sonnenzeiten (#323); null = unbekannt. */
+  orientationDegrees?: number | null;
 }
 
 /** Formulardaten zum Anlegen oder Bearbeiten einer Route. Der Grad ist immer französisch. */

@@ -7,10 +7,10 @@
 
 ## 2. Frontend (#407)
 
-- [ ] 2.1 Sektor-Model + Service für Sonnenzeiten
-- [ ] 2.2 Sektor-Ansicht: „☀ ca. …“ heute, Sommer/Winter klein, Hinweis
-- [ ] 2.3 Admin-Sektorformular: Himmelsrichtung + optionale Gradzahl
-- [ ] 2.4 Komponenten-Tests
+- [x] 2.1 Sektor-Model + Service für Sonnenzeiten
+- [x] 2.2 Sektor-Ansicht: „☀ ca. …“ heute, Sommer/Winter klein, Hinweis
+- [x] 2.3 Admin-Sektorformular: Himmelsrichtung + optionale Gradzahl
+- [x] 2.4 Komponenten-Tests
 
 ## 3. Import (#406)
 
@@ -18,4 +18,4 @@
 
 ## 4. Abschluss
 
-- [ ] 4.1 Tests grün (Backend + Frontend) und lokal im Browser geprüft
+- [x] 4.1 Tests grün (Backend + Frontend) und lokal im Browser geprüft

@@ -63,6 +63,32 @@ describe('AdminComponent – Gebiete', () => {
     httpMock.match(r => r.method === 'GET');
   });
 
+  it('behält beim Bearbeiten die Ausrichtung des Sektors (#323)', () => {
+    component.selectedAreaForSectors = sandwand;
+    component.startEditSector({ id: 9, name: 'Hauptwand', orientationDegrees: 200 });
+    expect(component.sectorForm.orientation).toBe(200);
+    expect(component.customOrientation).toBeTrue();
+    component.saveSector();
+
+    const req = httpMock.expectOne(r => r.method === 'PUT' && r.url.endsWith('/api/sectors/9'));
+    expect(req.request.body.orientationDegrees).toBe(200);
+    req.flush({});
+    httpMock.match(() => true);
+  });
+
+  it('leeres Gradfeld = keine Ausrichtung, ungültige wird abgelehnt (#323)', () => {
+    component.selectedAreaForSectors = sandwand;
+    component.startCreateSector();
+    component.sectorForm.name = 'Neu';
+    component.setOrientation('');
+    expect(component.sectorForm.orientation).toBeNull();
+
+    component.setOrientation(400);
+    component.saveSector();
+    expect(component.errorMsg).toContain('0 bis 359');
+    httpMock.expectNone(r => r.method === 'POST');
+  });
+
   it('schickt neue Koordinaten beim Anlegen mit', () => {
     component.startCreateArea();
     component.areaForm.name = 'Neues Gebiet';
