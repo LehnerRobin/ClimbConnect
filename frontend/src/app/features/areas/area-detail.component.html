@@ -106,6 +106,23 @@
             <span class="cc-chip">{{ sectors.length }} Sektoren</span>
           </div>
 
+          <!-- Klassiker (#325): meistbegangene Routen, nur wenn es welche gibt -->
+          @if (classics.length > 0) {
+            <div class="classics" aria-labelledby="classics-title">
+              <h3 id="classics-title" class="cc-h3">★ Klassiker</h3>
+              <ol class="classics-list">
+                @for (c of classics; track c.id) {
+                  <li>
+                    <a [routerLink]="['/routes', c.id]">
+                      <strong>{{ c.name }}</strong>
+                      <span class="classic-meta">{{ c.grade }} · {{ c.sectorName }} · {{ c.ascentCount }}× geklettert</span>
+                    </a>
+                  </li>
+                }
+              </ol>
+            </div>
+          }
+
           @if (sectorsError) {
             <p class="cc-msg cc-msg-error" role="alert">{{ sectorsError }}</p>
           } @else if (sectors.length === 0) {
@@ -160,7 +177,7 @@
                              (focus)="highlightOnTopo(sector, route)" (blur)="sector.highlightedRouteId = null">
                             <span class="route-index">{{ pad(ri + 1) }}</span>
                             <span class="route-main">
-                              <strong>{{ route.name }}<app-route-badges [warningSeverity]="route.warningSeverity" [hasTopoLine]="route.hasTopoLine" /></strong>
+                              <strong>{{ route.name }}<app-route-badges [warningSeverity]="route.warningSeverity" [hasTopoLine]="route.hasTopoLine" [popular]="route.popular" /></strong>
                               <small>{{ route.style || 'Stil nicht angegeben' }}</small>
                             </span>
                             <span class="route-length">

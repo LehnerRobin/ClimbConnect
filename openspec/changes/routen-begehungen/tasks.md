@@ -8,14 +8,14 @@
 
 ## 2. Frontend (#413)
 
-- [ ] 2.1 Typen in `areas.service.ts` und Methode für die Klassiker – Service-Test
-- [ ] 2.2 Routenseite: „N× geklettert · zuletzt am …“ bzw. „Noch keine Begehung eingetragen“ – Komponententest
-- [ ] 2.3 „beliebt“-Abzeichen in `route-badges` und in der Routenliste der Gebietsseite – Komponententest
-- [ ] 2.4 Abschnitt „Klassiker“ auf der Gebietsseite mit Link zur Route, ausgeblendet ohne Klassiker – Komponententest
+- [x] 2.1 Typen in `areas.service.ts` und Methode für die Klassiker – Service-Test
+- [x] 2.2 Routenseite: „N× geklettert · zuletzt am …“ bzw. „Noch keine Begehung eingetragen“ – Komponententest
+- [x] 2.3 „beliebt“-Abzeichen in `route-badges` und in der Routenliste der Gebietsseite – Komponententest
+- [x] 2.4 Abschnitt „Klassiker“ auf der Gebietsseite mit Link zur Route, ausgeblendet ohne Klassiker – Komponententest
 
 ## 3. Abschluss
 
-- [ ] 3.1 Tests grün (Backend + Frontend) und lokal im Browser geprüft (PC und Handybreite)
+- [x] 3.1 Tests grün (Backend + Frontend) und lokal im Browser geprüft (PC und Handybreite)
 
 ## Workflow follow-up
 

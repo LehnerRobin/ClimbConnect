@@ -91,6 +91,23 @@ export interface ClimbingRoute {
   topoImageId?: number | null;
   /** Höchster Schweregrad der freigegebenen Warnungen an der Route, sonst null (#317). */
   warningSeverity?: 'Low' | 'Medium' | 'High' | null;
+  /** Geschaffte Begehungen (Rotpunkt/Flash/Onsight) – bei Routen-Detail und Sektorliste (#325). */
+  ascentCount?: number;
+  /** Datum der letzten geschafften Begehung ("yyyy-MM-dd"), sonst null (#325). */
+  lastAscentDate?: string | null;
+  /** Eine der meistbegangenen Routen des Sektors – nur in der Sektorliste (#325). */
+  popular?: boolean;
+}
+
+/** Klassiker eines Gebiets: meistbegangene Route (GET /api/areas/{id}/classics, #325). */
+export interface AreaClassic {
+  id: number;
+  name: string;
+  sectorId: number;
+  sectorName: string;
+  grade: string | null;
+  ascentCount: number;
+  lastAscentDate: string;
 }
 
 /** Suche und Filter der Seite „Routen" (#227, #240). null bzw. '' = Filter nicht gesetzt. */
@@ -401,6 +418,11 @@ export class AreasService {
 
   getRouteById(id: number, scale = 'french'): Observable<ClimbingRoute> {
     return this.http.get<ClimbingRoute>(`${this.apiUrl}/routes/${id}?scale=${scale}`);
+  }
+
+  /** Klassiker eines Gebiets (#325); leer, wenn keine Route genug Begehungen hat. */
+  getAreaClassics(areaId: number, scale = 'french'): Observable<AreaClassic[]> {
+    return this.http.get<AreaClassic[]>(`${this.apiUrl}/areas/${areaId}/classics?scale=${scale}`);
   }
 
   getCommunityGrade(routeId: number, scale = 'french'): Observable<CommunityGrade> {

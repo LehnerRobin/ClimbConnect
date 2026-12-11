@@ -10,7 +10,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Appointment, AppointmentDetail, Area, AreasService, ClimbingRoute, Sector } from '../../../services/areas.service';
+import { Appointment, AppointmentDetail, Area, AreaClassic, AreasService, ClimbingRoute, Sector } from '../../../services/areas.service';
 import { FeedbackService } from '../../../services/feedback.service';
 import { AuthService } from '../../../services/auth.service';
 import { UserService } from '../../../services/user.service';
@@ -84,6 +84,8 @@ export class AreaDetailComponent implements OnInit {
   readonly googleMaps = googleMapsDirections;
   readonly appleMaps = appleMapsDirections;
   sectors: SectorWithRoutes[] = [];
+  /** Meistbegangene Routen des Gebiets (#325) – leer blendet den Abschnitt aus. */
+  classics: AreaClassic[] = [];
   appointments: Appointment[] = [];
 
   // IDs der Termine, bei denen der User schon angemeldet ist
@@ -117,7 +119,11 @@ export class AreaDetailComponent implements OnInit {
       return;
     }
 
-    this.userService.getPreferredScale().subscribe(scale => this.gradeScale = scale);
+    this.userService.getPreferredScale().subscribe(scale => {
+      this.gradeScale = scale;
+      // Klassiker in der Skala des Users; ohne sie fehlt nur der Abschnitt
+      this.areasService.getAreaClassics(id, scale).subscribe({ next: c => this.classics = c, error: () => this.classics = [] });
+    });
     // Ohne Tabelle sind die Linien grau – die Seite funktioniert trotzdem
     this.gradeService.getGrades().subscribe({ next: grades => this.grades = grades, error: () => {} });
 

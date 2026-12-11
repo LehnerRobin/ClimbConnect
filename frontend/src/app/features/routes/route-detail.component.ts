@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AreasService, ClimbingRoute, GradeVote } from '../../../services/areas.service';
+import { ascentText } from '../../shared/ascents';
 import { GradeVotesComponent } from '../../shared/grade-votes.component';
 import { FeedbackService } from '../../../services/feedback.service';
 import { AuthService } from '../../../services/auth.service';
@@ -50,6 +51,11 @@ export class RouteDetailComponent implements OnInit {
     private topoService: TopoService,
     private gradeService: GradeService
   ) {}
+
+  /** „12× geklettert · zuletzt am 03.11.2026“ bzw. „Noch keine Begehung eingetragen“ (#325). */
+  get ascentLine(): string {
+    return ascentText(this.route?.ascentCount, this.route?.lastAscentDate);
+  }
 
   ngOnInit(): void {
     this.currentUserId = this.authService.getUserId();
