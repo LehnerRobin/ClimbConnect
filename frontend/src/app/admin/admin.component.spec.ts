@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 
 import { AdminComponent } from './admin.component';
 import { Area } from '../../services/areas.service';
+import { NotificationService } from '../../services/notification.service';
 
 /**
  * Tests für das Gebiets-Formular der Admin-Seite.
@@ -37,7 +38,7 @@ describe('AdminComponent – Gebiete', () => {
 
     // Nach dem Speichern wird die Liste neu geladen – diese Anfrage hier nur abräumen
     httpMock.match(r => r.method === 'GET');
-    expect(component.successMsg).toBe('Gebiet aktualisiert.');
+    expect(TestBed.inject(NotificationService).message()).toBe('Gebiet aktualisiert.');
   });
 
   it('behält beim Bearbeiten die Erschließer und schickt Änderungen mit (#318)', () => {
@@ -85,7 +86,7 @@ describe('AdminComponent – Gebiete', () => {
 
     component.setOrientation(400);
     component.saveSector();
-    expect(component.errorMsg).toContain('0 bis 359');
+    expect(component.formError).toContain('0 bis 359');
     httpMock.expectNone(r => r.method === 'POST');
   });
 
@@ -107,7 +108,7 @@ describe('AdminComponent – Gebiete', () => {
     component.areaForm.latitude = 48.1;
     component.saveArea();
 
-    expect(component.errorMsg).toContain('beide');
+    expect(component.formError).toContain('beide');
     httpMock.expectNone(r => r.method === 'POST');
   });
 
@@ -118,7 +119,7 @@ describe('AdminComponent – Gebiete', () => {
     component.areaForm.longitude = 14.2;
     component.saveArea();
 
-    expect(component.errorMsg).toContain('Breitengrad');
+    expect(component.formError).toContain('Breitengrad');
     httpMock.expectNone(r => r.method === 'POST');
   });
 });
@@ -248,5 +249,59 @@ describe('AdminComponent – Stil im Routen-Formular (#461)', () => {
     component.startEditRoute({ id: 2, name: 'Ohne', grade: '5a' } as any);
 
     expect(component.routeForm.style).toBe('');
+  });
+});
+
+describe('AdminComponent – Rückmeldung beim Speichern (#462)', () => {
+  let component: AdminComponent;
+  let httpMock: HttpTestingController;
+  let notifications: NotificationService;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AdminComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+    }).compileComponents();
+    component = TestBed.createComponent(AdminComponent).componentInstance;
+    httpMock = TestBed.inject(HttpTestingController);
+    notifications = TestBed.inject(NotificationService);
+  });
+
+  it('zeigt Erfolg als grünen Hinweis und schließt das Formular', () => {
+    component.startEditArea({ id: 3, name: 'Sandwand' });
+    component.saveArea();
+    httpMock.expectOne(r => r.method === 'PUT').flush({});
+
+    expect(notifications.kind()).toBe('success');
+    expect(notifications.message()).toBe('Gebiet aktualisiert.');
+    expect(component.showAreaForm).toBeFalse();
+    expect(component.saving).toBeFalse();
+  });
+
+  it('lässt das Formular bei einem Fehler offen und zeigt den Fehler dort', () => {
+    component.startEditArea({ id: 3, name: 'Sandwand' });
+    component.saveArea();
+    httpMock.expectOne(r => r.method === 'PUT').flush({ error: 'Name schon vergeben.' }, { status: 409, statusText: 'Conflict' });
+
+    expect(component.showAreaForm).toBeTrue();
+    expect(component.formError).toBe('Name schon vergeben.');
+    expect(notifications.kind()).toBe('error');
+    expect(component.saving).toBeFalse();
+  });
+
+  it('sperrt Speichern, solange die Antwort fehlt (kein Doppelklick)', () => {
+    component.startEditArea({ id: 3, name: 'Sandwand' });
+    component.saveArea();
+    component.saveArea();
+
+    expect(component.saving).toBeTrue();
+    expect(httpMock.match(r => r.method === 'PUT').length).toBe(1);
+  });
+
+  it('meldet fehlende Pflichtfelder beim Formular', () => {
+    component.startCreateRoute();
+    component.saveRoute();
+
+    expect(component.formError).toBe('Name ist erforderlich.');
   });
 });
