@@ -1,9 +1,9 @@
 ## 1. Rückmeldung beim Speichern (#462, Hoch)
 
-- [ ] 1.1 Toast bei Erfolg und Fehler für Gebiete, Sektoren und Routen; Fehler zusätzlich über den Knöpfen
-- [ ] 1.2 Knopf „Speichere …“ und während des Speicherns gesperrt
-- [ ] 1.3 Geöffnetes Formular in den Blick scrollen, erstes Feld fokussieren
-- [ ] 1.4 Tests
+- [x] 1.1 Toast bei Erfolg und Fehler für Gebiete, Sektoren und Routen; Fehler zusätzlich über den Knöpfen
+- [x] 1.2 Knopf „Speichere …“ und während des Speicherns gesperrt
+- [x] 1.3 Geöffnetes Formular in den Blick scrollen, erstes Feld fokussieren
+- [x] 1.4 Tests
 
 ## 2. Gebietsübersicht (#463, Hoch)
 
