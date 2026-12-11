@@ -450,3 +450,35 @@ describe('AdminComponent – direkt bearbeiten von der Gebietsseite (#465)', () 
     expect(component.showAreaForm).toBeFalse();
   });
 });
+
+describe('AdminComponent – Zähler an den Reitern (#466)', () => {
+  let component: AdminComponent;
+  let httpMock: HttpTestingController;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AdminComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+    }).compileComponents();
+    component = TestBed.createComponent(AdminComponent).componentInstance;
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  it('zählt ungelesenes Feedback und offene Pinnwand-Fälle', () => {
+    component.loadCounts();
+    httpMock.expectOne(r => r.url.endsWith('/api/feedback')).flush([{ id: 1, isRead: false }, { id: 2, isRead: true }, { id: 3, isRead: false }]);
+    httpMock.expectOne(r => r.url.endsWith('/api/moderation/cases')).flush([{ id: 7 }]);
+
+    expect(component.unreadFeedback).toBe(2);
+    expect(component.openCases).toBe(1);
+  });
+
+  it('blendet die Zähler bei einem Fehler aus', () => {
+    component.loadCounts();
+    httpMock.expectOne(r => r.url.endsWith('/api/feedback')).flush('x', { status: 500, statusText: 'Server Error' });
+    httpMock.expectOne(r => r.url.endsWith('/api/moderation/cases')).flush('x', { status: 500, statusText: 'Server Error' });
+
+    expect(component.unreadFeedback).toBe(0);
+    expect(component.openCases).toBe(0);
+  });
+});

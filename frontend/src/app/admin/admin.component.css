@@ -7,13 +7,48 @@
   max-width: 900px;
 }
 
+/* Schmaler Kopf (#466): Platz für die fixe Navigation oben, dann sofort Inhalt */
+.admin-head-band { background: var(--ink-950, #15120E); color: #fff; }
+.admin-head { padding-top: 104px; padding-bottom: 26px; }
+.admin-title { margin: 0; font: 700 clamp(28px, 4vw, 40px)/1.1 var(--cc-sans); letter-spacing: -0.02em; color: #fff; }
+.admin-title em { font-style: normal; color: var(--amber-500, #E8A23A); }
+.admin-sub { margin: 6px 0 0; font-size: 15px; color: rgba(255, 255, 255, 0.72); }
+
 .admin-body {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  padding-top: 72px;
+  gap: 28px;
+  padding-top: 20px;
   padding-bottom: 120px;
 }
+
+/* Reiter in Gruppen, eine Zeile; am Handy waagrecht wischen statt zweizeilig (#466) */
+.tabs.cc-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 4px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.tab-group { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.tab-group + .tab-group { padding-left: 8px; margin-left: 4px; border-left: 1.5px solid rgba(31, 26, 20, 0.12); }
+.tab-group-label {
+  padding: 0 6px 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: #8A8174; white-space: nowrap;
+}
+.tabs button { white-space: nowrap; flex: 0 0 auto; }
+@media (max-width: 640px) {
+  .tab-group-label { display: none; }
+}
+
+/* Werkzeuge ganz unten (#466) */
+.admin-tools { margin-top: 24px; padding-top: 24px; border-top: 1.5px solid rgba(31, 26, 20, 0.12); display: flex; flex-direction: column; gap: 14px; }
+.admin-tools h2 { margin: 0; font-size: 20px; }
+.tool { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between;
+  padding: 16px 18px; border-radius: 14px; background: var(--cc-paper-card, #fff); border: 1px solid rgba(31, 26, 20, 0.1); }
+.tool p { margin: 4px 0 0; font-size: 13.5px; color: #5E554A; }
+.tool-danger { border-color: #E3B7A3; background: #FBF4EF; }
+
 
 /* ---- Reiter (Basis aus .cc-tabs) ---- */
 .tabs button svg {
@@ -301,16 +336,9 @@
 }
 
 @media (max-width: 640px) {
-  .admin-body { padding-top: 56px; }
+  .admin-head { padding-top: 92px; padding-bottom: 20px; }
   .inline-form { padding: 22px; }
   .picker-row select { min-width: 0; width: 100%; }
-}
-
-/* Backup-Knopf rechts über den Tabs */
-.admin-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 12px;
 }
 
 /* Zähler wartender Safety-Reports am Reiter (#320) */
@@ -355,3 +383,6 @@
 .area-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Fehler beim Speichern direkt über den Knöpfen (#462) */
 .form-error { margin-top: 12px; }
+
+/* Hinweis in der lokalen Testversion statt roter Störung (#466) */
+.mail-alert.mail-alert-local { background: #EEF2F6; border-color: #C9D3DE; color: #2C3E50; }

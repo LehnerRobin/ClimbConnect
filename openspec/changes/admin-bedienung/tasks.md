@@ -25,10 +25,10 @@
 
 ## 5. Kopf, Reiter, Werkzeuge (#466, Mittel)
 
-- [ ] 5.1 Schmaler Kopf, gruppierte und am Handy wischbare Reiter
-- [ ] 5.2 Zähler für Feedback und Pinnwand
-- [ ] 5.3 Bereich „Werkzeuge“ mit Backup und Beispieldaten entfernen
-- [ ] 5.4 Tests
+- [x] 5.1 Schmaler Kopf, gruppierte und am Handy wischbare Reiter
+- [x] 5.2 Zähler für Feedback und Pinnwand
+- [x] 5.3 Bereich „Werkzeuge“ mit Backup und Beispieldaten entfernen
+- [x] 5.4 Tests
 
 ## 6. Gebietsformular (#467, Mittel)
 
