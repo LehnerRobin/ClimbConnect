@@ -122,6 +122,9 @@ public static class RouteEndpoints
                 .OrderBy(r => r.Name)
                 .ToListAsync();
             var warnings = await WarningSeveritiesAsync(db, routes.Select(r => r.Id).ToList());
+            // Begehungen und „beliebt“ (#325) – eine Abfrage für den ganzen Sektor
+            var ascents = await AscentStats.ForRoutesAsync(db, routes.Select(r => r.Id).ToList());
+            var popular = AscentStats.TopRouteIds(ascents).ToHashSet();
 
             var result = routes.Select(r => new
             {
@@ -130,7 +133,10 @@ public static class RouteEndpoints
                 r.LengthMeters, r.Style, r.Description, r.CreatedAtUtc,
                 // Für Symbole in der Liste (#317)
                 HasTopoLine     = r.TopoLine != null,
-                WarningSeverity = warnings.GetValueOrDefault(r.Id)
+                WarningSeverity = warnings.GetValueOrDefault(r.Id),
+                AscentCount     = ascents.GetValueOrDefault(r.Id)?.Count ?? 0,
+                LastAscentDate  = ascents.GetValueOrDefault(r.Id)?.LastDate,
+                Popular         = popular.Contains(r.Id)
             });
 
             return Results.Ok(result);
@@ -145,6 +151,7 @@ public static class RouteEndpoints
                 .Include(r => r.TopoImage)
                 .FirstOrDefaultAsync(r => r.Id == id);
             if (route is null) return Results.NotFound();
+            var ascents = (await AscentStats.ForRoutesAsync(db, [route.Id])).GetValueOrDefault(route.Id);
 
             var result = new
             {
@@ -156,11 +163,38 @@ public static class RouteEndpoints
                 // Topo (#306): Wandfoto und Linie dieser Route – null, solange nichts eingezeichnet ist
                 route.TopoImageId,
                 TopoImageUrl = route.TopoImage?.ImageUrl,
-                TopoLine     = TopoLine.Parse(route.TopoLine)
+                TopoLine     = TopoLine.Parse(route.TopoLine),
+                // Begehungen (#325): nur Zahl und Datum, keine Namen
+                AscentCount    = ascents?.Count ?? 0,
+                LastAscentDate = ascents?.LastDate
             };
             return Results.Ok(result);
         })
         .WithName("GetRouteById")
+        .WithTags("Routes");
+
+        // Klassiker eines Gebiets (#325): die meistbegangenen Routen, mind. 3 Begehungen
+        app.MapGet("/api/areas/{id:int}/classics", async (int id, string? scale, AppDbContext db) =>
+        {
+            if (!await db.Areas.AnyAsync(a => a.Id == id)) return Results.NotFound();
+
+            var routeIds = await db.Routes.Where(r => r.Sector.AreaId == id).Select(r => r.Id).ToListAsync();
+            var ascents = await AscentStats.ForRoutesAsync(db, routeIds);
+            var top = AscentStats.TopRouteIds(ascents);
+            var routes = await db.Routes.Where(r => top.Contains(r.Id))
+                .Select(r => new { r.Id, r.Name, r.Grade, r.SectorId, SectorName = r.Sector.Name })
+                .ToListAsync();
+
+            var result = top.Select(rid => routes.First(r => r.Id == rid)).Select(r => new
+            {
+                r.Id, r.Name, r.SectorId, r.SectorName,
+                Grade          = GradeConversionService.Convert(r.Grade, scale ?? "french"),
+                AscentCount    = ascents[r.Id].Count,
+                LastAscentDate = ascents[r.Id].LastDate
+            });
+            return Results.Ok(result);
+        })
+        .WithName("GetAreaClassics")
         .WithTags("Routes");
 
         app.MapPost("/api/sectors/{id:int}/routes", async (int id, RouteDto dto, AppDbContext db) =>
