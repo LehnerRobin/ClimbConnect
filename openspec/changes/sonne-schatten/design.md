@@ -25,14 +25,14 @@ Gebiete haben Koordinaten (für Karte und Wetter); Sektoren haben keine eigenen.
 
 ## Testwerte
 
-Unit-Tests mit bekannten Werten für Linz (48,31° N, 14,29° O), verglichen mit dem NOAA-Sonnenrechner (Toleranz ±5 Minuten):
-- Südwand am 21.06.: Sonne etwa von ca. 7:40 bis ca. 18:50 (Sonne steht zwischen Ost und West)
-- Ostwand am 21.06.: ab Sonnenaufgang bis etwa Mittag
-- Nordwand am 21.06.: zwei Zeiträume (früher Morgen, später Abend)
-- Nordwand am 21.12.: keine Sonne
-- Sommerzeit/Winterzeit korrekt (Zeiten in österreichischer Zeit)
+Unit-Tests mit Werten für Linz (48,31° N, 14,29° O), unabhängig berechnet mit der klassischen Stundenwinkel-Formel (Sonnenmitte am Horizont, ohne Lichtbrechung), Toleranz ±6 Minuten:
+- 21.06. (MESZ): Höchststand 13:05; Sonne über dem Horizont 05:08–21:01; genau im Osten 08:36, genau im Westen 17:34
+  - Südwand: 08:36–17:34 · Ostwand: 05:08–13:05 · Westwand: 13:05–21:01
+  - Nordwand: zwei Zeiträume, 05:08–08:36 und 17:34–21:01
+- 21.12. (MEZ): Südwand 07:58–16:05 (ganzer Tag), Nordwand keine Sonne
+- Sommerzeit-Umstellung (29.03.) ohne Fehler
 
-Die genauen Erwartungswerte werden bei der Umsetzung mit dem NOAA-Rechner festgelegt.
+Hinweis: Kalender nennen Auf-/Untergang mit Lichtbrechung und oberem Sonnenrand, deshalb dort einige Minuten früher bzw. später.
 
 ## Migration Plan
 

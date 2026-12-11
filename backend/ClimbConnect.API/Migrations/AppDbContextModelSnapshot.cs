@@ -560,6 +560,9 @@ namespace ClimbConnect.API.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("OrientationDegrees")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("OverviewArea")
                         .HasColumnType("TEXT");
 

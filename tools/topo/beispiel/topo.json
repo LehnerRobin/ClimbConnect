@@ -9,7 +9,8 @@
   },
   "sector": {
     "name": "Hauptwand",
-    "description": "Sonnig ab Mittag."
+    "description": "Sonnig ab Mittag.",
+    "orientation": "SW"
   },
   "photo": "wand.jpg",
   "title": "Hauptwand gesamt",
