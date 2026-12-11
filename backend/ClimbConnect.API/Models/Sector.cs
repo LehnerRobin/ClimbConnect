@@ -14,6 +14,12 @@ public class Sector
     public string? Description { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
+    /// <summary>
+    /// Ausrichtung der Wand in Grad (#323): wohin die Wand schaut, 0 = Nord, 90 = Ost, 180 = Süd,
+    /// 270 = West. Null = unbekannt, dann gibt es keine Sonnenzeiten.
+    /// </summary>
+    public int? OrientationDegrees { get; set; }
+
     // ── Gebiets-Explorer (#370) ────────────────────────────────────────
 
     /// <summary>Reihenfolge von links nach rechts (kleinste Zahl zuerst); bei Gleichstand nach Name.</summary>

@@ -66,6 +66,22 @@ def same(a: str | None, b: str | None) -> bool:
     return (a or "").strip().casefold() == (b or "").strip().casefold()
 
 
+# Himmelsrichtungen für sector.orientation (#323) – Blickrichtung der Wand in Grad
+COMPASS = {"N": 0, "NO": 45, "O": 90, "SO": 135, "S": 180, "SW": 225, "W": 270, "NW": 315,
+           "NE": 45, "E": 90, "SE": 135}
+
+
+def orientation_degrees(value: object) -> int | None:
+    """sector.orientation als Grad (0–359): Zahl oder Himmelsrichtung wie "SO". None = nicht angegeben."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, str) and value.strip().upper() in COMPASS:
+        return COMPASS[value.strip().upper()]
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value < 360:
+        return int(value)
+    raise ValueError(f"sector.orientation ungültig: {value!r} (0–359 oder N, NO, O, SO, S, SW, W, NW)")
+
+
 def validate(topo: dict, topo_file: Path, grades: set[str] | None) -> list[str]:
     """Prüft die topo.json vollständig, bevor irgendetwas an die API geht."""
     errors = []
@@ -78,6 +94,10 @@ def validate(topo: dict, topo_file: Path, grades: set[str] | None) -> list[str]:
         errors.append("area.name fehlt")
     if not topo["sector"].get("name"):
         errors.append("sector.name fehlt")
+    try:
+        orientation_degrees(topo["sector"].get("orientation"))
+    except ValueError as e:
+        errors.append(str(e))
     if not photo_path(topo_file, topo).exists():
         errors.append(f"Wandfoto nicht gefunden: {photo_path(topo_file, topo)}")
 
@@ -141,10 +161,17 @@ def find_or_create_area(api: Api, area: dict) -> int:
 
 
 def find_or_create_sector(api: Api, area_id: int, sector: dict) -> int:
+    orientation = orientation_degrees(sector.get("orientation"))
     for s in api.get(f"/api/areas/{area_id}/sectors"):
         if same(s["name"], sector["name"]):
+            # Ausrichtung (#323) nur ergänzen, wenn noch keine eingetragen ist – nie überschreiben
+            if orientation is not None and s.get("orientationDegrees") is None:
+                api.put(f"/api/sectors/{s['id']}", {"name": s["name"], "description": s.get("description"),
+                                                    "orientationDegrees": orientation})
+                print(f"  ~ Ausrichtung ergänzt: {orientation}°")
             return s["id"]
-    created = api.post(f"/api/areas/{area_id}/sectors", {"name": sector["name"], "description": sector.get("description")})
+    created = api.post(f"/api/areas/{area_id}/sectors", {"name": sector["name"], "description": sector.get("description"),
+                                                         "orientationDegrees": orientation})
     print(f"  + Sektor angelegt: {sector['name']} (Id {created['id']})")
     return created["id"]
 

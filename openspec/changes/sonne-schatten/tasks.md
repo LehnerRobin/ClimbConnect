@@ -1,9 +1,9 @@
 ## 1. Backend (#406)
 
-- [ ] 1.1 `Sector.OrientationDegrees` (0–359, optional) + Migration, Sektor-DTOs/Endpunkte
-- [ ] 1.2 `Services/SunExposure.cs`: Sonnenstand (NOAA), Zeiträume mit Sonne auf der Wand in 5-Minuten-Schritten, österreichische Zeit
-- [ ] 1.3 `GET /api/sectors/{id}/sun?date=` mit heute/Sommer/Winter
-- [ ] 1.4 Unit-Tests mit Testwerten Linz (siehe design) + Endpunkt-Tests (ohne Ausrichtung, ohne Koordinaten, ungültige Werte)
+- [x] 1.1 `Sector.OrientationDegrees` (0–359, optional) + Migration, Sektor-DTOs/Endpunkte
+- [x] 1.2 `Services/SunExposure.cs`: Sonnenstand (NOAA), Zeiträume mit Sonne auf der Wand in 5-Minuten-Schritten, österreichische Zeit
+- [x] 1.3 `GET /api/sectors/{id}/sun?date=` mit heute/Sommer/Winter
+- [x] 1.4 Unit-Tests mit Testwerten Linz (siehe design) + Endpunkt-Tests (ohne Ausrichtung, ohne Koordinaten, ungültige Werte)
 
 ## 2. Frontend (#407)
 
@@ -14,7 +14,7 @@
 
 ## 3. Import (#406)
 
-- [ ] 3.1 `import_topo.py`: `sector.orientation` übernehmen; Beispiel und README
+- [x] 3.1 `import_topo.py`: `sector.orientation` übernehmen; Beispiel und README
 
 ## 4. Abschluss
 

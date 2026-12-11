@@ -37,6 +37,43 @@ public static class SectorEndpoints
         .WithName("GetSectorById")
         .WithTags("Sectors");
 
+        // Sonne oder Schatten (#323): wann scheint die Sonne auf die Wand? Für den gewünschten Tag
+        // (Standard heute) und zum Vergleich für den längsten und kürzesten Tag des Jahres.
+        app.MapGet("/api/sectors/{id:int}/sun", async (int id, DateOnly? date, AppDbContext db) =>
+        {
+            var sector = await db.Sectors
+                .Where(s => s.Id == id)
+                .Select(s => new { s.OrientationDegrees, s.Area.Latitude, s.Area.Longitude })
+                .FirstOrDefaultAsync();
+            if (sector is null) return Results.NotFound();
+
+            var day = date ?? AppTime.TodayInVienna();
+            if (sector.OrientationDegrees is not int orientation
+                || sector.Latitude is not double lat || sector.Longitude is not double lon)
+            {
+                // Ohne Ausrichtung oder Koordinaten keine Berechnung
+                return Results.Ok(new { date = day, available = false, today = Array.Empty<object>(),
+                                        summer = Array.Empty<object>(), winter = Array.Empty<object>(), approximate = true });
+            }
+
+            object Format(DateOnly d) => SunExposure.Windows(d, lat, lon, orientation)
+                .Select(w => new { from = w.From.ToString("HH:mm"), to = w.To.ToString("HH:mm") })
+                .ToList();
+
+            return Results.Ok(new
+            {
+                date        = day,
+                available   = true,
+                orientation,
+                today       = Format(day),
+                summer      = Format(new DateOnly(day.Year, 6, 21)),
+                winter      = Format(new DateOnly(day.Year, 12, 21)),
+                approximate = true
+            });
+        })
+        .WithName("GetSectorSun")
+        .WithTags("Sectors");
+
         app.MapPost("/api/areas/{id:int}/sectors", async (int id, SectorDto dto, AppDbContext db) =>
         {
             if (!await db.Areas.AnyAsync(a => a.Id == id)) return Results.NotFound();
@@ -47,7 +84,8 @@ public static class SectorEndpoints
             {
                 AreaId      = id,
                 Name        = dto.Name.Trim(),
-                Description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim()
+                Description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim(),
+                OrientationDegrees = dto.OrientationDegrees
             };
             db.Sectors.Add(sector);
             await db.SaveChangesAsync();
@@ -66,6 +104,7 @@ public static class SectorEndpoints
 
             sector.Name        = dto.Name.Trim();
             sector.Description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim();
+            sector.OrientationDegrees = dto.OrientationDegrees;
 
             await db.SaveChangesAsync();
             return Results.Ok(sector);
