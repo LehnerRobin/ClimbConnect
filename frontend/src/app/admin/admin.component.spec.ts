@@ -562,3 +562,17 @@ describe('AdminComponent – Gebietsbild hochladen (#468)', () => {
     expect(component.areaForm.imageUrl).toBe('');
   });
 });
+
+describe('AdminComponent – Übersicht als Start (#327)', () => {
+  it('öffnet ohne ?tab= die Übersicht', async () => {
+    await TestBed.configureTestingModule({
+      imports: [AdminComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(AdminComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.activeTab).toBe('overview');
+    expect(fixture.nativeElement.querySelector('app-admin-overview')).toBeTruthy();
+  });
+});

@@ -8,14 +8,14 @@
 
 ## 2. Frontend: Reiter „Übersicht“ (#416)
 
-- [ ] 2.1 `AdminService.getStats()` und Typen für die Antwort – geprüft durch Service-Test mit `HttpTestingController`
-- [ ] 2.2 Komponente `admin-overview`: Kacheln (Gesamtzahlen, offene Arbeit mit Sprung zum Reiter), Balkendiagramme pro Monat, Top-Listen, Lade- und Fehlerzustand mit „Erneut versuchen“ – geprüft durch Komponententests
-- [ ] 2.3 „Übersicht“ als erster Reiter (Gruppe „Inhalte“ davor oder eigene Gruppe) und Standard beim Öffnen von `/admin` – geprüft durch Test in `admin.component.spec.ts`
-- [ ] 2.4 Handy-Ansicht (390 px) ohne seitliches Scrollen – im Browser geprüft
+- [x] 2.1 `AdminService.getStats()` und Typen für die Antwort – geprüft durch Service-Test mit `HttpTestingController`
+- [x] 2.2 Komponente `admin-overview`: Kacheln (Gesamtzahlen, offene Arbeit mit Sprung zum Reiter), Balkendiagramme pro Monat, Top-Listen, Lade- und Fehlerzustand mit „Erneut versuchen“ – geprüft durch Komponententests
+- [x] 2.3 „Übersicht“ als erster Reiter (Gruppe „Inhalte“ davor oder eigene Gruppe) und Standard beim Öffnen von `/admin` – geprüft durch Test in `admin.component.spec.ts`
+- [x] 2.4 Handy-Ansicht (390 px) ohne seitliches Scrollen – im Browser geprüft
 
 ## 3. Abschluss
 
-- [ ] 3.1 Tests grün (Backend + Frontend) und lokal im Browser geprüft (PC und Handybreite)
+- [x] 3.1 Tests grün (Backend + Frontend) und lokal im Browser geprüft (PC und Handybreite)
 
 ## Workflow follow-up
 

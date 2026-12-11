@@ -1,0 +1,40 @@
+/* Admin-Übersicht (#327) */
+.overview { display: flex; flex-direction: column; gap: 14px; }
+.ov-title { margin: 10px 0 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6255; }
+.ov-muted { color: #6B6255; margin: 0; }
+.ov-note { font-size: 13px; }
+.ov-error { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; background: #FBEDE6; color: #8A2E12; }
+.ov-error p { margin: 0; }
+
+.ov-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ov-tile {
+  display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; text-align: left;
+  border: 1px solid rgba(31, 26, 20, 0.1); border-radius: 14px; background: #FFFCF5; font: inherit; color: inherit;
+}
+.ov-tile strong { font-size: 28px; font-weight: 800; line-height: 1.1; }
+.ov-tile span { font-size: 13.5px; color: #5A544A; }
+button.ov-tile { cursor: pointer; transition: border-color 0.15s, transform 0.15s; }
+button.ov-tile:hover, button.ov-tile:focus-visible { border-color: #A8431B; transform: translateY(-1px); }
+.ov-hot { background: #FBEDE6; border-color: rgba(168, 67, 27, 0.35); }
+.ov-hot strong { color: #A8431B; }
+
+.ov-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 6px; }
+.ov-chart { margin: 0; padding: 14px; border: 1px solid rgba(31, 26, 20, 0.1); border-radius: 14px; background: #FFFCF5; min-width: 0; }
+.ov-chart figcaption { font-size: 14px; color: #5A544A; margin-bottom: 8px; }
+.ov-canvas { position: relative; height: 220px; }
+
+.ov-tops { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.ov-top ol { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: top; }
+.ov-top li {
+  counter-increment: top; display: flex; justify-content: space-between; gap: 10px; align-items: baseline;
+  padding: 8px 0; border-bottom: 1px solid rgba(31, 26, 20, 0.08);
+}
+.ov-top li span::before { content: counter(top) ". "; font-weight: 800; color: #A8431B; }
+.ov-top li small { color: #6B6255; }
+.ov-top li b { font-weight: 800; }
+
+@media (max-width: 640px) {
+  .ov-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ov-charts { grid-template-columns: minmax(0, 1fr); }
+  .ov-tile strong { font-size: 24px; }
+}
