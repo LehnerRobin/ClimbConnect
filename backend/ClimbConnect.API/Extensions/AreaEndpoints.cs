@@ -264,9 +264,51 @@ public static class AreaEndpoints
         .WithName("DeleteArea")
         .WithTags("Areas")
         .RequireAuthorization("Admin");
+
+        // Gebietsübersicht für Admins (#463): alle Gebiete mit Sektor-/Routenanzahl und Hinweisen,
+        // was noch fehlt – damit wir die Gebiete gezielt vervollständigen können. Ohne Paging,
+        // weil es nur einige Dutzend Gebiete sind; gesucht und gefiltert wird im Frontend.
+        app.MapGet("/api/admin/areas/overview", async (AppDbContext db) =>
+        {
+            var areas = await db.Areas
+                .OrderBy(a => a.Name)
+                .Select(a => new
+                {
+                    a.Id, a.Name, a.Location,
+                    SectorCount = a.Sectors.Count,
+                    RouteCount  = a.Sectors.SelectMany(s => s.Routes).Count(),
+                    HasCoordinates = a.Latitude != null && a.Longitude != null,
+                    HasApproach    = a.Approach != null && a.Approach != "",
+                    HasDevelopedBy = a.DevelopedBy != null && a.DevelopedBy != "",
+                    HasImage       = a.ImageUrl != null && a.ImageUrl != ""
+                })
+                .ToListAsync();
+
+            return Results.Ok(areas.Select(a => new AreaOverviewItem(
+                a.Id, a.Name, a.Location, a.SectorCount, a.RouteCount,
+                MissingInfos(a.HasCoordinates, a.SectorCount > 0, a.HasApproach, a.HasDevelopedBy, a.HasImage))));
+        })
+        .WithName("GetAdminAreaOverview")
+        .WithTags("Areas")
+        .RequireAuthorization("Admin");
     }
 
     /// <summary>Übernimmt die Gebietsinfos (#349); leerer Text wird zu null.</summary>
+    /// <summary>
+    /// Kurzschlüssel der fehlenden Infos eines Gebiets, in fester Reihenfolge (wichtigstes zuerst):
+    /// coordinates, sectors, approach, developedBy, image.
+    /// </summary>
+    public static List<string> MissingInfos(bool hasCoordinates, bool hasSectors, bool hasApproach, bool hasDevelopedBy, bool hasImage)
+    {
+        var missing = new List<string>();
+        if (!hasCoordinates) missing.Add("coordinates");
+        if (!hasSectors)     missing.Add("sectors");
+        if (!hasApproach)    missing.Add("approach");
+        if (!hasDevelopedBy) missing.Add("developedBy");
+        if (!hasImage)       missing.Add("image");
+        return missing;
+    }
+
     private static void ApplyInfos(Area area, AreaDto dto)
     {
         static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
@@ -297,3 +339,6 @@ public static class AreaEndpoints
     /// <summary>Gradbereich nach französischer Skala, z. B. "6" = alle 6a bis 6c+.</summary>
     private record GradeGroup(string Group, int Count);
 }
+
+/// <summary>Eine Zeile der Admin-Gebietsübersicht (#463).</summary>
+public record AreaOverviewItem(int Id, string Name, string? Location, int SectorCount, int RouteCount, List<string> Missing);

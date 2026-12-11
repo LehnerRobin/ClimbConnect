@@ -1,3 +1,4 @@
+import { AreaOverviewItem, countsText, filterOverview, missingLabel } from '../shared/area-overview';
 import { NotificationService } from '../../services/notification.service';
 import { Component, OnInit, inject, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -47,6 +48,12 @@ export class AdminComponent implements OnInit {
 
   // ── Gebiete ────────────────────────────────────────────────────────────────
   areas: Area[] = [];
+  /** Admin-Übersicht der Gebiete mit Zählern und fehlenden Infos (#463). */
+  overview: AreaOverviewItem[] = [];
+  areaSearch = '';
+  onlyIncomplete = false;
+  readonly missingLabel = missingLabel;
+  readonly countsText = countsText;
   showAreaForm = false;
   editingArea: Area | null = null;
   areaForm = this.emptyAreaForm();
@@ -197,6 +204,45 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
       next: (data) => { this.areas = data; },
       error: () => { this.errorMsg = 'Gebiete konnten nicht geladen werden.'; }
     });
+    this.adminService.getAreaOverview().subscribe({
+      next: (data) => { this.overview = data; },
+      error: () => { this.overview = []; }
+    });
+  }
+
+  /** Gebietsliste nach Suche und Filter „nur unvollständige“ (#463). */
+  get visibleOverview(): AreaOverviewItem[] {
+    return filterOverview(this.overview, this.areaSearch, this.onlyIncomplete);
+  }
+
+  /** Anzahl der Gebiete, denen noch etwas fehlt – für die Beschriftung des Filters. */
+  get incompleteCount(): number {
+    return this.overview.filter(a => a.missing.length > 0).length;
+  }
+
+  /** Vollständige Gebietsdaten (für Formular und Löschen) zu einer Übersichtszeile. */
+  areaById(id: number): Area | undefined {
+    return this.areas.find(a => a.id === id);
+  }
+
+  /** Bearbeiten aus der Übersicht. */
+  editAreaById(id: number): void {
+    const area = this.areaById(id);
+    if (area) this.startEditArea(area);
+  }
+
+  /** Löschen aus der Übersicht. */
+  deleteAreaById(id: number): void {
+    const area = this.areaById(id);
+    if (area) this.deleteArea(area);
+  }
+
+  /** Sprung „Sektoren →“: Reiter Sektoren mit diesem Gebiet öffnen. */
+  showSectorsOf(id: number): void {
+    const area = this.areaById(id);
+    if (!area) return;
+    this.setTab('sectors');
+    this.selectAreaForSectors(area);
   }
 
   startCreateArea(): void {
