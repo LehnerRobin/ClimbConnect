@@ -1,16 +1,21 @@
 <div class="admin-page">
 
-  <app-page-band image="/assets/home/gebiet-schlucht.jpg" position="center 35%">
-    <div class="band-copy">
-      <p class="cc-eyebrow">ClimbConnect · Verwaltung</p>
-      <h1 class="cc-h1">Admin-<em>Bereich</em></h1>
-      <p class="cc-lead">Gebiete, Routen, Termine, Benutzer und Meldungen verwalten</p>
-    </div>
-  </app-page-band>
+  <!-- Schmaler Kopf statt großem Foto: man landet sofort bei den Werkzeugen (#466) -->
+  <div class="admin-head-band">
+    <header class="cc-wrap admin-head">
+      <h1 class="admin-title">Admin-<em>Bereich</em></h1>
+      <p class="admin-sub">Gebiete, Routen, Termine, Benutzer und Meldungen verwalten</p>
+    </header>
+  </div>
 
   <div class="cc-wrap admin-body">
 
-  @if (mailHinweis; as hinweis) {
+  @if (localMailHint) {
+    <p class="mail-alert mail-alert-local" role="status">
+      <strong>Lokale Testversion:</strong> Es ist kein Brevo-Schlüssel eingetragen – Mails werden nicht verschickt,
+      sondern ins Log des Backends geschrieben. Auf der Live-Seite ist das anders.
+    </p>
+  } @else if (mailHinweis; as hinweis) {
     <p class="mail-alert" [class.mail-alert-warn]="hinweis.art === 'warnung'" role="alert">
       <strong>{{ hinweis.art === 'warnung' ? 'Achtung' : 'Störung' }}:</strong> {{ hinweis.text }}
       <span class="mail-alert-help">Was tun: docs/DEPLOYMENT.md → „Überwachung“.</span>
@@ -20,57 +25,64 @@
   @if (successMsg) { <p class="msg-success">{{ successMsg }}</p> }
   @if (errorMsg)   { <p class="msg-error">{{ errorMsg }}</p> }
 
-  <div class="admin-toolbar">
-    <button class="btn btn-secondary btn-sm" (click)="removeDemoData()" [disabled]="demoBusy">
-      {{ demoBusy ? 'Wird geprüft…' : 'Beispieldaten entfernen' }}
-    </button>
-    <button class="btn btn-secondary btn-sm" (click)="downloadBackup()" [disabled]="backupLoading">
-      {{ backupLoading ? 'Backup wird erstellt…' : 'Backup herunterladen' }}
-    </button>
-  </div>
-
   <!-- Tabs -->
-  <div class="tabs cc-tabs" role="tablist">
-    <button [class.active]="activeTab === 'areas'"   (click)="setTab('areas')">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 L9 9 L12.5 14.5 L16 7 L21 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      Gebiete
-    </button>
-    <button [class.active]="activeTab === 'sectors'" (click)="setTab('sectors')">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-      Sektoren
-    </button>
-    <button [class.active]="activeTab === 'routes'"  (click)="setTab('routes')">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21c3-5 2-9-1-11M19 3c-3 5-2 9 1 11M9 21c4-7 2-15 2-18M15 3c2 5 0 13-2 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      Routen
-    </button>
-    <button [class.active]="activeTab === 'topos'" (click)="setTab('topos')">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 19c1-4 4-5 3-9s2-5 4-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      Topos
-    </button>
-    <button [class.active]="activeTab === 'appointments'" (click)="setTab('appointments')">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      Termine
-    </button>
-    <button [class.active]="activeTab === 'users'" (click)="setTab('users')">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.5 3 5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      Benutzer
-    </button>
-    <button [class.active]="activeTab === 'reports'" (click)="setTab('reports')">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1 21h22L12 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10v5M12 18h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      Reports
-      @if (pendingReports.count() > 0) {
-        <span class="tab-badge" [attr.aria-label]="pendingReports.count() + ' warten auf Prüfung'">{{ pendingReports.count() }}</span>
-      }
-    </button>
-    <button [class.active]="activeTab === 'moderation'" (click)="setTab('moderation')">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 0h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Pinnwand-Meldungen
-    </button>
-    <button [class.active]="activeTab === 'feedback'" (click)="setTab('feedback')">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-      Feedback
-    </button>
-  </div>
+  <!-- Reiter in Gruppen; am Handy waagrecht wischbar (#466) -->
+  <nav class="tabs cc-tabs" aria-label="Admin-Bereiche">
+    <div class="tab-group" role="group" aria-label="Inhalte">
+      <span class="tab-group-label">Inhalte</span>
+      <button [class.active]="activeTab === 'areas'"   (click)="setTab('areas')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 L9 9 L12.5 14.5 L16 7 L21 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        Gebiete
+      </button>
+      <button [class.active]="activeTab === 'sectors'" (click)="setTab('sectors')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        Sektoren
+      </button>
+      <button [class.active]="activeTab === 'routes'"  (click)="setTab('routes')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21c3-5 2-9-1-11M19 3c-3 5-2 9 1 11M9 21c4-7 2-15 2-18M15 3c2 5 0 13-2 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Routen
+      </button>
+      <button [class.active]="activeTab === 'topos'" (click)="setTab('topos')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 19c1-4 4-5 3-9s2-5 4-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Topos
+      </button>
+    </div>
+    <div class="tab-group" role="group" aria-label="Community">
+      <span class="tab-group-label">Community</span>
+      <button [class.active]="activeTab === 'appointments'" (click)="setTab('appointments')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Termine
+      </button>
+      <button [class.active]="activeTab === 'reports'" (click)="setTab('reports')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1 21h22L12 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10v5M12 18h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Reports
+        @if (pendingReports.count() > 0) {
+          <span class="tab-badge" [attr.aria-label]="pendingReports.count() + ' warten auf Prüfung'">{{ pendingReports.count() }}</span>
+        }
+      </button>
+      <button [class.active]="activeTab === 'moderation'" (click)="setTab('moderation')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 0h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Pinnwand
+        @if (openCases > 0) {
+          <span class="tab-badge" [attr.aria-label]="openCases + ' offene Fälle'">{{ openCases }}</span>
+        }
+      </button>
+      <button [class.active]="activeTab === 'feedback'" (click)="setTab('feedback')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        Feedback
+        @if (unreadFeedback > 0) {
+          <span class="tab-badge" [attr.aria-label]="unreadFeedback + ' ungelesen'">{{ unreadFeedback }}</span>
+        }
+      </button>
+    </div>
+    <div class="tab-group" role="group" aria-label="Konten">
+      <span class="tab-group-label">Konten</span>
+      <button [class.active]="activeTab === 'users'" (click)="setTab('users')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.5 3 5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Benutzer
+      </button>
+    </div>
+  </nav>
 
   <!-- ══════════════════════════════════════════════════════════════════════ -->
   <!-- TAB: GEBIETE                                                          -->
@@ -467,6 +479,29 @@
       <app-feedback-list />
     </section>
   }
+
+  <!-- Werkzeuge: selten gebraucht, teils gefährlich – deshalb ganz unten (#466) -->
+  <section class="admin-tools" aria-labelledby="tools-title">
+    <h2 id="tools-title">Werkzeuge</h2>
+    <div class="tool">
+      <div>
+        <strong>Backup herunterladen</strong>
+        <p>Kopie der ganzen Datenbank, inkl. Benutzerdaten – sicher aufbewahren.</p>
+      </div>
+      <button class="btn btn-secondary btn-sm" (click)="downloadBackup()" [disabled]="backupLoading">
+        {{ backupLoading ? 'Backup wird erstellt…' : 'Backup herunterladen' }}
+      </button>
+    </div>
+    <div class="tool tool-danger">
+      <div>
+        <strong>Beispieldaten entfernen</strong>
+        <p>Löscht die erfundenen Beispiel-Gebiete, -Sektoren und -Routen. Vorher kommt eine Vorschau zur Bestätigung.</p>
+      </div>
+      <button class="btn-delete" (click)="removeDemoData()" [disabled]="demoBusy">
+        {{ demoBusy ? 'Wird geprüft…' : 'Beispieldaten entfernen' }}
+      </button>
+    </div>
+  </section>
 
   </div>
 

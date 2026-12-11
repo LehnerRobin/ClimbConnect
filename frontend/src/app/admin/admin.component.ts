@@ -7,6 +7,9 @@ import { AdminService, AreaSaveRequest, RouteSaveRequest, SectorSaveRequest, mai
 import { Area, AreasService, ClimbingRoute, Sector } from '../../services/areas.service';
 import { Grade, GradeService, gradeLabel } from '../../services/grade.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { FeedbackService } from '../../services/feedback.service';
+import { ModerationService } from '../../services/moderation.service';
+import { environment } from '../../environments/environment';
 import { AreaPickerComponent } from '../shared/area-picker.component';
 import { CaseListComponent } from './moderation/case-list.component';
 import { FeedbackListComponent } from './feedback/feedback-list.component';
@@ -14,7 +17,6 @@ import { AdminReportsComponent } from './reports/admin-reports.component';
 import { TopoEditorComponent } from './topos/topo-editor.component';
 import { AdminAppointmentsComponent } from './appointments/admin-appointments.component';
 import { AdminUsersComponent } from './users/admin-users.component';
-import { PageBandComponent } from '../shared/page-band.component';
 import { PendingReportsService } from '../../services/pending-reports.service';
 import { COMPASS, orientationError } from '../shared/sun';
 
@@ -26,7 +28,7 @@ const ADMIN_TABS: AdminTab[] = ['areas', 'sectors', 'routes', 'topos', 'appointm
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule, CaseListComponent, FeedbackListComponent, AdminReportsComponent, AdminAppointmentsComponent, AdminUsersComponent, PageBandComponent, TopoEditorComponent, AreaPickerComponent],
+  imports: [CommonModule, FormsModule, CaseListComponent, FeedbackListComponent, AdminReportsComponent, AdminAppointmentsComponent, AdminUsersComponent, TopoEditorComponent, AreaPickerComponent],
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.css']
 })
@@ -37,6 +39,8 @@ export class AdminComponent implements OnInit {
   private gradeService = inject(GradeService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private feedbackService = inject(FeedbackService);
+  private moderationService = inject(ModerationService);
   private notifications = inject(NotificationService);
   private host = inject(ElementRef<HTMLElement>);
   /** Zähler wartender Reports für den Reiter (#320) – wird vom Menü aktuell gehalten. */
@@ -96,6 +100,11 @@ export class AdminComponent implements OnInit {
 
   /** Hinweis, wenn der Mailversand gestört ist oder der Schlüssel bald abläuft (#427); null = alles gut. */
   mailHinweis: { art: 'gestört' | 'warnung'; text: string } | null = null;
+  /** Lokale Testversion ohne Brevo-Schlüssel: neutraler Hinweis statt roter Störung (#466). */
+  localMailHint = false;
+  /** Zähler an den Reitern (#466): ungelesenes Feedback und offene Pinnwand-Fälle. */
+  unreadFeedback = 0;
+  openCases = 0;
   backupLoading = false;
 
   readonly styles = ['Sport', 'Trad', 'Boulder', 'Multi-Pitch', 'Klettersteig'];
@@ -114,6 +123,7 @@ export class AdminComponent implements OnInit {
     }
     this.loadAreas();
     this.loadMailHealth();
+    this.loadCounts();
     // Ohne diese Liste fehlt nur die Auswahl vorhandener Stile – kein Fehlerhinweis nötig
     this.areasService.getRouteStyles().subscribe({ next: styles => this.knownStyles = styles, error: () => {} });
     this.gradeService.getGrades().subscribe({
@@ -125,12 +135,29 @@ export class AdminComponent implements OnInit {
   /** Fragt einmal beim Öffnen den Mailversand ab. Ein Fehler beim Abfragen selbst zeigt keinen Hinweis. */
   loadMailHealth(): void {
     this.adminService.getMailHealth().subscribe({
-      next: health => this.mailHinweis = mailHinweis(health),
+      next: health => {
+        this.mailHinweis = mailHinweis(health);
+        this.localMailHint = !environment.production && health?.grund === 'kein_schluessel';
+      },
       error: () => this.mailHinweis = null
     });
   }
 
+  /** Lädt die Zähler für Feedback und Pinnwand. Fehler blenden nur den Zähler aus. */
+  loadCounts(): void {
+    this.feedbackService.getAll().subscribe({
+      next: list => this.unreadFeedback = list.filter(f => !f.isRead).length,
+      error: () => this.unreadFeedback = 0
+    });
+    this.moderationService.getCases().subscribe({
+      next: cases => this.openCases = cases.length,
+      error: () => this.openCases = 0
+    });
+  }
+
   setTab(tab: AdminTab): void {
+    // Nach dem Bearbeiten in Feedback/Pinnwand stimmen die Zähler beim nächsten Reiterwechsel wieder
+    if (this.activeTab === 'feedback' || this.activeTab === 'moderation') this.loadCounts();
     this.activeTab = tab;
     this.clearMessages();
     this.resetForms();
