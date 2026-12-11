@@ -12,17 +12,17 @@ describe('MonthCalendarComponent', () => {
   }
 
   describe('level (Farbstufe)', () => {
-    it('stuft nach Anzahl Leute ein: 0 = nichts, 1 = 1–3, 2 = 4–7, 3 = 8+', () => {
+    it('stuft nach Anzahl Sessions ein: 0 = nichts, 1, 2, 3 = drei oder mehr (#475)', () => {
       const cal = create();
       cal.stats = {
         '2026-12-01': { people: 3, appointments: 1 },
-        '2026-12-02': { people: 4, appointments: 1 },
-        '2026-12-03': { people: 7, appointments: 2 },
-        '2026-12-04': { people: 8, appointments: 2 },
+        '2026-12-02': { people: 9, appointments: 2 },
+        '2026-12-03': { people: 2, appointments: 2 },
+        '2026-12-04': { people: 5, appointments: 4 },
         '2026-12-05': { people: 0, appointments: 0 }
       };
       expect(cal.level('2026-12-01')).toBe(1);
-      expect(cal.level('2026-12-02')).toBe(2);
+      expect(cal.level('2026-12-02')).toBe(2);   // viele Leute, aber nur 2 Sessions
       expect(cal.level('2026-12-03')).toBe(2);
       expect(cal.level('2026-12-04')).toBe(3);
       expect(cal.level('2026-12-05')).toBe(0);
@@ -36,15 +36,15 @@ describe('MonthCalendarComponent', () => {
       const fixture = TestBed.createComponent(MonthCalendarComponent);
       fixture.componentRef.setInput('year', 2026);
       fixture.componentRef.setInput('month', 11);
-      fixture.componentRef.setInput('stats', { '2026-12-03': { people: 8, appointments: 2 } });
+      fixture.componentRef.setInput('stats', { '2026-12-03': { people: 8, appointments: 3 } });
       fixture.detectChanges();
 
       const el: HTMLElement = fixture.nativeElement;
       expect(el.querySelector('.month-label')?.textContent).toContain('Dezember 2026');
 
       const day3 = el.querySelector<HTMLButtonElement>('[aria-label^="3. Dezember 2026"]')!;
+      expect(day3.textContent).toContain('3 Sessions');
       expect(day3.textContent).toContain('8 Leute');
-      expect(day3.textContent).toContain('2 Termine');
       expect(day3.classList).toContain('level-3');
 
       let selected = '';
@@ -69,8 +69,9 @@ describe('MonthCalendarComponent', () => {
       expect(day(6).classList).toContain('rain-rain');
       expect(day(7).className).not.toContain('rain-');
       expect(day(6).getAttribute('aria-label')).toContain('Regentag');
-      // Kompakt: nur die Zahl, kein "Leute"
+      // Kompakt: nur die Zahl der Sessions, kein "Leute"
       expect(day(5).textContent).not.toContain('Leute');
+      expect(day(5).textContent).toContain('1');
       expect(el.querySelector('.legend')?.textContent).toContain('Regen/Frost möglich');
     });
   });
@@ -80,20 +81,20 @@ describe('MonthCalendarComponent', () => {
       const cal = create();
       cal.stats = { '2026-12-03': { people: 8, appointments: 2 } };
       expect(cal.ariaLabel({ key: '2026-12-03', day: 3, inMonth: true }))
-        .toBe('3. Dezember 2026: 8 Leute, 2 Termine');
+        .toBe('3. Dezember 2026: 2 Sessions, 8 Leute');
     });
 
     it('nennt bei Rand-Tagen den richtigen Monat (#296)', () => {
       const cal = create();
       expect(cal.ariaLabel({ key: '2026-11-30', day: 30, inMonth: false }))
-        .toBe('30. November 2026: keine Termine');
+        .toBe('30. November 2026: keine Sessions');
     });
 
-    it('verwendet Einzahl bei 1 Person und 1 Termin', () => {
+    it('verwendet Einzahl bei 1 Person und 1 Session', () => {
       const cal = create();
       cal.stats = { '2026-12-05': { people: 1, appointments: 1 } };
       expect(cal.ariaLabel({ key: '2026-12-05', day: 5, inMonth: true }))
-        .toBe('5. Dezember 2026: 1 Person, 1 Termin');
+        .toBe('5. Dezember 2026: 1 Session, 1 Person');
     });
   });
 });

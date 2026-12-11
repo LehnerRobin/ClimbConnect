@@ -18,7 +18,7 @@ export interface DayStats {
 
 /**
  * Eigener Monatskalender (ohne Bibliothek).
- * Zeigt pro Tag "8 Leute · 2 Termine", färbt Tage mit vielen Leuten stärker ein
+ * Zeigt pro Tag "2 Sessions · 8 Leute", färbt Tage mit mehr Sessions stärker ein (#475)
  * und meldet Klicks auf einen Tag und das Blättern an die Seite zurück.
  * Die Komponente lädt selbst keine Daten.
  */
@@ -42,7 +42,7 @@ export class MonthCalendarComponent implements OnChanges {
    * Diese Tage bekommen einen grünen, orangen oder roten Rahmen.
    */
   @Input() weather: Record<string, RainRisk> = {};
-  /** Schmale Variante für die Seitenspalte: nur Anzahl Leute statt "8 Leute · 2 Termine". */
+  /** Schmale Variante für die Seitenspalte: nur Anzahl Sessions statt "2 Sessions · 8 Leute". */
   @Input() compact = false;
 
   @Output() previousMonth = new EventEmitter<void>();
@@ -67,19 +67,18 @@ export class MonthCalendarComponent implements OnChanges {
   }
 
   /**
-   * Farbstufe nach Anzahl Leute: 0 = keine Termine, 1 = wenige (1–3),
-   * 2 = mittel (4–7), 3 = viele (8 und mehr). Die Legende unter dem Kalender erklärt das.
+   * Farbstufe nach Anzahl Sessions (#475): 0 = keine, 1 = eine, 2 = zwei, 3 = drei oder mehr.
+   * Früher nach Leuten – bei wenigen Nutzern sahen dann fast alle Tage gleich aus, und gesucht wird
+   * meist eine Session zum Mitmachen. Die Legende unter dem Kalender erklärt die Stufen.
    */
   level(key: string): number {
     const s = this.stats[key];
-    if (!s || s.appointments === 0) return 0;
-    if (s.people >= 8) return 3;
-    if (s.people >= 4) return 2;
-    return 1;
+    if (!s || s.appointments <= 0) return 0;
+    return Math.min(s.appointments, 3);
   }
 
   /**
-   * Vorlesetext für Screenreader, z. B. "14. November 2026: 8 Leute, 2 Termine".
+   * Vorlesetext für Screenreader, z. B. "14. November 2026: 2 Sessions, 8 Leute".
    * Das Datum kommt aus dem Tages-Schlüssel selbst – so haben auch die grauen
    * Rand-Tage aus Vor- und Folgemonat den richtigen Monat (#296).
    */
@@ -89,8 +88,8 @@ export class MonthCalendarComponent implements OnChanges {
     const base = ariaDateFormatter.format(new Date(Date.UTC(y, m - 1, d)));
     const r = this.weather[day.key];
     const rain = r ? `, Wetter: ${RISK_TEXT[r]}` : '';
-    if (!s) return `${base}: keine Termine${rain}`;
-    return `${base}${rain}: ${s.people} ${s.people === 1 ? 'Person' : 'Leute'}, ${s.appointments} ${s.appointments === 1 ? 'Termin' : 'Termine'}`;
+    if (!s) return `${base}: keine Sessions${rain}`;
+    return `${base}${rain}: ${s.appointments} ${s.appointments === 1 ? 'Session' : 'Sessions'}, ${s.people} ${s.people === 1 ? 'Person' : 'Leute'}`;
   }
 
   /** Regenrisiko des Tages oder null, wenn es (noch) keine Vorhersage gibt. */
