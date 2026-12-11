@@ -54,6 +54,8 @@ export class AdminComponent implements OnInit {
    */
   currentAreaId: number | null = null;
   currentSectorId: number | null = null;
+  /** ?edit=<id> von der Gebietsseite (#465): dieses Gebiet bzw. diesen Sektor gleich im Formular öffnen. */
+  private pendingEditId: number | null = null;
 
   // ── Gebiete ────────────────────────────────────────────────────────────────
   areas: Area[] = [];
@@ -105,6 +107,7 @@ export class AdminComponent implements OnInit {
     const params = this.route.snapshot.queryParamMap;
     this.currentAreaId   = positiveInt(params.get('area'));
     this.currentSectorId = this.currentAreaId ? positiveInt(params.get('sector')) : null;
+    this.pendingEditId   = positiveInt(params.get('edit'));
     const tab = params.get('tab') as AdminTab | null;
     if (tab && ADMIN_TABS.includes(tab)) {
       this.activeTab = tab;
@@ -182,6 +185,22 @@ export class AdminComponent implements OnInit {
         this.selectSectorForRoutes(this.sectorsForRoutes.find(s => s.id === this.currentSectorId));
       }
     }
+  }
+
+  /** Öffnet das Gebietsformular, wenn die Gebietsseite mit ?tab=areas&edit=<id> hierher verlinkt hat (#465). */
+  private openPendingAreaEdit(): void {
+    if (this.activeTab !== 'areas' || !this.pendingEditId) return;
+    const area = this.areaById(this.pendingEditId);
+    this.pendingEditId = null;
+    if (area) this.startEditArea(area);
+  }
+
+  /** Öffnet das Sektorformular nach ?tab=sectors&area=…&edit=<id> (#465). */
+  private openPendingSectorEdit(): void {
+    if (this.activeTab !== 'sectors' || !this.pendingEditId) return;
+    const sector = this.sectors.find(s => s.id === this.pendingEditId);
+    this.pendingEditId = null;
+    if (sector) this.startEditSector(sector);
   }
 
   /** Schreibt Reiter und Auswahl in die Adresse, ohne einen neuen Verlaufseintrag (Zurück-Knopf bleibt sinnvoll). */
@@ -273,7 +292,7 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
 
   loadAreas(): void {
     this.areasService.getAreas().subscribe({
-      next: (data) => { this.areas = data; this.applySelection(); },
+      next: (data) => { this.areas = data; this.applySelection(); this.openPendingAreaEdit(); },
       error: () => { this.errorMsg = 'Gebiete konnten nicht geladen werden.'; }
     });
     this.adminService.getAreaOverview().subscribe({
@@ -431,7 +450,7 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     this.clearMessages();
     if (!area) { this.sectors = []; return; }
     this.areasService.getSectorsByArea(area.id).subscribe({
-      next: (data) => { this.sectors = data; },
+      next: (data) => { this.sectors = data; this.openPendingSectorEdit(); },
       error: () => { this.errorMsg = 'Sektoren konnten nicht geladen werden.'; }
     });
   }

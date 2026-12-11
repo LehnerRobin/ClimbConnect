@@ -408,3 +408,45 @@ describe('AdminComponent – Auswahl gilt für alle Reiter (#464)', () => {
     expect(component.currentSectorId).toBeNull();
   });
 });
+
+describe('AdminComponent – direkt bearbeiten von der Gebietsseite (#465)', () => {
+  let component: AdminComponent;
+  let httpMock: HttpTestingController;
+  const areas = [{ id: 1, name: 'Sandwand' }, { id: 3, name: 'Dürnsteiner Wand' }];
+
+  async function setup(query: Record<string, string>) {
+    await TestBed.configureTestingModule({
+      imports: [AdminComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } }]
+    }).compileComponents();
+    spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    spyOn(TestBed.inject(AreasService), 'getAreas').and.returnValue(of(areas));
+    component = TestBed.createComponent(AdminComponent).componentInstance;
+    httpMock = TestBed.inject(HttpTestingController);
+  }
+
+  it('öffnet mit ?tab=areas&edit=3 das Formular dieses Gebiets', async () => {
+    await setup({ tab: 'areas', edit: '3' });
+    component.ngOnInit();
+
+    expect(component.showAreaForm).toBeTrue();
+    expect(component.editingArea?.id).toBe(3);
+  });
+
+  it('öffnet mit ?tab=sectors&area=3&edit=6 das Formular dieses Sektors', async () => {
+    await setup({ tab: 'sectors', area: '3', edit: '6' });
+    component.ngOnInit();
+    httpMock.expectOne(r => r.url.endsWith('/api/areas/3/sectors')).flush([{ id: 5, name: 'Sonnenseite' }, { id: 6, name: 'Schattenwand' }]);
+
+    expect(component.showSectorForm).toBeTrue();
+    expect(component.editingSector?.id).toBe(6);
+  });
+
+  it('öffnet nichts für eine unbekannte Id', async () => {
+    await setup({ tab: 'areas', edit: '99' });
+    component.ngOnInit();
+
+    expect(component.showAreaForm).toBeFalse();
+  });
+});
