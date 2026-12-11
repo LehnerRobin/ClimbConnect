@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angul
 
 import { AdminComponent } from './admin.component';
 import { Area, AreasService } from '../../services/areas.service';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { NotificationService } from '../../services/notification.service';
 
 /**
@@ -515,5 +515,50 @@ describe('AdminComponent – Koordinaten einfügen (#467)', () => {
     component.applyCoordinatePaste('13.8392, 47.8634');
 
     expect(component.coordinatesInAustria).toBeFalse();
+  });
+});
+
+describe('AdminComponent – Gebietsbild hochladen (#468)', () => {
+  let component: AdminComponent;
+  let areas: AreasService;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AdminComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+    }).compileComponents();
+    component = TestBed.createComponent(AdminComponent).componentInstance;
+    areas = TestBed.inject(AreasService);
+    component.startEditArea({ id: 3, name: 'Sandwand', imageUrl: 'https://alt.at/bild.jpg' });
+  });
+
+  function fileEvent(): Event {
+    const input = document.createElement('input');
+    input.type = 'file';
+    Object.defineProperty(input, 'files', { value: [new File(['x'], 'wand.jpg', { type: 'image/jpeg' })] });
+    return { target: input } as unknown as Event;
+  }
+
+  it('trägt das hochgeladene Foto im Formular ein', () => {
+    spyOn(areas, 'uploadImage').and.returnValue(of({ url: '/uploads/neu.jpg' }));
+
+    component.uploadAreaImage(fileEvent());
+
+    expect(component.areaForm.imageUrl).toBe('/uploads/neu.jpg');
+    expect(component.areaImageUploading).toBeFalse();
+  });
+
+  it('meldet einen Fehler beim Hochladen beim Formular', () => {
+    spyOn(areas, 'uploadImage').and.returnValue(throwError(() => ({ status: 400, error: { error: 'Nur JPG, PNG, WebP und GIF sind erlaubt.' } })));
+
+    component.uploadAreaImage(fileEvent());
+
+    expect(component.areaForm.imageUrl).toBe('https://alt.at/bild.jpg');
+    expect(component.formError).toBeTruthy();
+  });
+
+  it('entfernt das Bild', () => {
+    component.removeAreaImage();
+    expect(component.areaForm.imageUrl).toBe('');
   });
 });

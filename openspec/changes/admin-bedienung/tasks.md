@@ -38,9 +38,9 @@
 
 ## 7. Gebietsbild hochladen (#468, Mittel)
 
-- [ ] 7.1 Upload-Knopf mit Vorschau und Entfernen; URL bleibt
-- [ ] 7.2 Prüfen, dass PhotoCleanup Gebietsbilder nicht löscht, plus Test
-- [ ] 7.3 Tests
+- [x] 7.1 Upload-Knopf mit Vorschau und Entfernen; URL bleibt
+- [x] 7.2 Prüfen, dass PhotoCleanup Gebietsbilder nicht löscht, plus Test
+- [x] 7.3 Tests
 
 ## 8. Unbestätigte Konten (#469, Mittel)
 
