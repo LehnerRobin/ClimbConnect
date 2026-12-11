@@ -29,8 +29,10 @@
         <span class="day-number">{{ day.day }}</span>
         @if (s && s.appointments > 0) {
           <span class="day-stats">
-            <strong>{{ s.people }}{{ compact ? '' : (s.people === 1 ? ' Person' : ' Leute') }}</strong>
-            <span>{{ s.appointments }} {{ s.appointments === 1 ? 'Termin' : 'Termine' }}</span>
+            <strong>{{ s.appointments }}{{ compact ? '' : (s.appointments === 1 ? ' Session' : ' Sessions') }}</strong>
+            @if (!compact) {
+              <span>{{ s.people }} {{ s.people === 1 ? 'Person' : 'Leute' }}</span>
+            }
           </span>
         }
       </button>
@@ -38,9 +40,9 @@
   </div>
 
   <div class="legend" aria-hidden="true">
-    <span><i class="swatch level-1"></i>1–3 Leute</span>
-    <span><i class="swatch level-2"></i>4–7 Leute</span>
-    <span><i class="swatch level-3"></i>8+ Leute</span>
+    <span><i class="swatch level-1"></i>1 Session</span>
+    <span><i class="swatch level-2"></i>2 Sessions</span>
+    <span><i class="swatch level-3"></i>3+ Sessions</span>
     <span><i class="swatch today-swatch"></i>Heute</span>
     @if (hasWeather) {
       <span><i class="swatch rain-swatch rain-dry"></i>trocken</span>
