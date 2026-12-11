@@ -168,34 +168,39 @@
         </div>
       }
 
-      <div class="table-wrap">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Ort</th>
-              <th>Beschreibung</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (area of areas; track area.id) {
-              <tr>
-                <td><strong>{{ area.name }}</strong></td>
-                <td>{{ area.location ?? '-' }}</td>
-                <td class="desc-cell">{{ area.description ?? '-' }}</td>
-                <td class="actions-cell">
-                  <button class="btn-edit"   (click)="startEditArea(area)">Bearbeiten</button>
-                  <button class="btn-delete" (click)="deleteArea(area)">Löschen</button>
-                </td>
-              </tr>
-            }
-            @if (areas.length === 0) {
-              <tr><td colspan="4" class="empty-row">Noch keine Gebiete vorhanden.</td></tr>
-            }
-          </tbody>
-        </table>
+      <div class="area-filter">
+        <input type="search" [(ngModel)]="areaSearch" placeholder="Gebiet oder Ort suchen …" aria-label="Gebiete durchsuchen">
+        <label class="check">
+          <input type="checkbox" [(ngModel)]="onlyIncomplete">
+          nur unvollständige ({{ incompleteCount }})
+        </label>
       </div>
+
+      <ul class="area-list">
+        @for (area of visibleOverview; track area.id) {
+          <li class="area-row">
+            <div class="area-main">
+              <strong>{{ area.name }}</strong>
+              <span class="area-meta">{{ area.location ?? 'Ort fehlt' }} · {{ countsText(area) }}</span>
+              @if (area.missing.length > 0) {
+                <span class="area-missing">
+                  @for (m of area.missing; track m) { <span class="chip-missing">{{ missingLabel(m) }}</span> }
+                </span>
+              } @else {
+                <span class="area-complete">✓ vollständig</span>
+              }
+            </div>
+            <div class="area-actions">
+              <button class="btn-edit" (click)="editAreaById(area.id)">Bearbeiten</button>
+              <button class="btn-edit" (click)="showSectorsOf(area.id)">Sektoren →</button>
+              <button class="btn-delete" (click)="deleteAreaById(area.id)">Löschen</button>
+            </div>
+          </li>
+        }
+        @if (visibleOverview.length === 0) {
+          <li class="empty-row">{{ overview.length === 0 ? 'Noch keine Gebiete vorhanden.' : 'Kein Gebiet passt zur Suche.' }}</li>
+        }
+      </ul>
 
     </section>
   }
@@ -216,7 +221,7 @@
                 [disabled]="areas.length === 0">
           <option value="">— Gebiet wählen —</option>
           @for (area of areas; track area.id) {
-            <option [value]="area.id">{{ area.name }}</option>
+            <option [value]="area.id" [selected]="area.id === selectedAreaForSectors?.id">{{ area.name }}</option>
           }
         </select>
       </div>

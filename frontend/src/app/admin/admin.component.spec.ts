@@ -250,3 +250,42 @@ describe('AdminComponent – Stil im Routen-Formular (#461)', () => {
     expect(component.routeForm.style).toBe('');
   });
 });
+
+describe('AdminComponent – Gebietsliste (#463)', () => {
+  let component: AdminComponent;
+  let httpMock: HttpTestingController;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AdminComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+    }).compileComponents();
+    component = TestBed.createComponent(AdminComponent).componentInstance;
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  it('lädt die Übersicht und filtert nach Suche und „nur unvollständige“', () => {
+    component.loadAreas();
+    httpMock.expectOne(r => r.url.endsWith('/api/admin/areas/overview')).flush([
+      { id: 1, name: 'Sandwand', location: 'Kirchdorf', sectorCount: 2, routeCount: 9, missing: [] },
+      { id: 2, name: 'Steinwandklamm', location: 'Gaming', sectorCount: 0, routeCount: 0, missing: ['sectors'] }
+    ]);
+
+    expect(component.visibleOverview.length).toBe(2);
+    expect(component.incompleteCount).toBe(1);
+    component.onlyIncomplete = true;
+    expect(component.visibleOverview.map(a => a.id)).toEqual([2]);
+    component.onlyIncomplete = false;
+    component.areaSearch = 'sand';
+    expect(component.visibleOverview.map(a => a.id)).toEqual([1]);
+  });
+
+  it('springt mit „Sektoren →“ in den Reiter Sektoren mit diesem Gebiet', () => {
+    component.areas = [{ id: 1, name: 'Sandwand' }];
+
+    component.showSectorsOf(1);
+
+    expect(component.activeTab).toBe('sectors');
+    expect(component.selectedAreaForSectors?.id).toBe(1);
+  });
+});

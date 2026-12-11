@@ -7,9 +7,9 @@
 
 ## 2. Gebietsübersicht (#463, Hoch)
 
-- [ ] 2.1 Backend `GET /api/admin/areas/overview` mit Zählern und `missing`, plus Tests (Admin, 403 für User)
-- [ ] 2.2 Frontend: Suche, Filter „nur unvollständige“, kompakte Zeilen mit Chips, Knöpfe ohne Seitwärts-Scrollen
-- [ ] 2.3 Tests
+- [x] 2.1 Backend `GET /api/admin/areas/overview` mit Zählern und `missing`, plus Tests (Admin, 403 für User)
+- [x] 2.2 Frontend: Suche, Filter „nur unvollständige“, kompakte Zeilen mit Chips, Knöpfe ohne Seitwärts-Scrollen
+- [x] 2.3 Tests
 
 ## 3. Auswahl merken (#464, Hoch)
 

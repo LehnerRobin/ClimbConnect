@@ -328,3 +328,28 @@
 
 /* Zwischenüberschrift im Gebietsformular (#349) */
 .form-subtitle { margin: 18px 0 8px; font-size: 15px; }
+
+/* Admin-Gebietsliste mit Suche und fehlenden Infos (#463) */
+.area-filter { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin: 0 0 16px; }
+.area-filter input[type="search"] {
+  flex: 1 1 260px; min-width: 0; min-height: 48px; padding: 0 16px; border-radius: 14px;
+  border: 1.5px solid #D2C7B2; background: var(--cc-paper-card); font: 500 15px var(--cc-sans); color: var(--cc-text);
+}
+.area-filter input[type="search"]:focus { outline: none; border-color: var(--cc-ink, #1F1A14); }
+.area-filter .check { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.area-list { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink-900, #1F1A14); }
+.area-row {
+  display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between;
+  padding: 14px 4px; border-bottom: 1px solid rgba(31, 26, 20, 0.1);
+}
+.area-row:hover { background: #FBF7EE; }
+.area-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 280px; }
+.area-main strong { font-size: 16px; }
+.area-meta { font-size: 13.5px; color: #5E554A; }
+.area-missing { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-missing {
+  font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: #FBF3E4; color: #7A4B12; border: 1px solid #EBD3AA;
+}
+.area-complete { font-size: 12.5px; font-weight: 600; color: #2F5239; }
+.area-actions { display: flex; flex-wrap: wrap; gap: 8px; }

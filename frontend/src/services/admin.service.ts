@@ -4,6 +4,7 @@ import { Observable, catchError, of, throwError } from 'rxjs';
 import { environment } from '../environments/environment';
 import { SKIP_ERROR_TOAST } from '../app/interceptors/error.interceptor';
 import { Appointment, Area, ClimbingRoute, ReportTarget, Sector } from './areas.service';
+import { AreaOverviewItem } from '../app/shared/area-overview';
 
 /** Zustand des Mailversands (GET /api/health/mail, #427). */
 export interface MailHealth {
@@ -214,6 +215,13 @@ export class AdminService {
   /** Report endgültig löschen, samt Foto. */
   deleteReport(id: number): Observable<void> {
     return this.http.delete<void>(`${this.api}/reports/${id}`);
+  }
+
+  // ── Gebietsübersicht (#463) ────────────────────────────────────────────────
+
+  /** Alle Gebiete mit Sektor-/Routenanzahl und fehlenden Infos (nur Admin). */
+  getAreaOverview(): Observable<AreaOverviewItem[]> {
+    return this.http.get<AreaOverviewItem[]>(`${this.api}/admin/areas/overview`);
   }
 
   // ── Mailversand (#427) ─────────────────────────────────────────────────────
