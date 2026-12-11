@@ -482,3 +482,38 @@ describe('AdminComponent – Zähler an den Reitern (#466)', () => {
     expect(component.openCases).toBe(0);
   });
 });
+
+describe('AdminComponent – Koordinaten einfügen (#467)', () => {
+  let component: AdminComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AdminComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+    }).compileComponents();
+    component = TestBed.createComponent(AdminComponent).componentInstance;
+    component.startCreateArea();
+  });
+
+  it('übernimmt eingefügte Koordinaten aus Google Maps', () => {
+    component.applyCoordinatePaste('47.8634, 13.8392');
+
+    expect(component.areaForm.latitude).toBe(47.8634);
+    expect(component.areaForm.longitude).toBe(13.8392);
+    expect(component.coordinatePasteError).toBe('');
+    expect(component.coordinatesInAustria).toBeTrue();
+  });
+
+  it('meldet unlesbaren Text und lässt die Felder unverändert', () => {
+    component.applyCoordinatePaste('Sandwand');
+
+    expect(component.areaForm.latitude).toBeNull();
+    expect(component.coordinatePasteError).toContain('Nicht erkannt');
+  });
+
+  it('warnt bei vertauschten Koordinaten, Speichern bleibt möglich', () => {
+    component.applyCoordinatePaste('13.8392, 47.8634');
+
+    expect(component.coordinatesInAustria).toBeFalse();
+  });
+});

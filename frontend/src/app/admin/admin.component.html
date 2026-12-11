@@ -99,82 +99,110 @@
         <div class="inline-form">
           <h3>{{ editingArea ? 'Gebiet bearbeiten' : 'Neues Gebiet' }}</h3>
 
-          <div class="form-row">
-            <label>Name *</label>
-            <input type="text" [(ngModel)]="areaForm.name" placeholder="z. B. Traunstein">
-          </div>
-          <div class="form-row">
-            <label>Ort</label>
-            <input type="text" [(ngModel)]="areaForm.location" placeholder="z. B. Gmunden">
-          </div>
-          <div class="form-row">
-            <label>Beschreibung</label>
-            <textarea [(ngModel)]="areaForm.description" placeholder="Kurze Beschreibung des Gebiets..."></textarea>
-          </div>
-          <div class="form-row">
-            <label>Bild-URL</label>
-            <input type="text" [(ngModel)]="areaForm.imageUrl" placeholder="https://...">
-          </div>
-          <div class="form-grid">
-            <div class="form-row">
-              <label>Breitengrad</label>
-              <input type="number" [(ngModel)]="areaForm.latitude" placeholder="z. B. 47.8634" min="-90" max="90" step="any">
+          <!-- Abschnitte statt 14 Felder untereinander (#467) -->
+          <fieldset class="form-section">
+            <legend>Grunddaten</legend>
+            <div class="form-grid">
+              <div class="form-row">
+                <label for="area-name">Name *</label>
+                <input id="area-name" type="text" [(ngModel)]="areaForm.name" placeholder="z. B. Traunstein">
+              </div>
+              <div class="form-row">
+                <label for="area-location">Ort</label>
+                <input id="area-location" type="text" [(ngModel)]="areaForm.location" placeholder="z. B. Gmunden">
+              </div>
             </div>
             <div class="form-row">
-              <label>Längengrad</label>
-              <input type="number" [(ngModel)]="areaForm.longitude" placeholder="z. B. 13.8392" min="-180" max="180" step="any">
+              <label for="area-description">Beschreibung</label>
+              <textarea id="area-description" [(ngModel)]="areaForm.description" placeholder="Kurze Beschreibung des Gebiets..."></textarea>
             </div>
-          </div>
-          <p class="form-hint">Für die Karte: Koordinaten z. B. in Google Maps per Rechtsklick auf den Ort kopieren. Leer lassen, wenn das Gebiet nicht auf der Karte erscheinen soll.</p>
+            <div class="form-row">
+              <label for="area-image">Bild-URL</label>
+              <input id="area-image" type="text" [(ngModel)]="areaForm.imageUrl" placeholder="https://...">
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend>Lage</legend>
+            <div class="form-row">
+              <label for="area-paste">Koordinaten einfügen</label>
+              <input id="area-paste" type="text" [(ngModel)]="coordinatePaste" (ngModelChange)="applyCoordinatePaste($event)"
+                     placeholder="z. B. 47.8634, 13.8392 – in Google Maps Rechtsklick auf den Ort → Koordinaten anklicken">
+              @if (coordinatePasteError) { <p class="form-hint form-hint-warn">{{ coordinatePasteError }}</p> }
+            </div>
+            <div class="form-grid">
+              <div class="form-row">
+                <label for="area-lat">Breitengrad</label>
+                <input id="area-lat" type="number" [(ngModel)]="areaForm.latitude" placeholder="z. B. 47.8634" min="-90" max="90" step="any">
+              </div>
+              <div class="form-row">
+                <label for="area-lon">Längengrad</label>
+                <input id="area-lon" type="number" [(ngModel)]="areaForm.longitude" placeholder="z. B. 13.8392" min="-180" max="180" step="any">
+              </div>
+            </div>
+            @if (areaForm.latitude != null && areaForm.longitude != null) {
+              <p class="form-hint">
+                @if (!coordinatesInAustria) { <span class="form-hint-warn">⚠️ Der Punkt liegt nicht in Österreich – Breite und Länge vertauscht? </span> }
+                <a [href]="coordinateMapLink" target="_blank" rel="noopener">Auf der Karte prüfen ↗</a>
+              </p>
+            } @else {
+              <p class="form-hint">Leer lassen, wenn das Gebiet nicht auf der Karte erscheinen soll.</p>
+            }
+            <div class="form-grid">
+              <div class="form-row">
+                <label for="area-parking">Parken</label>
+                <input id="area-parking" type="text" [(ngModel)]="areaForm.parking" maxlength="500" placeholder="z. B. Wanderparkplatz, kostenlos">
+              </div>
+              <div class="form-row">
+                <label for="area-approach">Zustieg</label>
+                <input id="area-approach" type="text" [(ngModel)]="areaForm.approach" maxlength="500" placeholder="z. B. 15 min, leicht ansteigend">
+              </div>
+            </div>
+          </fieldset>
 
           <!-- Gebietsinfos (#349) – alles optional, leere Felder werden nicht angezeigt -->
-          <h4 class="form-subtitle">Gebietsinfos</h4>
-          <div class="form-grid">
-            <div class="form-row">
-              <label>Parken</label>
-              <input type="text" [(ngModel)]="areaForm.parking" maxlength="500" placeholder="z. B. Wanderparkplatz, kostenlos">
+          <fieldset class="form-section">
+            <legend>Fels &amp; Infos</legend>
+            <div class="form-grid">
+              <div class="form-row">
+                <label for="area-orientation">Ausrichtung (Sonne/Schatten)</label>
+                <input id="area-orientation" type="text" [(ngModel)]="areaForm.orientation" maxlength="200" placeholder="z. B. Süd – Sonne ab Mittag">
+              </div>
+              <div class="form-row">
+                <label for="area-rock">Fels</label>
+                <input id="area-rock" type="text" [(ngModel)]="areaForm.rock" maxlength="200" placeholder="z. B. Kalk, griffig">
+              </div>
             </div>
+            <!-- Erschließer (#318) – keine Kletterführer, nur wer das Gebiet erschlossen hat bzw. betreut -->
             <div class="form-row">
-              <label>Zustieg</label>
-              <input type="text" [(ngModel)]="areaForm.approach" maxlength="500" placeholder="z. B. 15 min, leicht ansteigend">
+              <label for="area-developed">Erschlossen von</label>
+              <input id="area-developed" type="text" [(ngModel)]="areaForm.developedBy" maxlength="300"
+                     placeholder="z. B. Alpenverein Linz, Sanierung 2019: Max Muster">
             </div>
-            <div class="form-row">
-              <label>Ausrichtung (Sonne/Schatten)</label>
-              <input type="text" [(ngModel)]="areaForm.orientation" maxlength="200" placeholder="z. B. Süd – Sonne ab Mittag">
-            </div>
-            <div class="form-row">
-              <label>Fels</label>
-              <input type="text" [(ngModel)]="areaForm.rock" maxlength="200" placeholder="z. B. Kalk, griffig">
-            </div>
-          </div>
+          </fieldset>
 
-          <!-- Erschließer (#318) – keine Kletterführer, nur wer das Gebiet erschlossen hat bzw. betreut -->
-          <div class="form-row">
-            <label>Erschlossen von</label>
-            <input type="text" [(ngModel)]="areaForm.developedBy" maxlength="300"
-                   placeholder="z. B. Alpenverein Linz, Sanierung 2019: Max Muster">
-          </div>
-
-          <!-- Sperre (#350) – Grund leer lassen = nicht gesperrt -->
-          <h4 class="form-subtitle">Sperre</h4>
-          <div class="form-row">
-            <label>Grund</label>
-            <input type="text" [(ngModel)]="areaForm.closureReason" maxlength="300" placeholder="z. B. Vogelschutz (Felsenschwalben)">
-          </div>
-          <div class="form-grid">
+          <!-- Sperre (#350) – zugeklappt, außer es gibt eine. Grund leer lassen = nicht gesperrt -->
+          <details class="form-section form-details" [open]="!!areaForm.closureReason.trim()">
+            <summary>Sperre {{ areaForm.closureReason.trim() ? '(aktiv)' : '(keine)' }}</summary>
             <div class="form-row">
-              <label>Gesperrt ab (leer = sofort)</label>
-              <input type="date" [(ngModel)]="areaForm.closedFrom" [disabled]="!areaForm.closureReason.trim()">
+              <label for="area-closure">Grund</label>
+              <input id="area-closure" type="text" [(ngModel)]="areaForm.closureReason" maxlength="300" placeholder="z. B. Vogelschutz (Felsenschwalben)">
             </div>
-            <div class="form-row">
-              <label>Gesperrt bis (leer = bis auf Weiteres)</label>
-              <input type="date" [(ngModel)]="areaForm.closedUntil" [disabled]="!areaForm.closureReason.trim()">
+            <div class="form-grid">
+              <div class="form-row">
+                <label for="area-from">Gesperrt ab (leer = sofort)</label>
+                <input id="area-from" type="date" [(ngModel)]="areaForm.closedFrom" [disabled]="!areaForm.closureReason.trim()">
+              </div>
+              <div class="form-row">
+                <label for="area-until">Gesperrt bis (leer = bis auf Weiteres)</label>
+                <input id="area-until" type="date" [(ngModel)]="areaForm.closedUntil" [disabled]="!areaForm.closureReason.trim()">
+              </div>
             </div>
-          </div>
-          <p class="form-hint">Nach dem Enddatum verschwindet die Sperre von selbst. Zum Aufheben den Grund löschen.</p>
+            <p class="form-hint">Nach dem Enddatum verschwindet die Sperre von selbst. Zum Aufheben den Grund löschen.</p>
+          </details>
 
           @if (formError) { <p class="msg-error form-error" role="alert">{{ formError }}</p> }
-          <div class="form-actions">
+          <div class="form-actions form-actions-sticky">
             <button class="btn btn-secondary btn-sm" (click)="showAreaForm = false">Abbrechen</button>
             <button class="btn btn-dark btn-sm" [disabled]="saving" (click)="saveArea()">{{ saving ? 'Speichere …' : 'Speichern' }}</button>
           </div>

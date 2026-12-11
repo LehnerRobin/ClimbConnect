@@ -32,9 +32,9 @@
 
 ## 6. Gebietsformular (#467, Mittel)
 
-- [ ] 6.1 `parseCoordinates` in `shared/` plus Tests (Testwerte aus design.md)
-- [ ] 6.2 Abschnitte, Feld „Koordinaten einfügen“ mit Österreich-Warnung, Knöpfe sticky
-- [ ] 6.3 Tests
+- [x] 6.1 `parseCoordinates` in `shared/` plus Tests (Testwerte aus design.md)
+- [x] 6.2 Abschnitte, Feld „Koordinaten einfügen“ mit Österreich-Warnung, Knöpfe sticky
+- [x] 6.3 Tests
 
 ## 7. Gebietsbild hochladen (#468, Mittel)
 

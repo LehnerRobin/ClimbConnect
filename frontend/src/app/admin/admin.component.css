@@ -386,3 +386,22 @@
 
 /* Hinweis in der lokalen Testversion statt roter Störung (#466) */
 .mail-alert.mail-alert-local { background: #EEF2F6; border-color: #C9D3DE; color: #2C3E50; }
+
+/* Gebietsformular in Abschnitten (#467) */
+.form-section { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.form-section + .form-section { margin-top: 10px; padding-top: 18px; border-top: 1px solid rgba(31, 26, 20, 0.1); }
+.form-section legend, .form-details summary {
+  padding: 0; margin-bottom: 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #6B6255;
+}
+.form-details summary { cursor: pointer; }
+.form-details[open] summary { margin-bottom: 14px; }
+.form-hint-warn { color: #8A5A00; font-weight: 600; }
+
+/* Speichern/Abbrechen bleiben beim Scrollen sichtbar (#467); am Handy über der Reiterleiste */
+.form-actions-sticky {
+  position: sticky; bottom: 12px; z-index: 5; margin-top: 8px; padding: 12px;
+  border-radius: 14px; background: rgba(255, 252, 245, 0.96); box-shadow: 0 6px 24px rgba(31, 26, 20, 0.14);
+}
+@media (max-width: 880px) {
+  .form-actions-sticky { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}

@@ -11,6 +11,7 @@ import { FeedbackService } from '../../services/feedback.service';
 import { ModerationService } from '../../services/moderation.service';
 import { environment } from '../../environments/environment';
 import { AreaPickerComponent } from '../shared/area-picker.component';
+import { isRoughlyInAustria, mapLink, parseCoordinates } from '../shared/coordinates';
 import { CaseListComponent } from './moderation/case-list.component';
 import { FeedbackListComponent } from './feedback/feedback-list.component';
 import { AdminReportsComponent } from './reports/admin-reports.component';
@@ -66,6 +67,9 @@ export class AdminComponent implements OnInit {
   /** Admin-Übersicht der Gebiete mit Zählern und fehlenden Infos (#463). */
   overview: AreaOverviewItem[] = [];
   areaSearch = '';
+  /** Feld „Koordinaten einfügen“ im Gebietsformular (#467). */
+  coordinatePaste = '';
+  coordinatePasteError = '';
   onlyIncomplete = false;
   readonly missingLabel = missingLabel;
   readonly countsText = countsText;
@@ -326,6 +330,33 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
       next: (data) => { this.overview = data; },
       error: () => { this.overview = []; }
     });
+  }
+
+  /**
+   * Eingefügter Text wie „47.8634, 13.8392“ (Google Maps) füllt Breiten- und Längengrad (#467).
+   * Solange nichts Gültiges erkannt wird, bleiben die Felder unverändert.
+   */
+  applyCoordinatePaste(text: string): void {
+    if (!text.trim()) { this.coordinatePasteError = ''; return; }
+    const c = parseCoordinates(text);
+    if (!c) {
+      this.coordinatePasteError = 'Nicht erkannt – Format z. B. „47.8634, 13.8392“ (Breite, Länge).';
+      return;
+    }
+    this.areaForm.latitude = c.lat;
+    this.areaForm.longitude = c.lon;
+    this.coordinatePasteError = '';
+  }
+
+  /** Liegen die eingetragenen Koordinaten grob in Österreich? Nur für einen Warnhinweis. */
+  get coordinatesInAustria(): boolean {
+    const { latitude, longitude } = this.areaForm;
+    return latitude == null || longitude == null || isRoughlyInAustria(latitude, longitude);
+  }
+
+  /** Kontroll-Link zur Karte für die eingetragenen Koordinaten. */
+  get coordinateMapLink(): string {
+    return mapLink(this.areaForm.latitude ?? 0, this.areaForm.longitude ?? 0);
   }
 
   /** Gebietsliste nach Suche und Filter „nur unvollständige“ (#463). */
@@ -699,6 +730,8 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
    */
   private openForm(): void {
     this.formError = '';
+    this.coordinatePaste = '';
+    this.coordinatePasteError = '';
     setTimeout(() => {
       const form = (this.host.nativeElement as HTMLElement).querySelector?.('.inline-form');
       if (!form) return;
