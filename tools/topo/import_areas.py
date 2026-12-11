@@ -28,9 +28,9 @@ import sys
 from pathlib import Path
 
 import topo_common  # noqa: F401  (UTF-8-Ausgabe in der Windows-Konsole)
-from import_topo import Api, same
+from import_topo import Api, area_body, same
 
-FIELDS = ("name", "location", "description", "latitude", "longitude")
+FIELDS = ("name", "location", "description", "latitude", "longitude", "developedBy")
 
 
 def validate(areas: object) -> list[str]:
@@ -49,7 +49,7 @@ def validate(areas: object) -> list[str]:
         lat, lon = area.get("latitude"), area.get("longitude")
         if (lat is None) != (lon is None):
             errors.append(f"{name}: latitude und longitude nur gemeinsam angeben")
-        if lat is not None and not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        elif lat is not None and not (-90 <= lat <= 90 and -180 <= lon <= 180):
             errors.append(f"{name}: Koordinaten ungültig")
     return errors
 
@@ -105,10 +105,15 @@ def main() -> None:
             print(f"  + {body['name']}")
             continue
 
-        # Nur leere Felder ergänzen – was im Admin-Bereich gepflegt wurde, bleibt
-        merged = {k: match.get(k) if match.get(k) not in (None, "") else body.get(k) for k in FIELDS}
-        merged["imageUrl"] = match.get("imageUrl")
-        if any(merged[k] != match.get(k) for k in FIELDS):
+        # Nur leere Felder ergänzen – was im Admin-Bereich gepflegt wurde, bleibt.
+        # Basis ist das vollständige Gebiet: PUT ersetzt alles, sonst gingen Zustieg,
+        # Sperre, Erschließer usw. verloren.
+        full = api.get(f"/api/areas/{match['id']}")
+        merged = area_body(full)
+        for k in FIELDS:
+            if full.get(k) in (None, ""):
+                merged[k] = body.get(k)
+        if any(merged[k] != full.get(k) for k in FIELDS):
             api.put(f"/api/areas/{match['id']}", merged)
             completed += 1
             print(f"  ~ {body['name']} ergänzt")

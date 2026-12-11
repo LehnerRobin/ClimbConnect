@@ -18,5 +18,7 @@ public record AreaDto(
     // Sperre (#350)
     [MaxLength(300)]                                  string? ClosureReason = null,
                                                       DateOnly? ClosedFrom  = null,
-                                                      DateOnly? ClosedUntil = null
+                                                      DateOnly? ClosedUntil = null,
+    // Erschließer (#318)
+    [MaxLength(300)]                                  string? DevelopedBy   = null
 );

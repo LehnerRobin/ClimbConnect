@@ -129,7 +129,7 @@ Vollständiges Beispiel: [`tools/topo/beispiel/topo.json`](../tools/topo/beispie
 
 | Feld | Bedeutung |
 |---|---|
-| `area` | Gebiet: `name` (Pflicht), `location`, `description`, `latitude`, `longitude` |
+| `area` | Gebiet: `name` (Pflicht), `location`, `description`, `latitude`, `longitude`, `developedBy` (Erschließer, #318 – wird nur ergänzt, nie überschrieben) |
 | `sector` | Sektor: `name` (Pflicht), `description` |
 | `photo` | Wandfoto, relativ zur topo.json |
 | `title` | Titel des Wandfotos in der App, z. B. „linker Teil" |

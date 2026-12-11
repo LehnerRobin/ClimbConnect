@@ -274,6 +274,7 @@ public static class AreaEndpoints
         area.Parking     = Clean(dto.Parking);
         area.Orientation = Clean(dto.Orientation);
         area.Rock        = Clean(dto.Rock);
+        area.DevelopedBy = Clean(dto.DevelopedBy);
         // Sperre (#350): ohne Grund keine Daten speichern
         area.ClosureReason = Clean(dto.ClosureReason);
         area.ClosedFrom    = area.ClosureReason is null ? null : dto.ClosedFrom;
