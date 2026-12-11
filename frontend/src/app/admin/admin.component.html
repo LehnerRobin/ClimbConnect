@@ -136,6 +136,13 @@
             </div>
           </div>
 
+          <!-- Erschließer (#318) – keine Kletterführer, nur wer das Gebiet erschlossen hat bzw. betreut -->
+          <div class="form-row">
+            <label>Erschlossen von</label>
+            <input type="text" [(ngModel)]="areaForm.developedBy" maxlength="300"
+                   placeholder="z. B. Alpenverein Linz, Sanierung 2019: Max Muster">
+          </div>
+
           <!-- Sperre (#350) – Grund leer lassen = nicht gesperrt -->
           <h4 class="form-subtitle">Sperre</h4>
           <div class="form-row">

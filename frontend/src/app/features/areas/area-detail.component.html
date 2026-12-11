@@ -358,6 +358,11 @@
         </aside>
 
       </div>
+
+      <!-- Erschließer (#318): klein unten, nur wenn eingetragen -->
+      @if (developedBy(area); as credit) {
+        <p class="area-credit">⛏️ {{ credit }}</p>
+      }
     </div>
 
   }

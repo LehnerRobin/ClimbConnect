@@ -1,4 +1,4 @@
-import { areaInfoRows } from './area-infos';
+import { areaInfoRows, developedByText } from './area-infos';
 
 /** Gebietsinfos (#349). */
 describe('areaInfoRows', () => {
@@ -10,5 +10,18 @@ describe('areaInfoRows', () => {
 
   it('liefert eine leere Liste ohne Infos', () => {
     expect(areaInfoRows({ id: 1, name: 'X' })).toEqual([]);
+  });
+});
+
+/** Dank-Zeile für die Erschließer (#318). */
+describe('developedByText', () => {
+  it('nennt die Erschließer mit Dank', () => {
+    expect(developedByText({ developedBy: '  Alpenverein Linz ' })).toBe('Erschlossen von: Alpenverein Linz – danke!');
+  });
+
+  it('ohne Eintrag keine Zeile', () => {
+    expect(developedByText({ developedBy: null })).toBeNull();
+    expect(developedByText({ developedBy: '   ' })).toBeNull();
+    expect(developedByText({})).toBeNull();
   });
 });

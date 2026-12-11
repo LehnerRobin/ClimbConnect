@@ -40,6 +40,29 @@ describe('AdminComponent – Gebiete', () => {
     expect(component.successMsg).toBe('Gebiet aktualisiert.');
   });
 
+  it('behält beim Bearbeiten die Erschließer und schickt Änderungen mit (#318)', () => {
+    component.startEditArea({ ...sandwand, developedBy: 'Alpenverein Linz' });
+    expect(component.areaForm.developedBy).toBe('Alpenverein Linz');
+    component.areaForm.developedBy = '  Max Muster ';
+    component.saveArea();
+
+    const req = httpMock.expectOne(r => r.method === 'PUT' && r.url.endsWith('/api/areas/3'));
+    expect(req.request.body.developedBy).toBe('Max Muster');
+    req.flush(sandwand);
+    httpMock.match(r => r.method === 'GET');
+  });
+
+  it('leeres Feld entfernt die Erschließer (#318)', () => {
+    component.startEditArea({ ...sandwand, developedBy: 'Alpenverein Linz' });
+    component.areaForm.developedBy = '   ';
+    component.saveArea();
+
+    const req = httpMock.expectOne(r => r.method === 'PUT' && r.url.endsWith('/api/areas/3'));
+    expect(req.request.body.developedBy).toBeNull();
+    req.flush(sandwand);
+    httpMock.match(r => r.method === 'GET');
+  });
+
   it('schickt neue Koordinaten beim Anlegen mit', () => {
     component.startCreateArea();
     component.areaForm.name = 'Neues Gebiet';
