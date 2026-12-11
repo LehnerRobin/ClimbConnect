@@ -97,6 +97,31 @@ def validate(topo: dict, topo_file: Path, grades: set[str] | None) -> list[str]:
     return errors
 
 
+# Alle Felder, die PUT /api/areas/{id} erwartet. Ein PUT ersetzt das ganze Gebiet –
+# fehlende Felder würden gelöscht, deshalb immer alle mitschicken.
+AREA_FIELDS = ("name", "location", "description", "imageUrl", "latitude", "longitude",
+               "approach", "parking", "orientation", "rock",
+               "closureReason", "closedFrom", "closedUntil", "developedBy")
+
+
+def area_body(area: dict) -> dict:
+    """PUT-Body aus einem vollständigen Gebiet (GET /api/areas/{id})."""
+    return {k: area.get(k) for k in AREA_FIELDS}
+
+
+def fill_developed_by(api: Api, area_id: int, developed_by: str | None) -> None:
+    """Erschließer (#318) ergänzen – nur wenn das Gebiet noch keine Angabe hat, nie überschreiben."""
+    if not developed_by:
+        return
+    current = api.get(f"/api/areas/{area_id}")
+    if current.get("developedBy"):
+        return
+    body = area_body(current)
+    body["developedBy"] = developed_by
+    api.put(f"/api/areas/{area_id}", body)
+    print(f"  ~ Erschließer ergänzt: {developed_by}")
+
+
 def find_or_create_area(api: Api, area: dict) -> int:
     """Sucht das Gebiet per Namen (alle Seiten der Liste), legt es sonst an."""
     page = 1
@@ -104,11 +129,12 @@ def find_or_create_area(api: Api, area: dict) -> int:
         data = api.get(f"/api/areas?search={requests.utils.quote(area['name'])}&page={page}&pageSize=100")
         for a in data["items"]:
             if same(a["name"], area["name"]):
+                fill_developed_by(api, a["id"], area.get("developedBy"))
                 return a["id"]
         if page * data["pageSize"] >= data["total"]:
             break
         page += 1
-    body = {k: area.get(k) for k in ("name", "location", "description", "latitude", "longitude")}
+    body = {k: area.get(k) for k in ("name", "location", "description", "latitude", "longitude", "developedBy")}
     created = api.post("/api/areas", body)
     print(f"  + Gebiet angelegt: {area['name']} (Id {created['id']})")
     return created["id"]

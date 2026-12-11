@@ -1,8 +1,8 @@
 ## 1. Backend (#403)
 
-- [ ] 1.1 `Area.DevelopedBy` (max. 300) + Migration
-- [ ] 1.2 Gebiets-DTOs und `GET`/`POST`/`PUT /api/areas` um `developedBy` erweitern (leer → null)
-- [ ] 1.3 Tests: speichern, leeren, zu lang (400), nur Admin
+- [x] 1.1 `Area.DevelopedBy` (max. 300) + Migration
+- [x] 1.2 Gebiets-DTOs und `GET`/`POST`/`PUT /api/areas` um `developedBy` erweitern (leer → null)
+- [x] 1.3 Tests: speichern, leeren, zu lang (400), nur Admin
 
 ## 2. Frontend (#404)
 
@@ -13,8 +13,8 @@
 
 ## 3. Import (#403)
 
-- [ ] 3.1 `import_topo.py`: `area.developedBy` beim Anlegen setzen, bei bestehendem Gebiet nur ergänzen
-- [ ] 3.2 `beispiel/topo.json` und `README.md` aktualisieren
+- [x] 3.1 `import_topo.py`: `area.developedBy` beim Anlegen setzen, bei bestehendem Gebiet nur ergänzen
+- [x] 3.2 `beispiel/topo.json` und `README.md` aktualisieren
 
 ## 4. Abschluss
 

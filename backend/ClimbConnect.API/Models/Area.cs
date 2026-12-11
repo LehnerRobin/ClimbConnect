@@ -36,6 +36,12 @@ public class Area
     /// <summary>Fels, z. B. "Kalk, griffig".</summary>
     public string? Rock { get; set; }
 
+    /// <summary>
+    /// Wer das Gebiet erschlossen hat bzw. betreut (#318), z. B. "Alpenverein Linz, Sanierung 2019".
+    /// Bewusst keine Kletterführer als Quelle – nur die Erschließer werden genannt.
+    /// </summary>
+    public string? DevelopedBy { get; set; }
+
     // ── Sperre (#350), z. B. Vogelschutz oder Jagd ──────────────────────
 
     /// <summary>Grund der Sperre, z. B. "Vogelschutz (Felsenschwalben)". Ohne Grund keine Sperre.</summary>

@@ -4,7 +4,8 @@
     "location": "Musterdorf, OÖ",
     "description": "Kurzer Zustieg vom Parkplatz (5 min).",
     "latitude": 47.8,
-    "longitude": 14.1
+    "longitude": 14.1,
+    "developedBy": "Alpenverein Musterdorf"
   },
   "sector": {
     "name": "Hauptwand",
