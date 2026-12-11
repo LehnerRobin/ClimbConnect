@@ -2,9 +2,9 @@
 
 ## 1. Backend (#412)
 
-- [ ] 1.1 Hilfsfunktion für Begehungen pro Route (nur Rotpunkt/Flash/Onsight) und reine Funktion für „beliebt“ (max. 3, mind. 3, Gleichstand → jüngere Begehung) – Unit-Tests grün
-- [ ] 1.2 `GET /api/routes/{id}` und `GET /api/sectors/{id}/routes` liefern `ascentCount` und `lastAscentDate`, die Sektorliste zusätzlich `popular` – Integrationstests: Zählung, Projekt zählt nicht, Löschen senkt die Zahl, keine Personendaten
-- [ ] 1.3 `GET /api/areas/{id}/classics?scale=` (Top 3, mind. 3 Begehungen, 404 bei unbekanntem Gebiet) – Integrationstests grün
+- [x] 1.1 Hilfsfunktion für Begehungen pro Route (nur Rotpunkt/Flash/Onsight) und reine Funktion für „beliebt“ (max. 3, mind. 3, Gleichstand → jüngere Begehung) – Unit-Tests grün
+- [x] 1.2 `GET /api/routes/{id}` und `GET /api/sectors/{id}/routes` liefern `ascentCount` und `lastAscentDate`, die Sektorliste zusätzlich `popular` – Integrationstests: Zählung, Projekt zählt nicht, Löschen senkt die Zahl, keine Personendaten
+- [x] 1.3 `GET /api/areas/{id}/classics?scale=` (Top 3, mind. 3 Begehungen, 404 bei unbekanntem Gebiet) – Integrationstests grün
 
 ## 2. Frontend (#413)
 
