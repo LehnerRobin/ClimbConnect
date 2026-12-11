@@ -405,3 +405,10 @@
 @media (max-width: 880px) {
   .form-actions-sticky { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Gebietsbild hochladen (#468) */
+.image-field { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.image-preview { width: 180px; max-width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; border: 1px solid rgba(31, 26, 20, 0.12); }
+.image-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.upload-btn { cursor: pointer; }
+.upload-btn.disabled { opacity: 0.6; pointer-events: none; }

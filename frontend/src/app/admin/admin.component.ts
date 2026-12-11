@@ -12,6 +12,7 @@ import { ModerationService } from '../../services/moderation.service';
 import { environment } from '../../environments/environment';
 import { AreaPickerComponent } from '../shared/area-picker.component';
 import { isRoughlyInAustria, mapLink, parseCoordinates } from '../shared/coordinates';
+import { uploadErrorMessage } from '../shared/image-prepare';
 import { CaseListComponent } from './moderation/case-list.component';
 import { FeedbackListComponent } from './feedback/feedback-list.component';
 import { AdminReportsComponent } from './reports/admin-reports.component';
@@ -70,6 +71,8 @@ export class AdminComponent implements OnInit {
   /** Feld „Koordinaten einfügen“ im Gebietsformular (#467). */
   coordinatePaste = '';
   coordinatePasteError = '';
+  /** Gebietsbild wird gerade hochgeladen (#468). */
+  areaImageUploading = false;
   onlyIncomplete = false;
   readonly missingLabel = missingLabel;
   readonly countsText = countsText;
@@ -346,6 +349,35 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     this.areaForm.latitude = c.lat;
     this.areaForm.longitude = c.lon;
     this.coordinatePasteError = '';
+  }
+
+  /**
+   * Foto als Gebietsbild hochladen (#468): wird im Browser verkleinert und ohne GPS-Daten
+   * hochgeladen (wie bei Kommentaren) und erst mit „Speichern“ am Gebiet eingetragen.
+   * Das alte Bild löscht das Backend beim Speichern, wenn es sonst nirgends verwendet wird.
+   */
+  uploadAreaImage(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    this.areaImageUploading = true;
+    this.areasService.uploadImage(file).subscribe({
+      next: ({ url }) => {
+        this.areaImageUploading = false;
+        this.areaForm.imageUrl = url;
+        this.notifications.showSuccess('Foto hochgeladen – zum Übernehmen noch „Speichern“ drücken.');
+      },
+      error: (err) => {
+        this.areaImageUploading = false;
+        this.fail(uploadErrorMessage(err, 'Das Foto konnte nicht hochgeladen werden.'));
+      }
+    });
+  }
+
+  /** Gebietsbild entfernen (wirkt beim Speichern). */
+  removeAreaImage(): void {
+    this.areaForm.imageUrl = '';
   }
 
   /** Liegen die eingetragenen Koordinaten grob in Österreich? Nur für einen Warnhinweis. */

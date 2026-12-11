@@ -116,8 +116,26 @@
               <label for="area-description">Beschreibung</label>
               <textarea id="area-description" [(ngModel)]="areaForm.description" placeholder="Kurze Beschreibung des Gebiets..."></textarea>
             </div>
+            <!-- Gebietsbild hochladen (#468) – URL bleibt als Alternative -->
             <div class="form-row">
-              <label for="area-image">Bild-URL</label>
+              <label>Gebietsbild</label>
+              <div class="image-field">
+                @if (areaForm.imageUrl.trim()) {
+                  <img class="image-preview" [src]="areaForm.imageUrl" alt="Vorschau des Gebietsbilds">
+                }
+                <div class="image-actions">
+                  <label class="btn btn-secondary btn-sm upload-btn" [class.disabled]="areaImageUploading">
+                    {{ areaImageUploading ? 'Lädt hoch …' : (areaForm.imageUrl.trim() ? 'Anderes Foto hochladen' : 'Foto hochladen') }}
+                    <input type="file" accept="image/*" hidden [disabled]="areaImageUploading" (change)="uploadAreaImage($event)">
+                  </label>
+                  @if (areaForm.imageUrl.trim()) {
+                    <button type="button" class="btn-delete" (click)="removeAreaImage()">Bild entfernen</button>
+                  }
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="area-image">oder Bild-Adresse</label>
               <input id="area-image" type="text" [(ngModel)]="areaForm.imageUrl" placeholder="https://...">
             </div>
           </fieldset>
