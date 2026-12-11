@@ -16,6 +16,10 @@ export type WarningSeverity = 'Low' | 'Medium' | 'High';
       <span [class]="'badge warn warn-' + warningSeverity.toLowerCase()"
             role="img" [attr.aria-label]="warningLabel" [title]="warningLabel">⚠</span>
     }
+    @if (popular) {
+      <span class="badge popular" role="img" aria-label="Beliebt – eine der meistbegangenen Routen im Sektor"
+            title="Beliebt – eine der meistbegangenen Routen im Sektor">★ beliebt</span>
+    }
     @if (hasTopoLine) {
       <span class="badge topo" role="img" aria-label="Im Topo eingezeichnet" title="Im Topo eingezeichnet">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -33,12 +37,15 @@ export type WarningSeverity = 'Low' | 'Medium' | 'High';
     .warn-medium { color: #B9770E; }
     .warn-low    { color: #8A8F5A; }
     .topo { color: #5B6B7A; }
+    .popular { padding: 0.1rem 0.4rem; border-radius: 999px; background: #FBEFD9; color: #8A5A00; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; }
     .topo svg { width: 1rem; height: 1rem; }
   `]
 })
 export class RouteBadgesComponent {
   @Input() warningSeverity?: WarningSeverity | string | null;
   @Input() hasTopoLine?: boolean | null;
+  /** Eine der meistbegangenen Routen im Sektor (#325). */
+  @Input() popular?: boolean | null;
 
   /** Vorlesbarer Text, z. B. „Warnung: hoher Schweregrad". */
   get warningLabel(): string {

@@ -27,4 +27,13 @@ describe('RouteBadgesComponent', () => {
     const topo = render(null, true).querySelector('.topo')!;
     expect(topo.getAttribute('aria-label')).toBe('Im Topo eingezeichnet');
   });
+
+  it('zeigt „beliebt“ mit Erklärung für die meistbegangenen Routen (#325)', () => {
+    const fixture = TestBed.createComponent(RouteBadgesComponent);
+    fixture.componentInstance.popular = true;
+    fixture.detectChanges();
+    const badge = (fixture.nativeElement as HTMLElement).querySelector('.popular')!;
+    expect(badge.textContent).toContain('beliebt');
+    expect(badge.getAttribute('aria-label')).toContain('meistbegangenen');
+  });
 });

@@ -28,6 +28,8 @@
           <div class="band-chips">
             @if (route.style) { <span class="cc-chip-glass cc-glass">{{ route.style }}</span> }
             @if (route.lengthMeters) { <span class="cc-chip-glass cc-glass">{{ route.lengthMeters }} m</span> }
+            <!-- Begehungen (#325): nur Zahl und Datum -->
+            <span class="cc-chip-glass cc-glass ascents">{{ ascentLine }}</span>
             @if (communityGrade) { <span class="cc-chip-glass cc-glass">Community-Grad · {{ communityGrade }}</span> }
           </div>
           @if (isLoggedIn) {
