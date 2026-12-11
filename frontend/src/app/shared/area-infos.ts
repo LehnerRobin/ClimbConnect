@@ -21,3 +21,12 @@ export function areaInfoRows(area: Area): AreaInfoRow[] {
     .map(f => ({ icon: f.icon, label: f.label, value: (area[f.key] ?? '').trim() }))
     .filter(row => row.value.length > 0);
 }
+
+/**
+ * Dank-Zeile für die Erschließer (#318), z. B. „Erschlossen von: Alpenverein Linz – danke!“.
+ * Null, wenn nichts eingetragen ist – dann zeigt die Gebietsseite keine Zeile.
+ */
+export function developedByText(area: Pick<Area, 'developedBy'>): string | null {
+  const who = (area.developedBy ?? '').trim();
+  return who ? `Erschlossen von: ${who} – danke!` : null;
+}

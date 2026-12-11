@@ -407,3 +407,11 @@
 .nav-alt { align-self: center; font-size: 13px; color: inherit; opacity: 0.85; }
 
 .explorer-section { margin-bottom: 32px; }
+
+/* Dank an die Erschließer (#318) – klein und unaufdringlich unter dem Inhalt */
+.area-credit {
+  margin: 28px 0 0;
+  font-size: 13px;
+  color: #6B655B;
+  text-align: center;
+}

@@ -206,6 +206,8 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
       parking: area.parking ?? '',
       orientation: area.orientation ?? '',
       rock: area.rock ?? '',
+      // Erschließer (#318)
+      developedBy: area.developedBy ?? '',
       // Sperre (#350)
       closureReason: area.closureReason ?? '',
       closedFrom: area.closedFrom ?? '',
@@ -231,6 +233,7 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
       parking:     this.areaForm.parking.trim() || null,
       orientation: this.areaForm.orientation.trim() || null,
       rock:        this.areaForm.rock.trim() || null,
+      developedBy: this.areaForm.developedBy.trim() || null,
       closureReason: this.areaForm.closureReason.trim() || null,
       closedFrom:    this.areaForm.closureReason.trim() ? (this.areaForm.closedFrom || null) : null,
       closedUntil:   this.areaForm.closureReason.trim() ? (this.areaForm.closedUntil || null) : null
@@ -259,7 +262,7 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     return {
       name: '', location: '', description: '', imageUrl: '',
       latitude: null as number | null, longitude: null as number | null,
-      approach: '', parking: '', orientation: '', rock: '',
+      approach: '', parking: '', orientation: '', rock: '', developedBy: '',
       closureReason: '', closedFrom: '', closedUntil: ''
     };
   }

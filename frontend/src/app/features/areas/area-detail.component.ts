@@ -1,6 +1,6 @@
 import { FavoritesService } from '../../../services/favorites.service';
 import { AreaWeatherComponent } from '../../shared/area-weather.component';
-import { areaInfoRows } from '../../shared/area-infos';
+import { areaInfoRows, developedByText } from '../../shared/area-infos';
 import { closureState, closureText } from '../../shared/area-closure';
 import { MonthCalendarComponent, DayStats } from '../appointments/month-calendar.component';
 import { viennaCurrentMonth, viennaDayKey, viennaTodayKey } from '../../shared/vienna-date';
@@ -63,6 +63,8 @@ export class AreaDetailComponent implements OnInit {
   area?: Area;
   /** Ausgefüllte Gebietsinfos (#349). */
   readonly infoRows = areaInfoRows;
+  /** Dank an die Erschließer, klein unten auf der Seite (#318). */
+  readonly developedBy = developedByText;
   /** Sperre (#350) – nutzt todayKey vom Kalender unten */
   readonly closureState = closureState;
   readonly closureText = closureText;
