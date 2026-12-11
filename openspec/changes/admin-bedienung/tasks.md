@@ -49,5 +49,5 @@
 
 ## 9. Abschluss
 
-- [ ] 9.1 Admin-Bereich am Handy (390 px) und PC erneut durchtesten
+- [x] 9.1 Admin-Bereich am Handy (390 px) und PC erneut durchtesten
 - [ ] 9.2 Change archivieren (closes #456)

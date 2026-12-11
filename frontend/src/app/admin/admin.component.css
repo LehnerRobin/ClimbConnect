@@ -412,3 +412,22 @@
 .image-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .upload-btn { cursor: pointer; }
 .upload-btn.disabled { opacity: 0.6; pointer-events: none; }
+
+/* Am Handy: Tabellenzeilen als Karten statt seitlich scrollen (Abschluss-Test #456) */
+@media (max-width: 640px) {
+  .admin-table { min-width: 0; }
+  .admin-table thead { display: none; }
+  .admin-table, .admin-table tbody, .admin-table tr, .admin-table td { display: block; width: 100%; }
+  .admin-table tr { padding: 14px 0; border-bottom: 1px solid var(--cc-line); }
+  .admin-table td { padding: 2px 0; border-bottom: 0; }
+  .admin-table tr:hover td { background: none; }
+  .admin-table td strong { font-size: 18px; }
+  .admin-table .desc-cell { max-width: none; white-space: normal; font-size: 14px; }
+  .admin-table .actions-cell { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; text-align: left; white-space: normal; }
+  .admin-table .actions-cell button { margin: 0; }
+  .admin-table .empty-row { padding: 12px 0; }
+  /* Kurze Werte (Grad, Stil, Länge) nebeneinander */
+  .admin-table td:not(:first-child):not(.desc-cell):not(.actions-cell):not(.empty-row) {
+    display: inline-flex; align-items: center; width: auto; margin: 6px 14px 0 0; color: #5A544A;
+  }
+}
