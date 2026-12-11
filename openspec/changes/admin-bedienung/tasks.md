@@ -13,10 +13,10 @@
 
 ## 3. Auswahl merken (#464, Hoch)
 
-- [ ] 3.1 `area`, `sector` und `edit` aus der Adresse lesen und schreiben, für alle Reiter
-- [ ] 3.2 Sprünge „Sektoren →“, „Routen →“, „Topo →“
-- [ ] 3.3 Gebietsauswahl mit Tipp-Suche
-- [ ] 3.4 Tests
+- [x] 3.1 `area`, `sector` und `edit` aus der Adresse lesen und schreiben, für alle Reiter
+- [x] 3.2 Sprünge „Sektoren →“, „Routen →“, „Topo →“
+- [x] 3.3 Gebietsauswahl mit Tipp-Suche
+- [x] 3.4 Tests
 
 ## 4. Bearbeiten von der Gebietsseite (#465, Hoch)
 

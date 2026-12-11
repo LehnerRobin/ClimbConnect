@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 
 import { AdminComponent } from './admin.component';
-import { Area } from '../../services/areas.service';
+import { Area, AreasService } from '../../services/areas.service';
+import { of } from 'rxjs';
 import { NotificationService } from '../../services/notification.service';
 
 /**
@@ -342,5 +343,68 @@ describe('AdminComponent – Gebietsliste (#463)', () => {
 
     expect(component.activeTab).toBe('sectors');
     expect(component.selectedAreaForSectors?.id).toBe(1);
+  });
+});
+
+describe('AdminComponent – Auswahl gilt für alle Reiter (#464)', () => {
+  let component: AdminComponent;
+  let httpMock: HttpTestingController;
+  let navigate: jasmine.Spy;
+  const areas = [{ id: 1, name: 'Sandwand' }, { id: 3, name: 'Dürnsteiner Wand' }];
+
+  async function setup(query: Record<string, string> = {}) {
+    await TestBed.configureTestingModule({
+      imports: [AdminComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } }]
+    }).compileComponents();
+    navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    component = TestBed.createComponent(AdminComponent).componentInstance;
+    httpMock = TestBed.inject(HttpTestingController);
+  }
+
+  it('übernimmt das in „Sektoren“ gewählte Gebiet in „Routen“', async () => {
+    await setup();
+    component.areas = areas;
+    component.setTab('sectors');
+    component.pickArea(areas[0]);
+
+    component.setTab('routes');
+
+    expect(component.selectedAreaForRoutes?.id).toBe(1);
+    expect(navigate).toHaveBeenCalledWith([], jasmine.objectContaining({
+      queryParams: { tab: 'routes', area: 1, sector: null }, replaceUrl: true }));
+  });
+
+  it('stellt Gebiet und Sektor aus der Adresse wieder her und lädt die Routen', async () => {
+    await setup({ tab: 'routes', area: '3', sector: '5' });
+    spyOn(TestBed.inject(AreasService), 'getAreas').and.returnValue(of(areas));
+    component.ngOnInit();
+
+    expect(component.activeTab).toBe('routes');
+    expect(component.selectedAreaForRoutes?.id).toBe(3);
+    httpMock.expectOne(r => r.url.endsWith('/api/areas/3/sectors')).flush([{ id: 5, name: 'Sonnenseite' }, { id: 6, name: 'Schattenwand' }]);
+    expect(component.selectedSectorForRoutes?.id).toBe(5);
+    expect(httpMock.match(r => r.url.includes('/api/sectors/5/routes')).length).toBe(1);
+  });
+
+  it('springt aus der Sektorliste mit „Routen →“ direkt zu den Routen des Sektors', async () => {
+    await setup();
+    component.areas = areas;
+    component.currentAreaId = 3;
+
+    component.jumpToSector({ id: 6, name: 'Schattenwand' } as any, 'routes');
+
+    expect(component.activeTab).toBe('routes');
+    expect(component.currentSectorId).toBe(6);
+    httpMock.expectOne(r => r.url.endsWith('/api/areas/3/sectors')).flush([{ id: 6, name: 'Schattenwand' }]);
+    expect(component.selectedSectorForRoutes?.id).toBe(6);
+  });
+
+  it('ignoriert ungültige Werte in der Adresse', async () => {
+    await setup({ area: 'abc', sector: '-2' });
+    component.ngOnInit();
+    expect(component.currentAreaId).toBeNull();
+    expect(component.currentSectorId).toBeNull();
   });
 });

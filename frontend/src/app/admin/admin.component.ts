@@ -6,7 +6,8 @@ import { FormsModule } from '@angular/forms';
 import { AdminService, AreaSaveRequest, RouteSaveRequest, SectorSaveRequest, mailHinweis } from '../../services/admin.service';
 import { Area, AreasService, ClimbingRoute, Sector } from '../../services/areas.service';
 import { Grade, GradeService, gradeLabel } from '../../services/grade.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AreaPickerComponent } from '../shared/area-picker.component';
 import { CaseListComponent } from './moderation/case-list.component';
 import { FeedbackListComponent } from './feedback/feedback-list.component';
 import { AdminReportsComponent } from './reports/admin-reports.component';
@@ -25,7 +26,7 @@ const ADMIN_TABS: AdminTab[] = ['areas', 'sectors', 'routes', 'topos', 'appointm
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule, CaseListComponent, FeedbackListComponent, AdminReportsComponent, AdminAppointmentsComponent, AdminUsersComponent, PageBandComponent, TopoEditorComponent],
+  imports: [CommonModule, FormsModule, CaseListComponent, FeedbackListComponent, AdminReportsComponent, AdminAppointmentsComponent, AdminUsersComponent, PageBandComponent, TopoEditorComponent, AreaPickerComponent],
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.css']
 })
@@ -35,6 +36,7 @@ export class AdminComponent implements OnInit {
   private areasService = inject(AreasService);
   private gradeService = inject(GradeService);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private notifications = inject(NotificationService);
   private host = inject(ElementRef<HTMLElement>);
   /** Zähler wartender Reports für den Reiter (#320) – wird vom Menü aktuell gehalten. */
@@ -45,6 +47,13 @@ export class AdminComponent implements OnInit {
   readonly gradeLabel = gradeLabel;
 
   activeTab: AdminTab = 'areas';
+
+  /**
+   * Gewähltes Gebiet und Sektor – gelten für alle Reiter und stehen in der Adresse
+   * (?tab=routes&area=3&sector=5), damit Neu laden und Links die Auswahl behalten (#464).
+   */
+  currentAreaId: number | null = null;
+  currentSectorId: number | null = null;
 
   // ── Gebiete ────────────────────────────────────────────────────────────────
   areas: Area[] = [];
@@ -93,9 +102,12 @@ export class AdminComponent implements OnInit {
 
   ngOnInit(): void {
     // ?tab=moderation öffnet direkt einen Tab (z. B. nach "Fall erledigen")
-    const tab = this.route.snapshot.queryParamMap.get('tab') as AdminTab | null;
+    const params = this.route.snapshot.queryParamMap;
+    this.currentAreaId   = positiveInt(params.get('area'));
+    this.currentSectorId = this.currentAreaId ? positiveInt(params.get('sector')) : null;
+    const tab = params.get('tab') as AdminTab | null;
     if (tab && ADMIN_TABS.includes(tab)) {
-      this.setTab(tab);
+      this.activeTab = tab;
     }
     this.loadAreas();
     this.loadMailHealth();
@@ -119,6 +131,66 @@ export class AdminComponent implements OnInit {
     this.activeTab = tab;
     this.clearMessages();
     this.resetForms();
+    this.writeSelectionToUrl();
+    this.applySelection();
+  }
+
+  // ── Gemeinsame Auswahl (#464) ──────────────────────────────────────────────
+
+  /** Gebiet in einem beliebigen Reiter gewählt: gilt ab jetzt überall. */
+  pickArea(area: Area): void {
+    if (area.id !== this.currentAreaId) this.currentSectorId = null;
+    this.currentAreaId = area.id;
+    this.writeSelectionToUrl();
+    this.applySelection();
+  }
+
+  /** Sektor im Reiter Routen gewählt (undefined = „— Sektor wählen —“). */
+  pickSector(sector: Sector | undefined): void {
+    this.currentSectorId = sector?.id ?? null;
+    this.writeSelectionToUrl();
+    this.selectSectorForRoutes(sector);
+  }
+
+  /** Auswahl aus dem Topo-Editor übernehmen, damit sie in den anderen Reitern gilt. */
+  onTopoSelection(sel: { areaId: number | null; sectorId: number | null }): void {
+    this.currentAreaId = sel.areaId;
+    this.currentSectorId = sel.sectorId;
+    this.writeSelectionToUrl();
+  }
+
+  /** Sprung aus der Sektorliste: „Routen →“ bzw. „Topo →“. */
+  jumpToSector(sector: Sector, tab: 'routes' | 'topos'): void {
+    this.currentSectorId = sector.id;
+    this.setTab(tab);
+  }
+
+  /**
+   * Überträgt die gemeinsame Auswahl auf den aktiven Reiter. Lädt nur, wenn sich etwas geändert hat,
+   * und darf deshalb mehrfach aufgerufen werden (z. B. nach dem Laden der Gebiete).
+   */
+  private applySelection(): void {
+    const area = this.currentAreaId ? this.areaById(this.currentAreaId) : undefined;
+    if (!area) return;
+    if (this.activeTab === 'sectors' && this.selectedAreaForSectors?.id !== area.id) {
+      this.selectAreaForSectors(area);
+    }
+    if (this.activeTab === 'routes') {
+      if (this.selectedAreaForRoutes?.id !== area.id) {
+        this.selectAreaForRoutes(area, this.currentSectorId);
+      } else if (this.selectedSectorForRoutes?.id !== this.currentSectorId) {
+        this.selectSectorForRoutes(this.sectorsForRoutes.find(s => s.id === this.currentSectorId));
+      }
+    }
+  }
+
+  /** Schreibt Reiter und Auswahl in die Adresse, ohne einen neuen Verlaufseintrag (Zurück-Knopf bleibt sinnvoll). */
+  private writeSelectionToUrl(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab: this.activeTab, area: this.currentAreaId, sector: this.currentSectorId },
+      replaceUrl: true
+    });
   }
 
   // ── Beispieldaten entfernen (#315) ─────────────────────────────────────────
@@ -201,7 +273,7 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
 
   loadAreas(): void {
     this.areasService.getAreas().subscribe({
-      next: (data) => { this.areas = data; },
+      next: (data) => { this.areas = data; this.applySelection(); },
       error: () => { this.errorMsg = 'Gebiete konnten nicht geladen werden.'; }
     });
     this.adminService.getAreaOverview().subscribe({
@@ -239,10 +311,10 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
 
   /** Sprung „Sektoren →“: Reiter Sektoren mit diesem Gebiet öffnen. */
   showSectorsOf(id: number): void {
-    const area = this.areaById(id);
-    if (!area) return;
+    if (!this.areaById(id)) return;
+    this.currentAreaId = id;
+    this.currentSectorId = null;
     this.setTab('sectors');
-    this.selectAreaForSectors(area);
   }
 
   startCreateArea(): void {
@@ -436,7 +508,7 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
   // ── Routen ─────────────────────────────────────────────────────────────────
 
   /** Wird auch mit undefined aufgerufen, wenn im Auswahlfeld „— Gebiet wählen —" gewählt wird. */
-  selectAreaForRoutes(area: Area | undefined): void {
+  selectAreaForRoutes(area: Area | undefined, sectorId: number | null = null): void {
     this.selectedAreaForRoutes = area ?? null;
     this.selectedSectorForRoutes = null;
     this.sectorsForRoutes = [];
@@ -445,7 +517,12 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     this.clearMessages();
     if (!area) return;
     this.areasService.getSectorsByArea(area.id).subscribe({
-      next: (data) => { this.sectorsForRoutes = data; },
+      next: (data) => {
+        this.sectorsForRoutes = data;
+        // Gemerkter Sektor (#464): direkt dessen Routen laden
+        const sector = sectorId ? data.find(s => s.id === sectorId) : undefined;
+        if (sector) this.selectSectorForRoutes(sector);
+      },
       error: () => { this.errorMsg = 'Sektoren konnten nicht geladen werden.'; }
     });
   }
@@ -592,4 +669,10 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
     this.editingSector = null;
     this.editingRoute = null;
   }
+}
+
+/** Liest eine positive ganze Zahl aus der Adresse, sonst null. */
+function positiveInt(value: string | null): number | null {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 ? n : null;
 }

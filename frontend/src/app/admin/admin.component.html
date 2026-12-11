@@ -217,14 +217,8 @@
       </div>
 
       <div class="picker-row">
-        <label>Gebiet auswählen:</label>
-        <select (change)="selectAreaForSectors(areas[$any($event.target).selectedIndex - 1])"
-                [disabled]="areas.length === 0">
-          <option value="">— Gebiet wählen —</option>
-          @for (area of areas; track area.id) {
-            <option [value]="area.id" [selected]="area.id === selectedAreaForSectors?.id">{{ area.name }}</option>
-          }
-        </select>
+        <label>Gebiet:</label>
+        <app-area-picker [areas]="areas" [selectedId]="currentAreaId" (picked)="pickArea($event)" />
       </div>
 
       @if (selectedAreaForSectors) {
@@ -291,6 +285,8 @@
                   <td class="desc-cell">{{ sector.description ?? '-' }}</td>
                   <td class="actions-cell">
                     <button class="btn-edit"   (click)="startEditSector(sector)">Bearbeiten</button>
+                    <button class="btn-edit"   (click)="jumpToSector(sector, 'routes')">Routen →</button>
+                    <button class="btn-edit"   (click)="jumpToSector(sector, 'topos')">Topo →</button>
                     <button class="btn-delete" (click)="deleteSector(sector)">Löschen</button>
                   </td>
                 </tr>
@@ -319,20 +315,14 @@
 
       <div class="picker-row">
         <label>Gebiet:</label>
-        <select (change)="selectAreaForRoutes(areas[$any($event.target).selectedIndex - 1])"
-                [disabled]="areas.length === 0">
-          <option value="">— Gebiet wählen —</option>
-          @for (area of areas; track area.id) {
-            <option [value]="area.id">{{ area.name }}</option>
-          }
-        </select>
+        <app-area-picker [areas]="areas" [selectedId]="currentAreaId" (picked)="pickArea($event)" />
 
         @if (selectedAreaForRoutes && sectorsForRoutes.length > 0) {
           <label>Sektor:</label>
-          <select (change)="selectSectorForRoutes(sectorsForRoutes[$any($event.target).selectedIndex - 1])">
+          <select (change)="pickSector(sectorsForRoutes[$any($event.target).selectedIndex - 1])">
             <option value="">— Sektor wählen —</option>
             @for (sector of sectorsForRoutes; track sector.id) {
-              <option [value]="sector.id">{{ sector.name }}</option>
+              <option [value]="sector.id" [selected]="sector.id === selectedSectorForRoutes?.id">{{ sector.name }}</option>
             }
           </select>
         }
@@ -432,7 +422,7 @@
   <!-- ══════════════════════════════════════════════════════════════════════ -->
   @if (activeTab === 'topos') {
     <section class="tab-content">
-      <app-topo-editor />
+      <app-topo-editor [initialAreaId]="currentAreaId" [initialSectorId]="currentSectorId" (selectionChange)="onTopoSelection($event)" />
     </section>
   }
 
