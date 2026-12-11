@@ -203,6 +203,10 @@ connectionString = sqliteBuilder.ToString();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(connectionString));
 
+// Fehlender oder kaputter Request-Body wirft eine BadHttpRequestException, die unten als
+// verständliche 400-Antwort beantwortet wird (#459) – statt einer leeren 400 bzw. „500“.
+builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
+
 var app = builder.Build();
 
 // Muss als Erstes laufen, damit alles danach die echte Client-IP sieht
@@ -231,6 +235,22 @@ app.UseExceptionHandler(errApp => errApp.Run(async ctx =>
 
     await ctx.Response.WriteAsJsonAsync(new { error = "Ein unerwarteter Fehler ist aufgetreten." });
 }));
+
+// Kaputte Anfragen (fehlender Body, ungültiges JSON, falscher Typ) sind Fehler des Aufrufers,
+// kein Serverabsturz: 400 mit verständlicher Meldung, nur als Info geloggt (#459).
+app.Use(async (ctx, next) =>
+{
+    try
+    {
+        await next();
+    }
+    catch (BadHttpRequestException ex) when (!ctx.Response.HasStarted)
+    {
+        app.Logger.LogInformation("Fehlerhafte Anfrage {Method} {Path}: {Message}", ctx.Request.Method, ctx.Request.Path, ex.Message);
+        ctx.Response.StatusCode = ex.StatusCode;
+        await ctx.Response.WriteAsJsonAsync(new { error = "Die Anfrage ist unvollständig oder fehlerhaft." });
+    }
+});
 
 // --------------------
 // SWAGGER UI (nur in Development)
