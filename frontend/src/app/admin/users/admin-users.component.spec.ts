@@ -11,14 +11,17 @@ describe('AdminUsersComponent (#237)', () => {
   let roleCalls: [number, UserRole][];
   let roleResult: (id: number, role: UserRole) => Observable<AdminUser>;
   let logout: jasmine.Spy;
+  let resendCalls: number[];
+  let resendResult: () => Observable<{ message: string }> = () => of({ message: 'ok' });
 
   /** Eingeloggt als User mit Id 1 (admin). */
   function create(): AdminUsersComponent {
     users = [
       { id: 1, username: 'admin', role: 'admin', memberSince: '2026-09-01' },
       { id: 2, username: 'anna',  role: 'user',  memberSince: '2026-10-15' },
-      { id: 3, username: 'ben',   role: 'user',  memberSince: '2026-11-02' }
+      { id: 3, username: 'ben',   role: 'user',  memberSince: '2026-11-02', emailConfirmed: false }
     ];
+    resendCalls = [];
     roleCalls = [];
     roleResult = (id, role) => of({ ...users.find(u => u.id === id)!, role });
     logout = jasmine.createSpy('logout');
@@ -29,7 +32,8 @@ describe('AdminUsersComponent (#237)', () => {
         provideRouter([]),
         { provide: AdminService, useValue: {
           getUsersWithRoles: () => of(users.map(u => ({ ...u }))),
-          setUserRole: (id: number, role: UserRole) => { roleCalls.push([id, role]); return roleResult(id, role); }
+          setUserRole: (id: number, role: UserRole) => { roleCalls.push([id, role]); return roleResult(id, role); },
+          resendConfirmation: (id: number) => { resendCalls.push(id); return resendResult(); }
         } },
         { provide: AuthService, useValue: { getUserId: () => 1, logout } }
       ]
@@ -107,5 +111,32 @@ describe('AdminUsersComponent (#237)', () => {
     expect(page.error).toContain('letzte Admin');
     expect(page.users[0].role).toBe('admin');
     expect(logout).not.toHaveBeenCalled();
+  });
+
+  it('zeigt nur unbestätigte Konten mit dem Filter (#469)', () => {
+    const page = create();
+    expect(page.unconfirmedCount).toBe(1);
+    page.onlyUnconfirmed = true;
+    expect(page.filtered.map(u => u.username)).toEqual(['ben']);
+  });
+
+  it('schickt die Bestätigungsmail erneut und meldet es (#469)', () => {
+    resendResult = () => of({ message: 'ok' });
+    const page = create();
+
+    page.resendConfirmation(page.users[2]);
+
+    expect(resendCalls).toEqual([3]);
+    expect(page.info).toContain('ben');
+    expect(page.resendId).toBeNull();
+  });
+
+  it('zeigt die Wartezeit-Meldung bei 429 (#469)', () => {
+    resendResult = () => throwError(() => new HttpErrorResponse({ status: 429, error: { error: 'Gerade erst verschickt – bitte 2 Minuten warten.' } }));
+    const page = create();
+
+    page.resendConfirmation(page.users[2]);
+
+    expect(page.error).toContain('2 Minuten');
   });
 });

@@ -34,6 +34,10 @@ export class AdminUsersComponent implements OnInit {
   search = '';
   /** null = alle Rollen. */
   roleFilter: UserRole | null = null;
+  /** Nur Konten zeigen, die ihre E-Mail noch nicht bestätigt haben (#469). */
+  onlyUnconfirmed = false;
+  /** Id des Users, an den gerade die Bestätigungsmail geht. */
+  resendId: number | null = null;
 
   ngOnInit(): void {
     this.load();
@@ -54,7 +58,13 @@ export class AdminUsersComponent implements OnInit {
     const term = this.search.trim().toLowerCase();
     return this.users.filter(u =>
       (this.roleFilter === null || u.role === this.roleFilter) &&
+      (!this.onlyUnconfirmed || u.emailConfirmed === false) &&
       (!term || u.username.toLowerCase().includes(term)));
+  }
+
+  /** Anzahl unbestätigter Konten – für die Beschriftung des Filters. */
+  get unconfirmedCount(): number {
+    return this.users.filter(u => u.emailConfirmed === false).length;
   }
 
   get adminCount(): number {
@@ -92,6 +102,24 @@ export class AdminUsersComponent implements OnInit {
     this.changeRole(user, 'user');
   }
 
+  /** Bestätigungsmail erneut senden (#469) – die Adresse sieht der Admin dabei nicht. */
+  resendConfirmation(user: AdminUser): void {
+    this.resendId = user.id;
+    this.error = '';
+    this.info = '';
+    this.adminService.resendConfirmation(user.id).subscribe({
+      next: () => {
+        this.resendId = null;
+        this.info = `Bestätigungsmail an ${user.username} verschickt. Der Link ist 24 Stunden gültig.`;
+      },
+      error: (err: HttpErrorResponse) => {
+        this.resendId = null;
+        if (err.status === 409) user.emailConfirmed = true;
+        this.error = err.error?.error ?? 'Die Mail konnte nicht verschickt werden.';
+      }
+    });
+  }
+
   private changeRole(user: AdminUser, role: UserRole): void {
     this.busyId = user.id;
     this.error = '';
@@ -108,7 +136,7 @@ export class AdminUsersComponent implements OnInit {
           return;
         }
         this.info = role === 'admin'
-          ? `${user.username} ist jetzt Admin. Das Admin-Menü erscheint bei der Person nach dem nächsten Anmelden – die Rechte gelten aber sofort.`
+          ? `${user.username} ist jetzt Admin. Die Rechte gelten sofort; das Admin-Menü erscheint, sobald die Person die App neu öffnet oder wieder in den Vordergrund holt.`
           : `${user.username} ist kein Admin mehr.`;
       },
       error: (err: HttpErrorResponse) => {

@@ -189,7 +189,7 @@ public static class AuthEndpoints
     /// Bestätigungs-Mail schicken; ein Fehler beim Versand bricht die Registrierung nicht ab –
     /// man kann die Mail ja erneut anfordern.
     /// </summary>
-    private static async Task<bool> TrySendAsync(IEmailSender mail, User user, string token, string publicUrl, ILogger logger)
+    internal static async Task<bool> TrySendAsync(IEmailSender mail, User user, string token, string publicUrl, ILogger logger)
     {
         try
         {

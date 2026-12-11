@@ -112,3 +112,11 @@
 
   .admin-table .actions-col { text-align: left; padding-top: 8px; }
 }
+
+/* Unbestätigte Konten (#469) */
+.check-filter { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; align-self: end; min-height: 48px; }
+.unconfirmed {
+  display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: #FBF3E4; color: #7A4B12; border: 1px solid #EBD3AA;
+}
+.resend { margin-right: 8px; }
