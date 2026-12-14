@@ -71,8 +71,12 @@ export class AreaMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     });
   }
 
-  /** Wird der Hinweis „Zum Zoomen in die Karte klicken“ gerade angezeigt? (#496) */
-  readonly wheelHint = signal(false);
+  /** Hinweis-Texte über der Karte: Maus (#496) und Finger (#510). */
+  static readonly HINT_WHEEL = 'Zum Zoomen in die Karte klicken';
+  static readonly HINT_TOUCH = 'Mit zwei Fingern die Karte bewegen';
+
+  /** Gerade angezeigter Hinweis über der Karte, oder null, wenn keiner sichtbar ist. */
+  readonly hint = signal<string | null>(null);
 
   /** Timer, der den Hinweis nach kurzer Zeit wieder ausblendet. */
   private hintTimer?: ReturnType<typeof setTimeout>;
@@ -87,12 +91,39 @@ export class AreaMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     return !!this.map?.scrollWheelZoom.enabled();
   }
 
+  /** Lässt sich die Karte gerade mit einem Finger bzw. der Maus verschieben? (#510) */
+  get dragActive(): boolean {
+    return !!this.map?.dragging.enabled();
+  }
+
+  /**
+   * Ist der Haupt-Zeiger des Geräts ein Finger (Handy, Tablet)? Ein Laptop mit Touchscreen und
+   * Maus zählt nicht dazu – dort soll man die Karte weiter mit der Maus ziehen können (#510).
+   * Eigene Methode, damit Tests ein Handy vortäuschen können.
+   */
+  protected isTouchPrimary(): boolean {
+    return typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  }
+
   private initMap(): void {
     const container = this.mapContainer.nativeElement;
+    const touch = this.isTouchPrimary();
 
     // Mittelpunkt Oberösterreich als Standardansicht, bevor Marker das Zoomen übernehmen.
     // Mausrad-Zoom ist zuerst aus, damit das Mausrad die Seite scrollt statt die Karte zu zoomen (#496).
-    this.map = L.map(container, { scrollWheelZoom: false }).setView([48.1, 14.2], 8);
+    // Am Handy ist Verschieben mit einem Finger aus: Ein Finger scrollt die Seite, zwei Finger
+    // zoomen und verschieben die Karte (Leaflets touchZoom). Ohne dragging setzt Leaflet selbst
+    // touch-action: pan-x pan-y, damit der Browser die Seite scrollen darf (#510).
+    this.map = L.map(container, { scrollWheelZoom: false, dragging: !touch }).setView([48.1, 14.2], 8);
+
+    // Ein Finger wischt über die Karte → kurz zeigen, wie man die Karte bewegt (#510).
+    // touchmove statt touchstart: Ein Tipp auf einen Pin soll keinen Hinweis auslösen.
+    // Wie beim Mausrad bewusst nicht passiv (siehe unten).
+    if (touch) {
+      container.addEventListener('touchmove', (e: TouchEvent) => {
+        if (e.touches.length === 1) this.showHint(AreaMapComponent.HINT_TOUCH);
+      });
+    }
 
     // Klick in die Karte = „ich will die Karte bedienen“ → Mausrad zoomt jetzt die Karte
     this.map.on('click', () => this.enableWheelZoom());
@@ -102,7 +133,9 @@ export class AreaMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     // Bewusst NICHT { passive: true }: zone.js bündelt alle wheel-Listener des Elements zu einem
     // Browser-Listener mit den Optionen des ersten. Wäre der passiv, könnte Leaflet beim Zoomen
     // das Scrollen der Seite nicht verhindern – die Seite würde mitscrollen.
-    container.addEventListener('wheel', () => this.showWheelHint());
+    container.addEventListener('wheel', () => {
+      if (!this.wheelZoomActive) this.showHint(AreaMapComponent.HINT_WHEEL);
+    });
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -117,15 +150,14 @@ export class AreaMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private enableWheelZoom(): void {
     this.map?.scrollWheelZoom.enable();
     clearTimeout(this.hintTimer);
-    this.wheelHint.set(false);
+    this.hint.set(null);
   }
 
-  /** Hinweis für 1,5 Sekunden zeigen – nur solange das Mausrad noch die Seite scrollt (#496). */
-  private showWheelHint(): void {
-    if (this.wheelZoomActive) return;
-    this.wheelHint.set(true);
+  /** Hinweis für 1,5 Sekunden zeigen; erneutes Auslösen verlängert die Anzeige (#496, #510). */
+  private showHint(text: string): void {
+    this.hint.set(text);
     clearTimeout(this.hintTimer);
-    this.hintTimer = setTimeout(() => this.wheelHint.set(false), 1500);
+    this.hintTimer = setTimeout(() => this.hint.set(null), 1500);
   }
 
   /** Am Handy zuletzt angetippter Pin – der zweite Tipp darauf öffnet das Gebiet. */

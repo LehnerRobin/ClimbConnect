@@ -1,5 +1,5 @@
 <div class="area-map-wrap">
   <div class="area-map" #mapContainer></div>
-  <!-- Hinweis, wenn jemand über der Karte scrollt, bevor er hineingeklickt hat (#496) -->
-  <p class="map-wheel-hint" [class.visible]="wheelHint()" aria-hidden="true">Zum Zoomen in die Karte klicken</p>
+  <!-- Hinweis beim Scrollen (Maus, #496) bzw. Wischen mit einem Finger (Handy, #510) über der Karte -->
+  <p class="map-wheel-hint" [class.visible]="hint()" aria-hidden="true">{{ hint() }}</p>
 </div>
