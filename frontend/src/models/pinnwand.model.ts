@@ -1,6 +1,6 @@
 /**
  * Datentypen für die Pinnwand eines Termins und für das Melden von Beiträgen.
- * Der genaue API-Vertrag steht in PINNWAND-MELDEN-API.md im Projektordner.
+ * Der genaue API-Vertrag steht in docs/PINNWAND-MELDEN-API.md.
  */
 
 /** Ein Beitrag auf der Pinnwand eines Termins. */
