@@ -66,10 +66,63 @@ describe('AreaMapComponent – Mausrad-Zoom', () => {
     expect(event.defaultPrevented).toBeTrue();
   });
 
+  it('lässt am PC das Verschieben mit der Maus an', () => {
+    expect(component.dragActive).toBeTrue();
+  });
+
   it('zeigt keinen Hinweis, wenn der Mausrad-Zoom schon aktiv ist', () => {
     container.click();
     container.dispatchEvent(new WheelEvent('wheel', { deltaY: 100 }));
     fixture.detectChanges();
+    expect(hint().classList).not.toContain('visible');
+  });
+});
+
+/** Karte am Handy: ein Finger scrollt die Seite, zwei Finger bewegen die Karte (#510). */
+describe('AreaMapComponent – Finger am Handy', () => {
+  let fixture: ComponentFixture<AreaMapComponent>;
+  let component: AreaMapComponent;
+  let container: HTMLDivElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AreaMapComponent],
+      providers: [provideRouter([])]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(AreaMapComponent);
+    component = fixture.componentInstance;
+    // Handy vortäuschen, bevor die Karte in ngAfterViewInit entsteht
+    spyOn(component as unknown as { isTouchPrimary(): boolean }, 'isTouchPrimary').and.returnValue(true);
+    fixture.detectChanges();
+    container = fixture.nativeElement.querySelector('.area-map');
+  });
+
+  afterEach(() => fixture.destroy());
+
+  const hint = (): HTMLElement => fixture.nativeElement.querySelector('.map-wheel-hint');
+
+  /** Wisch-Bewegung mit der angegebenen Anzahl Finger. */
+  const swipe = (fingers: number): void => {
+    const touches = Array.from({ length: fingers }, (_, i) =>
+      new Touch({ identifier: i, target: container, clientX: 100 + i * 50, clientY: 100 }));
+    container.dispatchEvent(new TouchEvent('touchmove', { touches, bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+  };
+
+  it('verschiebt die Karte nicht mit einem Finger, zoomt aber mit zwei', () => {
+    expect(component.dragActive).toBeFalse();
+    expect(component['map']!.touchZoom.enabled()).toBeTrue();
+  });
+
+  it('zeigt beim Wischen mit einem Finger den Zwei-Finger-Hinweis', () => {
+    swipe(1);
+    expect(hint().classList).toContain('visible');
+    expect(hint().textContent?.trim()).toBe(AreaMapComponent.HINT_TOUCH);
+  });
+
+  it('zeigt beim Bewegen mit zwei Fingern keinen Hinweis', () => {
+    swipe(2);
     expect(hint().classList).not.toContain('visible');
   });
 });
