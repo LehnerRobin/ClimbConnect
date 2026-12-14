@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy, ElementRef, ViewChild, AfterViewInit, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, ElementRef, ViewChild, AfterViewInit, SimpleChanges, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import * as L from 'leaflet';
 import { Area } from '../../../services/areas.service';
@@ -71,13 +71,38 @@ export class AreaMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     });
   }
 
+  /** Wird der Hinweis „Zum Zoomen in die Karte klicken“ gerade angezeigt? (#496) */
+  readonly wheelHint = signal(false);
+
+  /** Timer, der den Hinweis nach kurzer Zeit wieder ausblendet. */
+  private hintTimer?: ReturnType<typeof setTimeout>;
+
   ngOnDestroy(): void {
+    clearTimeout(this.hintTimer);
     this.map?.remove();
   }
 
+  /** Ist das Zoomen mit dem Mausrad gerade aktiv? (#496) */
+  get wheelZoomActive(): boolean {
+    return !!this.map?.scrollWheelZoom.enabled();
+  }
+
   private initMap(): void {
-    // Mittelpunkt Oberösterreich als Standardansicht, bevor Marker das Zoomen übernehmen
-    this.map = L.map(this.mapContainer.nativeElement).setView([48.1, 14.2], 8);
+    const container = this.mapContainer.nativeElement;
+
+    // Mittelpunkt Oberösterreich als Standardansicht, bevor Marker das Zoomen übernehmen.
+    // Mausrad-Zoom ist zuerst aus, damit das Mausrad die Seite scrollt statt die Karte zu zoomen (#496).
+    this.map = L.map(container, { scrollWheelZoom: false }).setView([48.1, 14.2], 8);
+
+    // Klick in die Karte = „ich will die Karte bedienen“ → Mausrad zoomt jetzt die Karte
+    this.map.on('click', () => this.enableWheelZoom());
+    // Maus verlässt die Karte → Mausrad scrollt wieder die Seite
+    container.addEventListener('mouseleave', () => this.map?.scrollWheelZoom.disable());
+    // Mausrad über der noch nicht aktivierten Karte → kurz zeigen, wie man zoomt.
+    // Bewusst NICHT { passive: true }: zone.js bündelt alle wheel-Listener des Elements zu einem
+    // Browser-Listener mit den Optionen des ersten. Wäre der passiv, könnte Leaflet beim Zoomen
+    // das Scrollen der Seite nicht verhindern – die Seite würde mitscrollen.
+    container.addEventListener('wheel', () => this.showWheelHint());
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -86,6 +111,21 @@ export class AreaMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
     // Namen beim Rein-/Rauszoomen ein- bzw. ausblenden (#385)
     this.map.on('zoomend', () => this.updateLabels());
+  }
+
+  /** Mausrad-Zoom einschalten und einen sichtbaren Hinweis sofort ausblenden (#496). */
+  private enableWheelZoom(): void {
+    this.map?.scrollWheelZoom.enable();
+    clearTimeout(this.hintTimer);
+    this.wheelHint.set(false);
+  }
+
+  /** Hinweis für 1,5 Sekunden zeigen – nur solange das Mausrad noch die Seite scrollt (#496). */
+  private showWheelHint(): void {
+    if (this.wheelZoomActive) return;
+    this.wheelHint.set(true);
+    clearTimeout(this.hintTimer);
+    this.hintTimer = setTimeout(() => this.wheelHint.set(false), 1500);
   }
 
   /** Am Handy zuletzt angetippter Pin – der zweite Tipp darauf öffnet das Gebiet. */
