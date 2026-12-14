@@ -42,6 +42,18 @@ describe('AreaExplorerComponent (#370)', () => {
     expect(Array.from(el.querySelectorAll('.pin-name')).map(p => p.textContent?.trim())).toEqual(['Links', 'Mitte', 'Rechts']);
   });
 
+  it('listet alle Sektoren mit Nummer und Namen in der Legende (Handy, #498)', () => {
+    const items = Array.from(fixture.nativeElement.querySelectorAll('.sector-legend .legend-btn')) as HTMLElement[];
+    expect(items.map(b => b.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['1 Links', '2 Mitte', '3 Rechts']);
+  });
+
+  it('geht beim Antippen eines Legenden-Eintrags in den Sektor (#498)', () => {
+    const items = fixture.nativeElement.querySelectorAll('.sector-legend .legend-btn');
+    (items[1] as HTMLButtonElement).click();
+    expect(component.phase).toBe('entering');
+    expect(component.current).toBe(1);
+  });
+
   it('hebt beim Drüberfahren hervor, zoomt leicht und fordert die Routen an', () => {
     const asked: string[] = [];
     component.needRoutes.subscribe(s => asked.push(s.name));
