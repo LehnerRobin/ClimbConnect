@@ -19,6 +19,9 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 | POST | `/api/auth/confirm-email` | öffentlich · Rate-Limit (429) | Token aus dem Bestätigungs-Link einlösen → JWT (400 `invalid`/`expired`), #243 |
 | POST | `/api/auth/resend-confirmation` | öffentlich · Rate-Limit (429) | Bestätigungs-Mail erneut senden; antwortet immer gleich, #243 |
 | POST | `/api/auth/register` | öffentlich · Rate-Limit (429) | Registrieren. Prüft per DNS, ob die Domain Mails empfängt (400 sonst). Mit E-Mail-Bestätigung: `{ confirmationRequired, email, emailSent }` statt JWT (#243) |
+| POST | `/api/auth/refresh` | angemeldet | Neues JWT mit aktueller Rolle aus der Datenbank (App-Start/Tab-Fokus), damit geänderte Rollen sofort gelten (#442) |
+| POST | `/api/auth/forgot-password` | öffentlich · Rate-Limit (429) | Link zum Zurücksetzen an die registrierte Adresse schicken; antwortet immer gleich (#433) |
+| POST | `/api/auth/reset-password` | öffentlich · Rate-Limit (429) | Token aus dem Link + neues Passwort → JWT (400 `invalid`/`expired`), #433 |
 
 ## Grade & Health
 
@@ -37,6 +40,8 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 | GET | `/api/areas/{id}` | öffentlich | Ein Gebiet |
 | PUT | `/api/areas/{id}` | Admin | Gebiet bearbeiten (ersetzt alle Felder inkl. Gebietsinfos, #349) |
 | GET | `/api/areas/{id}/weather` | öffentlich | Wetter jetzt + 7 Tage (Open-Meteo, 30 min zwischengespeichert); 204 ohne Koordinaten, 503 wenn nicht verfügbar (#348) |
+| GET | `/api/areas/weather` | öffentlich | Wetter aller Gebiete mit Koordinaten für die Karte in einer Anfrage, `?days=` 1–7 (Standard 3), #380 |
+| GET | `/api/areas/{id}/classics` | öffentlich | Klassiker eines Gebiets: meistbegangene Routen (mind. 3 Begehungen), `?scale=` (#325) |
 | GET | `/api/areas/{id}/appointments` | öffentlich | Termine eines Gebiets |
 | POST | `/api/areas/{id}/appointments` | angemeldet | Termin anlegen |
 | GET | `/api/areas/{id}/sectors` | öffentlich | Sektoren eines Gebiets |
@@ -49,6 +54,8 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 | DELETE | `/api/sectors/{id}` | Admin | Sektor samt Routen löschen |
 | GET | `/api/sectors/{id}` | öffentlich | Ein Sektor |
 | PUT | `/api/sectors/{id}` | Admin | Sektor bearbeiten |
+| PUT | `/api/sectors/{id}/overview` | Admin | Fläche des Sektors auf dem Gebietsfoto (mind. 3 Punkte) und Reihenfolge für den Gebiets-Explorer (#370) |
+| GET | `/api/sectors/{id}/sun` | öffentlich | Sonnenzeiten an der Wand für `?date=` (Standard heute) plus längster/kürzester Tag; ohne Ausrichtung `available: false` (#323) |
 | GET | `/api/sectors/{id}/routes` | öffentlich | Routen eines Sektors (mit hasTopoLine, warningSeverity) |
 | POST | `/api/sectors/{id}/routes` | Admin | Route anlegen |
 
@@ -96,6 +103,7 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 | PUT | `/api/appointments/{id}` | angemeldet | Termin bearbeiten – Ersteller oder Admin |
 | DELETE | `/api/appointments/{id}/subscribe` | angemeldet | Termin verlassen |
 | POST | `/api/appointments/{id}/subscribe` | angemeldet | Termin beitreten (optional mit Kommentar) |
+| POST | `/api/appointments/{id}/checkout` | angemeldet | Aus einer laufenden Session auschecken (#242) |
 
 ## Pinnwand & Melden
 
@@ -151,6 +159,7 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 | GET | `/api/users` | öffentlich | Benutzerliste (öffentlich) |
 | DELETE | `/api/users/me` | angemeldet | Eigenes Konto löschen (#232, Recht auf Löschung nach DSGVO). Body: { "password": "..." } |
 | GET | `/api/users/me` | angemeldet | Eigenes Profil abrufen |
+| GET | `/api/users/me/sessions` | angemeldet | Eigene vergangene Sessions, neueste zuerst, `?scale=` (#242) |
 | PUT | `/api/users/me/password` | angemeldet | Passwort ändern |
 | PUT | `/api/users/me/profile` | angemeldet | Eigenes Profil bearbeiten (Bio und bevorzugte Gradskala) |
 | GET | `/api/users/{id}/profile` | öffentlich | Öffentliches Profil: letzte Begehungen |
@@ -161,10 +170,13 @@ Interaktiv ausprobieren: Swagger unter `/swagger` (nur in der Entwicklung).
 | Methode | Pfad | Zugriff | Beschreibung |
 |---|---|---|---|
 | GET | `/api/admin/appointments` | Admin | Alle Termine mit Ersteller, ohne Obergrenze (#223) |
+| GET | `/api/admin/areas/overview` | Admin | Alle Gebiete mit Sektor-/Routenanzahl und Hinweisen, was noch fehlt (#463) |
 | GET | `/api/admin/backup` | Admin | ZIP mit Datenbank und hochgeladenen Bildern (#236) |
+| GET | `/api/admin/stats` | Admin | Kennzahlen für den Reiter „Übersicht“: Summen und Monatsreihen, keine personenbezogenen Daten (#327) |
 | DELETE | `/api/admin/demo-data` | Admin | Löschen – gibt zurück, was entfernt wurde |
 | GET | `/api/admin/demo-data` | Admin | Vorschau: was würde gelöscht, was hängt daran (Begehungen, Termine, …)? |
 | GET | `/api/admin/users` | Admin | Admin: alle Benutzer mit Rolle (#237) – ohne E-Mail, die braucht man zum Verwalten nicht |
+| POST | `/api/admin/users/{id}/resend-confirmation` | Admin | Bestätigungs-Mail für ein unbestätigtes Konto erneut senden (409, wenn schon bestätigt) |
 | PUT | `/api/admin/users/{id}/role` | Admin | Admin: Admin-Rechte vergeben oder entziehen (#237). Body: { "role": "admin" |
 
 ## Upload

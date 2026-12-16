@@ -11,7 +11,6 @@ import { routes } from './app.routes';
 import { handleNavigationError } from './shared/chunk-reload';
 import { jwtInterceptor } from './interceptors/jwt.interceptor';
 import { errorInterceptor } from './interceptors/error.interceptor';
-import { pinnwandMockInterceptor } from './interceptors/pinnwand-mock.interceptor';
 import { offlineInterceptor } from './offline/offline.interceptor';
 
 export const appConfig: ApplicationConfig = {
@@ -27,8 +26,7 @@ export const appConfig: ApplicationConfig = {
 
     provideHttpClient(
       withFetch(),
-      // pinnwandMockInterceptor ist nur aktiv, wenn environment.mockPinnwand = true
-      withInterceptors([jwtInterceptor, offlineInterceptor, errorInterceptor, pinnwandMockInterceptor])
+      withInterceptors([jwtInterceptor, offlineInterceptor, errorInterceptor])
     )
   ]
 };
