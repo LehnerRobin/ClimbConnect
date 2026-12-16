@@ -79,7 +79,7 @@ export function isFullyBooked(count: number | null | undefined, max: number | nu
     .dudes-tag {
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.85em;
+      font-size: max(12px, 0.85em); /* nie unter 12 px (#505) */
       font-weight: 800;
       letter-spacing: 0.02em;
       text-transform: none;

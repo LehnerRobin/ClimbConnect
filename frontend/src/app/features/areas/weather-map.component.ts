@@ -37,8 +37,8 @@ import { RISK_COLOR, dryAreaCount, weatherByArea } from './map-pins';
       @for (r of risks; track r) {
         <span><i class="dot" [style.background]="riskColor[r]"></i>{{ riskText[r] }}</span>
       }
-      <span><i class="dot dot-none"></i>keine Vorhersage</span>
-      <span><i class="dot dot-closed">✕</i>gesperrt</span>
+      <span><i class="dot dot-none" aria-hidden="true"></i>keine Vorhersage</span>
+      <span><i class="dot dot-closed" aria-hidden="true">✕</i>gesperrt</span>
       <span class="wm-source">Wetter: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></span>
     </p>
   `,
@@ -63,8 +63,8 @@ import { RISK_COLOR, dryAreaCount, weatherByArea } from './map-pins';
     }
     .wm-legend span { display: inline-flex; align-items: center; gap: 6px; }
     .dot {
-      display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%;
-      border: 2px solid #F6F2EA; box-shadow: 0 0 0 1px #1C1A16; font-style: normal; font-size: 9px; color: #F6F2EA;
+      display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%;
+      border: 2px solid #F6F2EA; box-shadow: 0 0 0 1px #1C1A16; font-style: normal; font-size: 12px; line-height: 1; color: #F6F2EA;
     }
     .dot-none { background: #F6F2EA; }
     .dot-closed { background: #8A8578; border-radius: 4px; }

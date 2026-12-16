@@ -28,16 +28,20 @@ export class FavoritesService {
   /** Für welchen Token zuletzt geladen wurde – erkennt Login, Logout und Benutzerwechsel. */
   private loadedFor: string | null = null;
 
+  /** Zu welchem Login die Werte in `ids` gehören (null = niemand). */
+  private owner: string | null = null;
+
   /** Ist das Gebiet ein Favorit? Lädt beim ersten Aufruf nach einem Login die Liste. */
   isFavorite(areaId: number): boolean {
     this.ensureLoaded();
-    return this.ids().has(areaId);
+    // Nur Favoriten des gerade angemeldeten Users zählen – auch bevor die neue Liste da ist
+    return this.owner === this.currentToken() && this.ids().has(areaId);
   }
 
   /** Ids aller Favoriten (z. B. für die Karte). */
   get favoriteIds(): number[] {
     this.ensureLoaded();
-    return [...this.ids()];
+    return this.owner === this.currentToken() ? [...this.ids()] : [];
   }
 
   /**
@@ -50,7 +54,7 @@ export class FavoritesService {
       return;
     }
     this.ensureLoaded();
-    const wasFavorite = this.ids().has(areaId);
+    const wasFavorite = this.owner === this.loadedFor && this.ids().has(areaId);
     this.setLocal(areaId, !wasFavorite);
     const request = wasFavorite
       ? this.http.delete<void>(`${this.api}/${areaId}`)
@@ -70,16 +74,21 @@ export class FavoritesService {
 
   /** Lädt die Favoriten neu, sobald sich der angemeldete User geändert hat. */
   private ensureLoaded(): void {
-    const token = this.auth.isAuthenticated() ? this.auth.getToken() : null;
+    const token = this.currentToken();
     if (token === this.loadedFor) return;
     this.loadedFor = token;
-    this.ids.set(new Set());
+    // isFavorite() läuft auch, während Angular das Template zeichnet – dort sind Änderungen an
+    // Signalen verboten (NG0600). Die alte Liste wird deshalb erst danach geleert; bis dahin
+    // blendet die owner-Prüfung sie aus.
+    queueMicrotask(() => {
+      if (this.loadedFor === token && this.owner !== token) this.setIds(token, new Set());
+    });
     if (!token) return;
 
     this.http.get<number[]>(this.api).subscribe({
       next: (ids) => {
         if (this.loadedFor !== token) return; // inzwischen ab- oder umgemeldet
-        this.ids.set(new Set(ids));
+        this.setIds(token, new Set(ids));
         this.importLegacy();
       },
       error: () => { /* ohne Liste bleibt das Herz leer – kein Grund für eine Fehlermeldung */ }
@@ -103,8 +112,20 @@ export class FavoritesService {
   }
 
   private setLocal(areaId: number, favorite: boolean): void {
-    const next = new Set(this.ids());
+    const base = this.owner === this.loadedFor ? this.ids() : new Set<number>();
+    const next = new Set(base);
     if (favorite) next.add(areaId); else next.delete(areaId);
-    this.ids.set(next);
+    this.setIds(this.loadedFor, next);
+  }
+
+  /** Setzt die Favoriten und merkt sich, zu welchem Login sie gehören. */
+  private setIds(owner: string | null, ids: ReadonlySet<number>): void {
+    this.owner = owner;
+    this.ids.set(ids);
+  }
+
+  /** Token des angemeldeten Users oder null. */
+  private currentToken(): string | null {
+    return this.auth.isAuthenticated() ? this.auth.getToken() : null;
   }
 }
