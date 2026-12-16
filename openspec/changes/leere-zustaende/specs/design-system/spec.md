@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Keine Null-Anzeigen
-Zähler-Badges und Kennzahlen (Besucher heute, Sessions heute, Sessions eines Gebiets, Leute in den nächsten 7 Tagen, Community-Zahlen) SHALL nur angezeigt werden, wenn ihr Wert größer als 0 ist. Ein Abschnitt, in dem dadurch keine Kennzahl übrig bleibt, SHALL ausgeblendet werden.
+Zähler-Badges und Kennzahlen (Besucher heute, Sessions heute, Sessions und Sektoren eines Gebiets, Leute in den nächsten 7 Tagen) SHALL nur angezeigt werden, wenn ihr Wert größer als 0 ist. Ein Abschnitt, in dem dadurch keine Kennzahl übrig bleibt, SHALL ausgeblendet werden.
 
 #### Scenario: Gebietskarte ohne Besucher
 - **WHEN** ein Gebiet heute keine Besucher und keine Sessions hat
@@ -11,9 +11,9 @@ Zähler-Badges und Kennzahlen (Besucher heute, Sessions heute, Sessions eines Ge
 - **WHEN** heute 3 Leute in ein Gebiet kommen
 - **THEN** zeigt seine Karte „3 heute“
 
-#### Scenario: Community-Zahlen
-- **WHEN** es noch keine Routen gibt, aber 53 Gebiete und 3 User
-- **THEN** zeigt „Die Community in Zahlen“ nur Gebiete und User, ohne „0 Routen“
+#### Scenario: Kopfzeile der Gebietsliste
+- **WHEN** heute niemand in ein Gebiet kommt und in den nächsten 7 Tagen niemand geplant hat
+- **THEN** zeigt der Kopf der Gebietsliste nur die Anzahl der Gebiete, ohne „0 Besucher heute“ oder „0 Leute in den nächsten 7 Tagen“
 
 ### Requirement: Leere Zustände mit nächster Aktion
 Bereiche ohne Inhalt auf Startseite, Gebietsliste, Gebietsseite und Sessions-Seite SHALL einen einheitlich gestalteten Hinweis (Symbol, ein Satz) zeigen und, wo es eine sinnvolle nächste Aktion gibt, einen Knopf dazu.

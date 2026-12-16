@@ -8,10 +8,17 @@
 
       <div class="band-stats">
         <span class="cc-chip-glass cc-glass"><strong class="tnum">{{ areas.length }}</strong> Gebiete</span>
-        <span class="cc-chip-glass cc-glass"><strong class="tnum">{{ totalVisitorsToday }}</strong> Besucher heute</span>
-        <span class="cc-chip-glass cc-glass"><strong class="tnum">{{ totalAppointmentsToday }}</strong> Termine heute</span>
+        <!-- Zähler nur, wenn sie größer als 0 sind (#497) -->
+        @if (totalVisitorsToday > 0) {
+          <span class="cc-chip-glass cc-glass"><strong class="tnum">{{ totalVisitorsToday }}</strong> Besucher heute</span>
+        }
+        @if (totalAppointmentsToday > 0) {
+          <span class="cc-chip-glass cc-glass"><strong class="tnum">{{ totalAppointmentsToday }}</strong> Termine heute</span>
+        }
         <!-- Wer in den nächsten 7 Tagen (ab morgen) kommen will (#239) -->
-        <span class="cc-chip-glass cc-glass"><strong class="tnum">{{ totalVisitorsNextWeek }}</strong> Leute in den nächsten 7 Tagen</span>
+        @if (totalVisitorsNextWeek > 0) {
+          <span class="cc-chip-glass cc-glass"><strong class="tnum">{{ totalVisitorsNextWeek }}</strong> Leute in den nächsten 7 Tagen</span>
+        }
       </div>
 
       <form class="cc-search-toolbar cc-glass" (ngSubmit)="searchAreas()">
@@ -145,8 +152,8 @@
                   }
                   @if (area.nowVisitors) {
                     <span class="cc-chip-glass cc-glass image-badge">{{ area.nowVisitors }} jetzt dort</span>
-                  } @else {
-                    <span class="cc-chip-glass cc-glass image-badge">{{ area.todayVisitors ?? 0 }} heute</span>
+                  } @else if (area.todayVisitors) {
+                    <span class="cc-chip-glass cc-glass image-badge">{{ area.todayVisitors }} heute</span>
                   }
                 </a>
 
@@ -171,7 +178,7 @@
                       @if (area.averageGrade) { <strong>Ø {{ area.averageGrade }}</strong> · }
                       {{ routeCount(area) }} {{ routeCount(area) === 1 ? 'Route' : 'Routen' }}
                     } @else {
-                      noch keine Routen
+                      Routen folgen
                     }
                   </p>
                   <p class="area-desc">{{ area.description || 'Keine Beschreibung vorhanden.' }}</p>
@@ -185,10 +192,10 @@
                     </ul>
                   }
 
-                  <!-- Termine heute und nächste 7 Tage in einer Zeile (#239, #495) -->
-                  <p class="area-activity" [class.has-people]="(area.nextWeekVisitors ?? 0) > 0">
-                    {{ area.todayAppointments ?? 0 }} Termine heute · {{ nextWeekLabel(area) }}
-                  </p>
+                  <!-- Termine heute und nächste 7 Tage in einer Zeile (#239, #495) – nur was > 0 ist (#497) -->
+                  @if (activityLine(area); as line) {
+                    <p class="area-activity" [class.has-people]="(area.nextWeekVisitors ?? 0) > 0">{{ line }}</p>
+                  }
                 </div>
               </article>
 

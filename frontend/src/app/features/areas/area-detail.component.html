@@ -32,8 +32,13 @@
             </button>
           }
           <div class="band-chips">
-            <span class="cc-chip-glass cc-glass">{{ sectors.length }} Sektoren</span>
-            <span class="cc-chip-glass cc-glass">{{ appointments.length }} Termine</span>
+            <!-- Zähler nur, wenn es etwas zu zählen gibt (#497) -->
+            @if (sectors.length > 0) {
+              <span class="cc-chip-glass cc-glass">{{ sectors.length }} Sektoren</span>
+            }
+            @if (appointments.length > 0) {
+              <span class="cc-chip-glass cc-glass">{{ appointments.length }} Termine</span>
+            }
           </div>
         </div>
 
@@ -122,7 +127,7 @@
             <div>
               <h2 id="routes-title" class="cc-h2">Sektoren &amp; <em>Routen</em></h2>
             </div>
-            <span class="cc-chip">{{ sectors.length }} Sektoren</span>
+            @if (sectors.length > 0) { <span class="cc-chip">{{ sectors.length }} Sektoren</span> }
           </div>
 
           <!-- Klassiker (#325): meistbegangene Routen, nur wenn es welche gibt -->
@@ -281,10 +286,17 @@
             @if (appointmentsError) {
               <p class="cc-msg cc-msg-error" role="alert">{{ appointmentsError }}</p>
             } @else if (visibleAppointments.length === 0) {
-              <div class="cc-state">
-                <h3 class="cc-h3">Keine Termine</h3>
-                <p class="cc-small">Aktuell ist hier keine Klettersession geplant.</p>
-              </div>
+              <!-- Leerer Bereich mit nächster Aktion (#497) -->
+              @if (isLoggedIn()) {
+                <app-empty-state icon="calendar" title="Noch keine Session geplant"
+                                 text="Plane die erste Session in diesem Gebiet."
+                                 actionLabel="Session hier planen"
+                                 [actionLink]="['/areas', area.id, 'appointments', 'new']" />
+              } @else {
+                <app-empty-state icon="calendar" title="Noch keine Session geplant"
+                                 text="Melde dich an, um hier eine Session zu planen."
+                                 actionLabel="Anmelden" actionLink="/login" />
+              }
             } @else {
 
               <div class="appointment-list">

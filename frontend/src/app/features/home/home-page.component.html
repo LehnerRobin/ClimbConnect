@@ -60,8 +60,10 @@
                 }
               </p>
             } @else {
-              <h2 id="session-title" class="ticket-title ticket-title-small">Noch keine Termine</h2>
-              <p class="ticket-text">Erstelle in einem Gebiet eine neue Klettersession.</p>
+              <!-- Leerer Zustand mit nächster Aktion statt nur Text (#497) -->
+              <h2 id="session-title" class="ticket-title ticket-title-small">Noch keine Session geplant</h2>
+              <p class="ticket-text">Such dir ein Gebiet aus und lade andere ein.</p>
+              <a class="hero-btn hero-btn-primary ticket-action" routerLink="/appointments/new">Erste Session planen →</a>
             }
           </div>
 
@@ -130,11 +132,12 @@
               <a class="area-photo area-photo-lead" [routerLink]="['/areas', area.id]" tabindex="-1" aria-hidden="true">
                 <img [src]="areaImage(area)" alt="" (error)="showAreaFallbackPhoto($event)">
                 <!-- Ø-Grad statt Nummer (#360) -->
-                <span class="area-number area-number-lead area-grade">@if (area.averageGrade) { <small>Ø</small>{{ area.averageGrade }} } @else { <small>{{ hasAreaPhoto(area) ? 'noch keine Routen' : 'Foto folgt' }}</small> }</span>
+                <span class="area-number area-number-lead area-grade">@if (area.averageGrade) { <small>Ø</small>{{ area.averageGrade }} } @else { <small>{{ hasAreaPhoto(area) ? 'Routen folgen' : 'Foto folgt' }}</small> }</span>
                 @if (area.nowVisitors) {
                   <span class="glass-chip">{{ area.nowVisitors }} jetzt dort</span>
-                } @else {
-                  <span class="glass-chip">{{ area.todayVisitors ?? 0 }} heute</span>
+                } @else if (area.todayVisitors) {
+                  <!-- Nur, wenn heute jemand kommt (#497) -->
+                  <span class="glass-chip">{{ area.todayVisitors }} heute</span>
                 }
                 @if (isNextSessionArea(area)) {
                   <span class="session-chip">Hier: nächste Session</span>
@@ -159,11 +162,12 @@
                 <article class="pair-area" [class.pair-area-offset]="i % 2 === 1">
                   <a class="area-photo" [routerLink]="['/areas', area.id]" tabindex="-1" aria-hidden="true">
                     <img [src]="areaImage(area)" alt="" (error)="showAreaFallbackPhoto($event)">
-                    <span class="area-number area-grade">@if (area.averageGrade) { <small>Ø</small>{{ area.averageGrade }} } @else { <small>{{ hasAreaPhoto(area) ? 'noch keine Routen' : 'Foto folgt' }}</small> }</span>
+                    <span class="area-number area-grade">@if (area.averageGrade) { <small>Ø</small>{{ area.averageGrade }} } @else { <small>{{ hasAreaPhoto(area) ? 'Routen folgen' : 'Foto folgt' }}</small> }</span>
                     @if (area.nowVisitors) {
                   <span class="glass-chip">{{ area.nowVisitors }} jetzt dort</span>
-                } @else {
-                  <span class="glass-chip">{{ area.todayVisitors ?? 0 }} heute</span>
+                } @else if (area.todayVisitors) {
+                  <!-- Nur, wenn heute jemand kommt (#497) -->
+                  <span class="glass-chip">{{ area.todayVisitors }} heute</span>
                 }
                     @if (isNextSessionArea(area)) {
                       <span class="session-chip">Hier: nächste Session</span>

@@ -88,6 +88,18 @@ export class AreasPageComponent implements OnInit {
   }
 
   /** Text für die Gebietskarte, z. B. "Nächste 7 Tage: 12 Leute" (#239). */
+  /**
+   * Aktivitätszeile der Karte ohne Nullen (#497): z. B. „2 Termine heute · Nächste 7 Tage: 3 Leute“,
+   * nur ein Teil, oder leer – dann zeigt die Karte keine Zeile.
+   */
+  activityLine(area: Area): string {
+    const parts: string[] = [];
+    const today = area.todayAppointments ?? 0;
+    if (today > 0) parts.push(`${today} ${today === 1 ? 'Termin' : 'Termine'} heute`);
+    if ((area.nextWeekVisitors ?? 0) > 0) parts.push(this.nextWeekLabel(area));
+    return parts.join(' · ');
+  }
+
   nextWeekLabel(area: Area): string {
     const people = area.nextWeekVisitors ?? 0;
     if (people === 0) return 'Nächste 7 Tage: noch niemand';
