@@ -18,17 +18,17 @@
             <span class="line-mask"><span class="line">Willkommen</span></span>
             <span class="line-mask"><span class="line line-2">zurück, <em>{{ username }}!</em></span></span>
           } @else {
-            <span class="line-mask"><span class="line">Finde dein</span></span>
-            <span class="line-mask"><span class="line line-2">nächstes <em>Abenteuer.</em></span></span>
+            <span class="line-mask"><span class="line">Was wird dein</span></span>
+            <span class="line-mask"><span class="line line-2">nächstes <em>Projekt?</em></span></span>
           }
         </h1>
 
         <p class="hero-lead fade-in delay-1">
-          Entdecke Klettergebiete, finde passende Sessions und plane deine nächste Route mit der Community.
+          Klettergebiete, Routen und Leute zum Sichern in&nbsp;Oberösterreich.
         </p>
 
         <div class="hero-actions fade-in delay-2">
-          <a routerLink="/areas" class="hero-btn hero-btn-primary">Gebiete erkunden</a>
+          <a routerLink="/areas" class="hero-btn hero-btn-primary">Gebiete anschauen</a>
           @if (isAuthenticated()) {
             <a routerLink="/logbook" class="hero-btn hero-btn-glass">Mein Logbuch</a>
           } @else {
