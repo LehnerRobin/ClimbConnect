@@ -33,7 +33,7 @@
 .tab-group { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
 .tab-group + .tab-group { padding-left: 8px; margin-left: 4px; border-left: 1.5px solid rgba(31, 26, 20, 0.12); }
 .tab-group-label {
-  padding: 0 6px 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 0 6px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   color: #8A8174; white-space: nowrap;
 }
 .tabs button { white-space: nowrap; flex: 0 0 auto; }
@@ -102,7 +102,7 @@
 }
 
 .picker-row label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -159,7 +159,7 @@
 }
 
 .form-row label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -205,7 +205,7 @@
 .admin-table th {
   padding: 14px 12px;
   text-align: left;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -266,7 +266,7 @@
   margin-left: 6px;
   padding: 0 14px;
   border-radius: 12px;
-  font: 800 11.5px var(--cc-sans);
+  font: 800 12px var(--cc-sans);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
@@ -348,7 +348,7 @@
   border-radius: 999px;
   background: #c0392b;
   color: #fff;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.2rem;
   text-align: center;

@@ -37,7 +37,7 @@ export type WarningSeverity = 'Low' | 'Medium' | 'High';
     .warn-medium { color: #B9770E; }
     .warn-low    { color: #8A8F5A; }
     .topo { color: #5B6B7A; }
-    .popular { padding: 0.1rem 0.4rem; border-radius: 999px; background: #FBEFD9; color: #8A5A00; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; }
+    .popular { padding: 0.1rem 0.4rem; border-radius: 999px; background: #FBEFD9; color: #8A5A00; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; }
     .topo svg { width: 1rem; height: 1rem; }
   `]
 })

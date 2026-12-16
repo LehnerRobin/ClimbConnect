@@ -37,7 +37,7 @@ import { GradeVote } from '../../services/areas.service';
     .average .bar { background: var(--cc-rust); }
     .count { font-weight: 700; color: var(--cc-soft); }
     .tags { display: flex; gap: 4px; }
-    .tag { padding: 1px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
+    .tag { padding: 1px 7px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; white-space: nowrap; }
     .tag-official { background: var(--cc-ink); color: var(--cc-paper); }
     .tag-average { background: var(--cc-rust); color: #fff; }
     .summary { margin: 0; font-size: 0.9rem; color: var(--cc-soft); }
