@@ -18,7 +18,17 @@
         <div class="band-copy">
           <p class="cc-eyebrow">Gebiet · {{ area.location || 'Kein Standort angegeben' }}</p>
           <h1 class="cc-h1">{{ area.name }}</h1>
-          <p class="cc-lead">{{ area.description || 'Keine Beschreibung vorhanden.' }}</p>
+          <!-- Am Handy auf 3 Zeilen gekürzt, „mehr lesen“ nur wenn wirklich abgeschnitten (#503) -->
+          <p class="cc-lead area-description" id="area-description" #areaDescription
+             [class.is-expanded]="descriptionExpanded()">{{ area.description || 'Keine Beschreibung vorhanden.' }}</p>
+          @if (descriptionClamped()) {
+            <button type="button" class="description-toggle"
+                    aria-controls="area-description" [attr.aria-expanded]="descriptionExpanded()"
+                    (click)="toggleDescription()">
+              {{ descriptionExpanded() ? 'weniger' : 'mehr lesen' }}
+              <span aria-hidden="true">{{ descriptionExpanded() ? '▴' : '▾' }}</span>
+            </button>
+          }
           <div class="band-chips">
             <span class="cc-chip-glass cc-glass">{{ sectors.length }} Sektoren</span>
             <span class="cc-chip-glass cc-glass">{{ appointments.length }} Termine</span>

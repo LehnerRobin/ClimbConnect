@@ -429,6 +429,33 @@
 .classics-list a:hover strong, .classics-list a:focus-visible strong { text-decoration: underline; }
 .classic-meta { font-size: 13.5px; color: #6B6255; }
 
+/* Gebietsbeschreibung „mehr lesen“ (#503): Knopf nur am Handy, dort wird gekürzt */
+.description-toggle {
+  display: none;
+  align-self: flex-start;
+  margin-top: -4px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 14px var(--cc-sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  /* Erst 3 Zeilen, Rest mit „…“ – die Klasse is-expanded zeigt den ganzen Text */
+  .area-description:not(.is-expanded) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .description-toggle { display: inline-flex; gap: 6px; }
+}
+
 /* Kopfbereich am Handy kompakt (#453): weniger Abstände, Chips in einer wischbaren Zeile,
    Knöpfe nebeneinander statt untereinander */
 @media (max-width: 900px) {

@@ -6,7 +6,7 @@ import { MonthCalendarComponent, DayStats } from '../appointments/month-calendar
 import { viennaCurrentMonth, viennaDayKey, viennaTodayKey } from '../../shared/vienna-date';
 import { WeatherService, RainRisk, rainRisk } from '../../../services/weather.service';
 import { appleMapsDirections, googleMapsDirections, isAppleDevice } from '../../shared/navigation-links';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -45,7 +45,28 @@ import { SectorSunComponent } from './sector-sun.component';
   templateUrl: './area-detail.component.html',
   styleUrl: './area-detail.component.css'
 })
-export class AreaDetailComponent implements OnInit {
+export class AreaDetailComponent implements OnInit, OnDestroy {
+
+  /** Ist die Gebietsbeschreibung aufgeklappt? (#503) */
+  readonly descriptionExpanded = signal(false);
+  /** Ist die Beschreibung gerade gekürzt (Text länger als 3 Zeilen)? Nur dann gibt es den Knopf. */
+  readonly descriptionClamped = signal(false);
+  /** Misst neu, wenn sich die Breite ändert (z. B. Handy drehen). */
+  private descriptionObserver?: ResizeObserver;
+  private descriptionEl?: HTMLElement;
+
+  /** Der Absatz erscheint erst nach dem Laden – darum ein Setter statt ngAfterViewInit. */
+  @ViewChild('areaDescription') set areaDescription(ref: ElementRef<HTMLElement> | undefined) {
+    if (ref?.nativeElement === this.descriptionEl) return;
+    this.descriptionObserver?.disconnect();
+    this.descriptionEl = ref?.nativeElement;
+    if (!this.descriptionEl) return;
+    if (typeof ResizeObserver !== 'undefined') {
+      // ResizeObserver meldet sich direkt nach observe() einmal – das ist die erste Messung
+      this.descriptionObserver = new ResizeObserver(() => this.measureDescription());
+      this.descriptionObserver.observe(this.descriptionEl);
+    }
+  }
 
   private route = inject(ActivatedRoute);
   private areasService = inject(AreasService);
@@ -108,6 +129,28 @@ export class AreaDetailComponent implements OnInit {
   sectorsError = '';
   appointmentsError = '';
   appointmentDetailError: Record<number, string> = {};
+
+  ngOnDestroy(): void {
+    this.descriptionObserver?.disconnect();
+  }
+
+  /** „mehr lesen“ / „weniger“ (#503). Nach dem Zuklappen neu messen, ob der Knopf noch nötig ist. */
+  toggleDescription(): void {
+    this.descriptionExpanded.update(open => !open);
+    if (!this.descriptionExpanded()) {
+      requestAnimationFrame(() => this.measureDescription());
+    }
+  }
+
+  /**
+   * Prüft, ob der Text abgeschnitten ist: Bei gekürztem Absatz ist die volle Höhe (scrollHeight)
+   * größer als die sichtbare (clientHeight). Aufgeklappt bleibt der Knopf stehen („weniger“).
+   */
+  protected measureDescription(): void {
+    const el = this.descriptionEl;
+    if (!el || this.descriptionExpanded()) return;
+    this.descriptionClamped.set(el.scrollHeight > el.clientHeight + 1);
+  }
 
   ngOnInit(): void {
     this.currentUserId = this.authService.getUserId();
