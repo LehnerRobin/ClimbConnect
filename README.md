@@ -12,30 +12,29 @@ Diplomarbeit / Projekt an der HTL Leonding · Team: **Robin Lehner** (Backend & 
 
 Mit **ClimbConnect** können Kletterer:innen:
 
-- Klettergebiete, Sektoren und Routen in OÖ ansehen – mit Karte, Gebietssuche und Favoriten
+- Klettergebiete, Sektoren und Routen in OÖ ansehen – mit Karte, Wetter, Sonne/Schatten pro Sektor, Topos (Wandfotos mit eingezeichneten Routen), Suche und Favoriten
 - in der Gebietsliste sehen, wie viele Leute heute dort sind und wie viele noch kommen
 - ihren Fortschritt pro Route dokumentieren (Status, Begehungsart, Versuche, subjektiver Grad)
-- Statistiken über ihre Entwicklung ansehen (Grad-Diagramm, Anzahl Routen, offene Projekte, Lieblingsgebiet)
-- Termine pro Gebiet erstellen, beitreten und austreten („gemeinsam klettern“), inkl. Ø-Grad der Gruppe
+- Statistiken über ihre Entwicklung ansehen (Grad-Entwicklung, Grad-Pyramide, offene Projekte, Lieblingsgebiet)
+- Sessions pro Gebiet planen, beitreten und austreten („gemeinsam klettern“), mit Kalender, Pinnwand und Ø-Grad der Gruppe
 - öffentliche Profile mit den letzten Begehungen anderer ansehen
-- Safety-Reports erfassen (z. B. lockerer Griff, beschädigter Bohrhaken)
+- Safety-Reports erfassen (vom Team geprüft, bevor sie als Warnung erscheinen) und Feedback ans Team senden
 
-Admins pflegen Gebiete, Sektoren und Routen in einem eigenen Admin-Bereich. Aus den subjektiven Gradbewertungen der User entsteht ein **Community-Grad**.
+Admins pflegen Gebiete, Sektoren, Routen und Topos in einem eigenen Admin-Bereich (auch am Handy) mit Kennzahlen-Übersicht. Aus den subjektiven Gradbewertungen der User entsteht ein **Community-Grad**.
 
 Grade werden intern in französischer Skala gespeichert und je nach Benutzereinstellung in **Französisch, UIAA oder Amerikanisch** angezeigt.
 
-Das Projekt wird im **Scrum-Prozess** umgesetzt (User Stories mit Akzeptanzkriterien, Story Points, Sprints im GitHub Project).
+Das Projekt wird im **Scrum-Prozess** umgesetzt (User Stories mit Tasks als Sub-Issues, Story Points, Sprints im [Project Board](https://github.com/users/LehnerRobin/projects/4)). Neue Funktionen werden zuerst mit **[OpenSpec](openspec/)** geplant und vom Team freigegeben.
 
 ---
 
 ## 📍 Stand
 
-Die Meilensteine aus [meilensteine.md](docs/meilensteine.md) sind erfüllt; die App läuft live auf einem Oracle-Cloud-Server (Always Free). Aktuell geplant:
+Die Meilensteine aus [meilensteine.md](docs/meilensteine.md) sind erfüllt; die App läuft live auf einem Oracle-Cloud-Server (Always Free).
+Der aktuelle Sprint verbessert das **Design** (Feedback des Betreuers): ruhigere Überschriften, kompakte Gebietsliste,
+Gebietsseite in Reitern, Barrierefreiheit, Lade-Platzhalter, einheitlich „Session“.
 
-- **Sprint 2:** Impressum & Datenschutz, Konto löschen, Login-Schutz, Verbesserungen bei Terminen
-- **Sprint 3:** Safety-Reports werden vom Team geprüft, bevor sie als Warnung erscheinen (#224); öffentliche Kommentare werden durch einen Feedback-Knopf ersetzt, den nur das Team sieht (#244); Termin-Kalender
-
-Details und Issue-Nummern: [docs/ROADMAP.md](docs/ROADMAP.md)
+Details und Issue-Nummern: [docs/ROADMAP.md](docs/ROADMAP.md) · tagesaktuell: [Project Board](https://github.com/users/LehnerRobin/projects/4)
 
 ---
 
@@ -47,7 +46,8 @@ Details und Issue-Nummern: [docs/ROADMAP.md](docs/ROADMAP.md)
 | **Backend** | .NET 8 Minimal API, REST, Swagger/OpenAPI |
 | **Datenbank** | SQLite über Entity Framework Core (Code-First mit Migrationen) |
 | **Authentifizierung** | eigene Benutzerverwaltung mit JWT, Rollen `user` und `admin` |
-| **Tests** | xUnit-Integrationstests (`backend/ClimbConnect.Tests`) |
+| **Tests** | Backend: xUnit-Integrationstests (`backend/ClimbConnect.Tests`) · Frontend: Karma/Jasmine (`*.spec.ts`) |
+| **Planung** | GitHub Project Board + OpenSpec (`openspec/`: Anforderungen und Szenarien der App) |
 | **CI** | GitHub Actions: Build + Tests für Backend und Frontend bei jedem Push / PR |
 | **Deployment** | Oracle Cloud Always Free (Docker Compose + Caddy/HTTPS) und lokal Docker Compose (Frontend über nginx + Backend) |
 
@@ -89,6 +89,7 @@ docker compose up --build
 
 ```bash
 dotnet test backend/ClimbConnect.Tests/ClimbConnect.Tests.csproj
+cd frontend && npx ng test --watch=false
 ```
 
 ---
@@ -101,8 +102,11 @@ ClimbConnect/
 │   ├── ClimbConnect.API/      # .NET 8 Minimal API (Models, Endpoints, Services, Migrations)
 │   └── ClimbConnect.Tests/    # xUnit-Integrationstests
 ├── frontend/                  # Angular-App
-├── docs/                      # Projektdokumentation
-├── .github/                   # Issue-Templates, PR-Template, CI-Workflow
+├── docs/                      # Projektdokumentation (docs/archiv/: frühere Phasen)
+├── openspec/                  # Spezifikation (specs/) und geplante Änderungen (changes/)
+├── deploy/oracle/             # Server-Setup, Update- und Backup-Skripte
+├── tools/topo/                # Hilfsskripte zum Einzeichnen der Topos
+├── .github/                   # Issue-Templates, PR-Template, CI- und Monitoring-Workflow
 └── docker-compose.yml
 ```
 
@@ -115,22 +119,26 @@ ClimbConnect/
 | [Projektauftrag](docs/Projektauftrag.md) | Ziel, Umfang, Beteiligte, Zeitrahmen, erwartete Ergebnisse |
 | [Pitch](docs/pitch.md) | Projektidee und Zielgruppe |
 | [Meilensteine](docs/meilensteine.md) | Was der User bei jedem Meilenstein können soll |
-| [User Stories](docs/USER_STORIES.md) | Backlog-Übersicht (die Stories selbst liegen als Issues im GitHub Project) |
 | [ER-Diagramm](docs/er-diagram.md) | Datenmodell mit allen Entitäten und Beziehungen |
 | [UML-Diagramme](docs/UML_OVERVIEW.md) | Use-Case-, Klassen- und Sequenzdiagramm |
 | [Architektur](docs/ARCHITECTURE.md) | Systemübersicht, Rollen, Auth, Grad-Konversion |
 | [API-Spezifikation](docs/API_SPEC.md) | REST-Endpunkte (vollständig in Swagger) |
+| [Roadmap](docs/ROADMAP.md) | Stand, aktueller Sprint, Backlog, Erledigtes |
 | [Setup](docs/SETUP.md) | Lokale Installation und Start |
+| [Deployment](docs/DEPLOYMENT.md) | Oracle-Server, Updates, Backups, Störungen |
+| [Topo-Workflow](docs/TOPO_WORKFLOW.md) | Wie Wandfotos und Routenlinien entstehen |
+| [OpenSpec](openspec/specs/) | Anforderungen mit Szenarien pro Bereich (lebende Spezifikation) |
 | [Git-Workflow](docs/GIT_WORKFLOW.md) | Branches, Commits, Pull Requests |
 | [Tests](docs/tests/README.md) | Testprotokolle pro Feature |
-| [UI-Wireframes](docs/ui-wireframes/README.md) | Entwürfe der Hauptseiten |
+| [Archiv](docs/archiv/README.md) | Dokumente aus früheren Phasen (erste User Stories, Wireframes, …) |
 
 ---
 
 ## 🗂️ Projektmanagement
 
-- **Backlog & Sprints:** [GitHub Project](https://github.com/LehnerRobin/ClimbConnect/projects)
-- **User Stories:** als [Issues](https://github.com/LehnerRobin/ClimbConnect/issues) mit Akzeptanzkriterien, Story Points und Assignees
+- **Backlog & Sprints:** [Project Board](https://github.com/users/LehnerRobin/projects/4) · erledigte Sprints im [Sprint-Archiv](https://github.com/users/LehnerRobin/projects/5)
+- **User Stories:** als [Issues](https://github.com/LehnerRobin/ClimbConnect/issues) mit Akzeptanzkriterien, Story Points und Tasks als Sub-Issues
+- **Ablauf:** Issue → OpenSpec-Vorschlag → Freigabe → Feature-Branch + PR → Archivieren ([Git-Workflow](docs/GIT_WORKFLOW.md))
 - **Beitragen:** siehe [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ---
