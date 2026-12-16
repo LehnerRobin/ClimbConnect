@@ -6,6 +6,7 @@ import { Appointment, Area, AreasService } from '../../../services/areas.service
 import { PageBandComponent } from '../../shared/page-band.component';
 import { DudesComponent } from '../../shared/dudes.component';
 import { DayStats, MonthCalendarComponent } from './month-calendar.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { monthGrid, viennaCurrentMonth, viennaDayKey, viennaTime, viennaTodayKey } from '../../shared/vienna-date';
 
 /** Termine eines Tages für die Liste. */
@@ -23,7 +24,7 @@ interface DayGroup {
 @Component({
   selector: 'app-appointments-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, PageBandComponent, MonthCalendarComponent, DudesComponent],
+  imports: [FormsModule, RouterLink, PageBandComponent, MonthCalendarComponent, DudesComponent, SkeletonComponent],
   templateUrl: './appointments-page.component.html',
   styleUrl: './appointments-page.component.css'
 })

@@ -38,10 +38,11 @@ interface SectorWithRoutes extends Sector {
 }
 
 import { SectorSunComponent } from './sector-sun.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 @Component({
   selector: 'app-area-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, PinnwandComponent, PageBandComponent, DudesComponent, SafetyReportsComponent, RouteBadgesComponent, TopoViewerComponent, AreaWeatherComponent, MonthCalendarComponent, AreaExplorerComponent, SectorSunComponent],
+  imports: [CommonModule, RouterLink, FormsModule, PinnwandComponent, PageBandComponent, DudesComponent, SafetyReportsComponent, RouteBadgesComponent, TopoViewerComponent, AreaWeatherComponent, MonthCalendarComponent, AreaExplorerComponent, SectorSunComponent, SkeletonComponent],
   templateUrl: './area-detail.component.html',
   styleUrl: './area-detail.component.css'
 })

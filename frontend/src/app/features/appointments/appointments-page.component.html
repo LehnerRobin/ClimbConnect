@@ -43,9 +43,10 @@
         </div>
 
         @if (loading) {
-          <div class="cc-state">
-            <div class="spinner"></div>
-            <p class="cc-small">Termine werden geladen...</p>
+          <!-- Lade-Platzhalter in Form der Listenzeilen (#507) -->
+          <div class="list-skeleton" aria-busy="true">
+            <p class="sr-only" role="status">Sessions werden geladen</p>
+            <app-skeleton variant="row" [count]="4" />
           </div>
         } @else if (errorMessage) {
           <p class="cc-msg cc-msg-error" role="alert">
