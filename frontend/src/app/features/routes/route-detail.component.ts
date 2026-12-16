@@ -1,4 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { pageTitle } from '../../title.strategy';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -41,6 +43,9 @@ export class RouteDetailComponent implements OnInit {
   /** false = nur die Linie dieser Route, true = ganzes Sektor-Topo mit dieser Route hervorgehoben. */
   showWholeSector = false;
 
+  /** Tab-Titel mit Routenname und Grad (#506). */
+  private titleService = inject(Title);
+
   constructor(
     private activatedRoute: ActivatedRoute,
     private router: Router,
@@ -78,6 +83,8 @@ export class RouteDetailComponent implements OnInit {
       next: (r) => {
         this.route = r;
         this.loading = false;
+        // Grad kommt schon in der Skala der Benutzer:in (gradeScale) vom Backend
+        this.titleService.setTitle(pageTitle(r.grade ? `${r.name} (${r.grade})` : r.name));
         if (r.topoImageId) this.loadTopos(r.sectorId);
       },
       error: () => {

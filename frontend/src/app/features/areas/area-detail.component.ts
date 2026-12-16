@@ -8,6 +8,8 @@ import { WeatherService, RainRisk, rainRisk } from '../../../services/weather.se
 import { appleMapsDirections, googleMapsDirections, isAppleDevice } from '../../shared/navigation-links';
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Title } from '@angular/platform-browser';
+import { pageTitle } from '../../title.strategy';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Appointment, AppointmentDetail, Area, AreaClassic, AreasService, ClimbingRoute, Sector } from '../../../services/areas.service';
@@ -54,6 +56,8 @@ export class AreaDetailComponent implements OnInit {
   private feedbackService = inject(FeedbackService);
   private topoService = inject(TopoService);
   private gradeService = inject(GradeService);
+  /** Tab-Titel mit dem Gebietsnamen (#506). */
+  private titleService = inject(Title);
   /** Favoriten liegen im Browser (localStorage) – funktioniert auch ohne Login (#248). */
   favoritesService = inject(FavoritesService);
 
@@ -138,6 +142,7 @@ export class AreaDetailComponent implements OnInit {
       next: (area) => {
         this.area = area;
         this.loading = false;
+        this.titleService.setTitle(pageTitle(area.name));
       },
       error: () => {
         this.errorMessage = 'Gebiet konnte nicht geladen werden.';

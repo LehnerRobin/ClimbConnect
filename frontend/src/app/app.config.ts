@@ -1,5 +1,5 @@
 import { ApplicationConfig, LOCALE_ID } from '@angular/core';
-import { provideRouter, withComponentInputBinding, withNavigationErrorHandler } from '@angular/router';
+import { TitleStrategy, provideRouter, withComponentInputBinding, withNavigationErrorHandler } from '@angular/router';
 
 import {
   provideHttpClient,
@@ -12,6 +12,7 @@ import { handleNavigationError } from './shared/chunk-reload';
 import { jwtInterceptor } from './interceptors/jwt.interceptor';
 import { errorInterceptor } from './interceptors/error.interceptor';
 import { offlineInterceptor } from './offline/offline.interceptor';
+import { ClimbConnectTitleStrategy } from './title.strategy';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -23,6 +24,8 @@ export const appConfig: ApplicationConfig = {
       // Nach einem Update fehlende Seiten-Dateien: einmal neu laden statt still nichts tun (#441)
       withNavigationErrorHandler(handleNavigationError)
     ),
+    // Eigener Tab-Titel pro Seite im Format „Seitenname · ClimbConnect“ (#506)
+    { provide: TitleStrategy, useClass: ClimbConnectTitleStrategy },
 
     provideHttpClient(
       withFetch(),
