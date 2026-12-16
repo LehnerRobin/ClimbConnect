@@ -6,7 +6,8 @@ import { MonthCalendarComponent, DayStats } from '../appointments/month-calendar
 import { viennaCurrentMonth, viennaDayKey, viennaTodayKey } from '../../shared/vienna-date';
 import { WeatherService, RainRisk, rainRisk } from '../../../services/weather.service';
 import { appleMapsDirections, googleMapsDirections, isAppleDevice } from '../../shared/navigation-links';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { pageTitle } from '../../title.strategy';
@@ -114,9 +115,28 @@ export class AreaDetailComponent implements OnInit {
   appointmentsError = '';
   appointmentDetailError: Record<number, string> = {};
 
+  private destroyRef = inject(DestroyRef);
+
   ngOnInit(): void {
     this.currentUserId = this.authService.getUserId();
-    const id = Number(this.route.snapshot.paramMap.get('id'));
+    // Auf jede neue ID reagieren, nicht nur auf die erste: Angular verwendet die Seite weiter,
+    // wenn man direkt von einem Gebiet zum nächsten wechselt (z. B. Zurück-Taste) (#566)
+    this.route.paramMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(params => this.openArea(Number(params.get('id'))));
+  }
+
+  /** Lädt ein Gebiet und setzt vorher alles zurück, was noch zum vorigen Gebiet gehört (#566). */
+  private openArea(id: number): void {
+    this.area = undefined;
+    this.sectors = [];
+    this.classics = [];
+    this.appointments = [];
+    this.appointmentDetails = {};
+    this.expandedAppointmentId = null;
+    this.selectedDay = null;
+    this.sectorsError = '';
+    this.appointmentsError = '';
 
     if (!id) {
       this.errorMessage = 'Ungültige Area-ID.';

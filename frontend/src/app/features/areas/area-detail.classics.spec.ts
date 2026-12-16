@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { AreaDetailComponent } from './area-detail.component';
 import { environment } from '../../../environments/environment';
 
@@ -14,7 +15,7 @@ describe('AreaDetailComponent – Klassiker', () => {
       imports: [AreaDetailComponent],
       providers: [
         provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '3' }), queryParamMap: convertToParamMap({}) } } }
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '3' })), snapshot: { paramMap: convertToParamMap({ id: '3' }), queryParamMap: convertToParamMap({}) } } }
       ]
     });
     http = TestBed.inject(HttpTestingController);

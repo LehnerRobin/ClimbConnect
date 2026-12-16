@@ -1,4 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { pageTitle } from '../../title.strategy';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -62,9 +63,25 @@ export class RouteDetailComponent implements OnInit {
     return ascentText(this.route?.ascentCount, this.route?.lastAscentDate);
   }
 
+  private destroyRef = inject(DestroyRef);
+
   ngOnInit(): void {
     this.currentUserId = this.authService.getUserId();
-    const id = Number(this.activatedRoute.snapshot.paramMap.get('id'));
+    // Auf jede neue ID reagieren – die Seite wird bei Route → andere Route weiterverwendet (#566)
+    this.activatedRoute.paramMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(params => this.openRoute(Number(params.get('id'))));
+  }
+
+  /** Lädt eine Route; vorher Daten der vorigen Route zurücksetzen (#566). */
+  private openRoute(id: number): void {
+    this.route = undefined;
+    this.communityGrade = null;
+    this.gradeVotes = [];
+    this.topos = [];
+    this.showWholeSector = false;
+    this.loading = true;
+    this.errorMessage = '';
     if (!id) {
       this.errorMessage = 'Ungültige Routen-ID.';
       this.loading = false;

@@ -50,6 +50,7 @@ export const routes: Routes = [
     // „+ Session planen“ direkt von der Sessions-Seite, Gebiet wird im Formular gewählt (#504).
     // Muss VOR appointments/:id stehen, sonst wird „new“ als Session-ID gelesen.
     path: 'appointments/new',
+    title: 'Session planen',
     loadComponent: () => import('./features/appointments/appointment-form.component').then(m => m.AppointmentFormComponent),
     canActivate: [canActivateAuthRole]
   },
