@@ -54,7 +54,10 @@
   fill: var(--cc-paper);
 }
 
+/* Am Handy etwa halb so hoch (#453): oben nur Platz fürs Glas-Menü, unten wenig Luft,
+   flacherer Abriss-Rand – der Inhalt beginnt im ersten Bildschirm */
 @media (max-width: 900px) {
-  .band-inner { padding: 130px 20px 96px; }
+  .band-inner { padding: 92px 20px 44px; }
   .band-tall .band-inner { min-height: 0; }
+  .band-tear { height: 28px; }
 }

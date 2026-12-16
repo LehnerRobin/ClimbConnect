@@ -26,7 +26,8 @@
             placeholder="Nach Gebiet, Ort oder Beschreibung suchen...">
         </label>
 
-        <button type="submit" class="cc-btn">Suchen</button>
+        <!-- Am Handy ausgeblendet: die Suche läuft beim Tippen ohnehin (Enter geht weiter) -->
+        <button type="submit" class="cc-btn search-submit">Suchen</button>
 
         @if (searchTerm) {
           <button type="button" class="cc-btn-glass" (click)="clearSearch()">Zurücksetzen</button>
@@ -39,7 +40,7 @@
           [attr.aria-pressed]="showOnlyFavorites"
           (click)="showOnlyFavorites = !showOnlyFavorites">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-10-9.3C.5 7.8 2.3 4.5 5.8 4c2-.3 4 .6 6.2 3 2.2-2.4 4.2-3.3 6.2-3 3.5.5 5.3 3.8 3.8 7.2-2.5 4.7-10 9.3-10 9.3Z" [attr.fill]="showOnlyFavorites ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-          {{ showOnlyFavorites ? 'Alle anzeigen' : 'Favoriten' }}
+          <span class="favorite-label">{{ showOnlyFavorites ? 'Alle anzeigen' : 'Favoriten' }}</span>
         </button>
       </form>
     </div>

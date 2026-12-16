@@ -82,3 +82,15 @@
   .big-grade { text-align: left; }
   .card-title { font-size: 32px; }
 }
+
+/* Kopfbereich am Handy kompakt (#453): weniger Abstände, Chips in einer wischbaren Zeile,
+   Knöpfe nebeneinander statt untereinander */
+@media (max-width: 900px) {
+  .band-head { margin-top: 12px; gap: 16px; }
+  .band-copy { gap: 12px; }
+  .band-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .band-copy .cc-btn { min-height: 44px; padding: 10px 16px; font-size: 12px; align-self: flex-start; }
+  /* Grad neben der Beschriftung statt riesig darunter */
+  .big-grade { display: flex; align-items: baseline; gap: 10px; }
+  .big-grade-value { font-size: 52px; -webkit-text-stroke-width: 1.5px; }
+}

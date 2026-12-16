@@ -21,7 +21,6 @@
   /* Alte Namen bleiben als Verweis auf die eine Schrift, damit nichts bricht (#396) */
   --cc-sans: var(--font-body);
   --cc-serif: var(--font-body);
-  --cc-hand: var(--font-body);
 }
 
 /* ---------- Layout ---------- */
@@ -59,7 +58,7 @@
   font-family: var(--cc-sans);
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.14em; /* ruhiger als vorher 0.3em (#453) */
   text-transform: uppercase;
   color: var(--cc-rust);
 }
@@ -136,12 +135,6 @@
 }
 
 /* Früher Handschrift – jetzt normale Schrift als kleine Notiz (#396) */
-.cc-hand {
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--cc-teal);
-}
-
 .cc-num {
   font-weight: var(--weight-title);
   line-height: 0.95;
@@ -645,4 +638,16 @@ textarea.cc-input {
   .cc-main { padding-top: 64px; padding-bottom: 88px; }
   .cc-columns { gap: 40px; }
   .cc-card { padding: 24px; }
+}
+
+/* Kopfbereich am Handy kompakt (#453): Kennzahl-Chips in einer wischbaren Zeile,
+   Titel etwas kleiner, Suchleiste ohne Extra-Abstand */
+@media (max-width: 900px) {
+  app-page-band .cc-h1 { font-size: 32px; line-height: 1.1; }
+  app-page-band .cc-eyebrow { font-size: 11px; }
+  app-page-band .cc-eyebrow::before { width: 28px; }
+  app-page-band .cc-lead { font-size: 15px; }
+  .cc-chip-glass { padding: 6px 11px; font-size: 12.5px; }
+  .cc-chip-glass strong { font-size: 17px; }
+  .cc-back { min-height: 40px; }
 }

@@ -227,3 +227,15 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Kopfbereich am Handy kompakt (#453) */
+@media (max-width: 900px) {
+  .band-content { gap: 14px; }
+  .band-stats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; }
+  .band-content .cc-search-toolbar { margin-top: 0; flex-wrap: nowrap; }
+  .band-content .cc-search-box { flex: 1 1 0; min-width: 0; }
+  .search-submit { display: none; }
+  /* Nur das Herz – der Text bleibt für Screenreader */
+  .favorite-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .band-content .cc-search-toolbar .cc-btn, .band-content .cc-search-toolbar .cc-btn-glass { min-height: 40px; padding: 9px 14px; font-size: 12px; }
+}
