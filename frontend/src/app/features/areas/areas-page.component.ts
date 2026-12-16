@@ -11,11 +11,12 @@ import { areaImage, showAreaFallbackPhoto } from '../../shared/design-utils';
 import { gradeGroupsLabel } from '../../shared/grade-groups';
 import { ActivatedRoute, Router } from '@angular/router';
 import { WeatherMapComponent } from './weather-map.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 
 @Component({
   selector: 'app-areas-page',
   standalone: true,
-  imports: [RouterLink, FormsModule, CommonModule, PageBandComponent, ExploreSwitchComponent, WeatherMapComponent],
+  imports: [RouterLink, FormsModule, CommonModule, PageBandComponent, ExploreSwitchComponent, WeatherMapComponent, SkeletonComponent],
   templateUrl: './areas-page.component.html',
   styleUrl: './areas-page.component.css',
 })

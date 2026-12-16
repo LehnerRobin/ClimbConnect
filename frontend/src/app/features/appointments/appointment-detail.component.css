@@ -260,7 +260,7 @@
 
 .participant-text a:hover { color: var(--cc-rust); text-decoration: underline; }
 
-.creator-chip { padding: 3px 10px; font-size: 11.5px; }
+.creator-chip { padding: 3px 10px; font-size: 12px; }
 
 .participant-comment {
   flex-basis: 100%;

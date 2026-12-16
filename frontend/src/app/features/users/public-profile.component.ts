@@ -1,5 +1,7 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
+import { pageTitle } from '../../title.strategy';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { UserService, PublicProfile } from '../../../services/user.service';
@@ -18,6 +20,9 @@ export class PublicProfileComponent implements OnInit {
   profile?: PublicProfile;
   loading = true;
   errorMessage = '';
+
+  /** Tab-Titel mit dem Benutzernamen (#506). */
+  private titleService = inject(Title);
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -53,6 +58,7 @@ export class PublicProfileComponent implements OnInit {
       next: (data) => {
         this.profile = data;
         this.loading = false;
+        this.titleService.setTitle(pageTitle(data.username));
       },
       error: () => {
         this.errorMessage = 'Profil konnte nicht geladen werden.';

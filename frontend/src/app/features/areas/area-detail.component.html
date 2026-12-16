@@ -4,9 +4,11 @@
     <a routerLink="/areas" class="cc-back">← Zurück zu Gebieten</a>
 
     @if (loading) {
-      <div class="band-state">
-        <div class="spinner"></div>
-        <p class="cc-lead">Gebiet wird geladen...</p>
+      <!-- Lade-Platzhalter: Titel und Beschreibung (#507) -->
+      <div class="band-state band-skeleton" aria-busy="true">
+        <p class="sr-only" role="status">Gebiet wird geladen</p>
+        <app-skeleton variant="title" />
+        <app-skeleton variant="text" [count]="3" />
       </div>
     } @else if (errorMessage) {
       <div class="band-state">
@@ -62,6 +64,15 @@
       </div>
     }
   </app-page-band>
+
+  @if (loading) {
+    <!-- Lade-Platzhalter für den Inhaltsbereich (#507) -->
+    <div class="cc-wrap cc-main content-skeleton" aria-hidden="true">
+      <app-skeleton variant="title" />
+      <app-skeleton variant="card" />
+      <app-skeleton variant="row" [count]="3" />
+    </div>
+  }
 
   @if (!loading && !errorMessage && area) {
 

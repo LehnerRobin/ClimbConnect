@@ -9,6 +9,8 @@ import { appleMapsDirections, googleMapsDirections, isAppleDevice } from '../../
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Title } from '@angular/platform-browser';
+import { pageTitle } from '../../title.strategy';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Appointment, AppointmentDetail, Area, AreaClassic, AreasService, ClimbingRoute, Sector } from '../../../services/areas.service';
@@ -39,10 +41,11 @@ interface SectorWithRoutes extends Sector {
 }
 
 import { SectorSunComponent } from './sector-sun.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 @Component({
   selector: 'app-area-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, PinnwandComponent, PageBandComponent, DudesComponent, SafetyReportsComponent, RouteBadgesComponent, TopoViewerComponent, AreaWeatherComponent, MonthCalendarComponent, AreaExplorerComponent, SectorSunComponent],
+  imports: [CommonModule, RouterLink, FormsModule, PinnwandComponent, PageBandComponent, DudesComponent, SafetyReportsComponent, RouteBadgesComponent, TopoViewerComponent, AreaWeatherComponent, MonthCalendarComponent, AreaExplorerComponent, SectorSunComponent, SkeletonComponent],
   templateUrl: './area-detail.component.html',
   styleUrl: './area-detail.component.css'
 })
@@ -55,6 +58,8 @@ export class AreaDetailComponent implements OnInit {
   private feedbackService = inject(FeedbackService);
   private topoService = inject(TopoService);
   private gradeService = inject(GradeService);
+  /** Tab-Titel mit dem Gebietsnamen (#506). */
+  private titleService = inject(Title);
   /** Favoriten liegen im Browser (localStorage) – funktioniert auch ohne Login (#248). */
   favoritesService = inject(FavoritesService);
 
@@ -158,6 +163,7 @@ export class AreaDetailComponent implements OnInit {
       next: (area) => {
         this.area = area;
         this.loading = false;
+        this.titleService.setTitle(pageTitle(area.name));
       },
       error: () => {
         this.errorMessage = 'Gebiet konnte nicht geladen werden.';

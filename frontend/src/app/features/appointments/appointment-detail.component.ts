@@ -1,4 +1,6 @@
 import { Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { pageTitle } from '../../title.strategy';
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -30,6 +32,8 @@ export class AppointmentDetailComponent implements OnInit, OnChanges {
   private authService  = inject(AuthService);
   private userService  = inject(UserService);
   private router       = inject(Router);
+  /** Tab-Titel mit dem Sessiontitel (#506). */
+  private titleService = inject(Title);
 
   /** Kommt über withComponentInputBinding direkt aus der URL. */
   @Input() id!: string;
@@ -89,6 +93,7 @@ export class AppointmentDetailComponent implements OnInit, OnChanges {
       next: (detail: AppointmentDetail) => {
         this.appointment = detail;
         this.loading = false;
+        this.titleService.setTitle(pageTitle(detail.title || 'Session'));
         this.loadArea(detail.areaId);
         this.loadCreatorName(detail);
       },

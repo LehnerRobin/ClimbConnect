@@ -1,7 +1,11 @@
 <section class="appointment-page">
 
   <app-page-band image="/assets/home/gebiet-fels-wald.jpg">
-    <a [routerLink]="['/areas', areaId]" class="cc-back">← Zurück zum Gebiet</a>
+    @if (pickArea) {
+      <a routerLink="/appointments" class="cc-back">← Zurück zu den Sessions</a>
+    } @else {
+      <a [routerLink]="['/areas', areaId]" class="cc-back">← Zurück zum Gebiet</a>
+    }
     <div class="band-copy">
       <p class="cc-eyebrow">{{ isEditMode ? 'Termin bearbeiten' : 'Neuer Termin' }}</p>
       <h1 class="cc-h1">Klettersession<br><em>{{ isEditMode ? 'bearbeiten' : 'erstellen' }}</em></h1>
@@ -27,6 +31,16 @@
       <div class="cc-columns">
 
         <form class="cc-card cc-form appointment-form" (ngSubmit)="saveAppointment()">
+
+          <!-- Von der Sessions-Seite aus: Gebiet mit Tipp-Suche wählen (#504) -->
+          @if (pickArea) {
+            <div class="cc-field cc-full">
+              <label>Gebiet</label>
+              <app-area-picker [areas]="areas" [selectedId]="areaId || null"
+                               label="Gebiet suchen" placeholder="Gebiet suchen, z. B. Dörnbach"
+                               (picked)="onAreaPicked($event)" />
+            </div>
+          }
 
           <div class="cc-field cc-full">
             <label for="title">Titel</label>

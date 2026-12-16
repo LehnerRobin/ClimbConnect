@@ -3,9 +3,11 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Appointment, Area, AreasService } from '../../../services/areas.service';
+import { AuthService } from '../../../services/auth.service';
 import { PageBandComponent } from '../../shared/page-band.component';
 import { DudesComponent } from '../../shared/dudes.component';
 import { DayStats, MonthCalendarComponent } from './month-calendar.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { monthGrid, viennaCurrentMonth, viennaDayKey, viennaTime, viennaTodayKey } from '../../shared/vienna-date';
 
 /** Termine eines Tages für die Liste. */
@@ -23,13 +25,24 @@ interface DayGroup {
 @Component({
   selector: 'app-appointments-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, PageBandComponent, MonthCalendarComponent, DudesComponent],
+  imports: [FormsModule, RouterLink, PageBandComponent, MonthCalendarComponent, DudesComponent, SkeletonComponent],
   templateUrl: './appointments-page.component.html',
   styleUrl: './appointments-page.component.css'
 })
 export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
   private areasService = inject(AreasService);
+  private authService = inject(AuthService);
+
+  /** Angemeldet? Dann „+ Session planen“, sonst Hinweis zur Anmeldung (#504). */
+  get isLoggedIn(): boolean {
+    return this.authService.isAuthenticated();
+  }
+
+  /** Gewählten Kalendertag ans Formular mitgeben; das Formular ignoriert vergangene Tage (#504). */
+  get planQueryParams(): { datum: string } | null {
+    return this.selectedKey ? { datum: this.selectedKey } : null;
+  }
 
   year  = viennaCurrentMonth().year;
   month = viennaCurrentMonth().month;

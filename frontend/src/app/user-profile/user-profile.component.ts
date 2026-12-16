@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../shared/skeleton.component';
 import { Component, OnInit, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -24,7 +25,7 @@ interface MyAppointment extends Appointment {
 @Component({
   selector: 'app-user-profile',
   standalone: true,
-  imports: [FormsModule, CommonModule, RouterLink, PageBandComponent, DudesComponent, GradePyramidComponent],
+  imports: [FormsModule, CommonModule, RouterLink, PageBandComponent, DudesComponent, GradePyramidComponent, SkeletonComponent],
   templateUrl: './user-profile.component.html',
   styleUrls: ['./user-profile.component.css']
 })
@@ -74,6 +75,10 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
   pastSessions: ClimbingSession[] = [];
   sessionsError = '';
   loadingAppointments = false;
+  /** Logbuch lädt noch Profil, Statistik oder Begehungen → Lade-Platzhalter zeigen (#507). */
+  logbookLoading = true;
+  private statsLoaded = false;
+  private progressLoaded = false;
   appointmentError = '';
   deletingAppointmentId: number | null = null;
 
@@ -130,7 +135,10 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
           this.loadPastSessions();
         }
       },
-      error: () => { this.profileError = 'Profil konnte nicht geladen werden. Bitte lade die Seite neu.'; }
+      error: () => {
+        this.profileError = 'Profil konnte nicht geladen werden. Bitte lade die Seite neu.';
+        this.logbookLoading = false;
+      }
     });
   }
 
@@ -157,18 +165,31 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
         // Änderung verarbeitet und @ViewChild('gradeChart') aufgelöst hat,
         // bevor wir versuchen den Chart darauf zu zeichnen.
         setTimeout(() => this.buildChart());
+        this.markLogbookPart('stats');
       },
-      error: () => { this.statsError = 'Statistik konnte nicht geladen werden.'; }
+      error: () => {
+        this.statsError = 'Statistik konnte nicht geladen werden.';
+        this.markLogbookPart('stats');
+      }
     });
+  }
+
+  /** Ein Teil des Logbuchs ist fertig (auch bei Fehler); sind beide da, Platzhalter weg (#507). */
+  private markLogbookPart(part: 'stats' | 'progress'): void {
+    if (part === 'stats') this.statsLoaded = true; else this.progressLoaded = true;
+    this.logbookLoading = !(this.statsLoaded && this.progressLoaded);
+    // Das Diagramm-<canvas> entsteht erst, wenn die Platzhalter weg sind – dann zeichnen
+    if (!this.logbookLoading) setTimeout(() => this.buildChart());
   }
 
   private loadMyProgress(): void {
     this.progressError = '';
 
     this.areasService.getMyProgress().subscribe({
-      next: (progress) => { this.myProgress = progress; },
+      next: (progress) => { this.myProgress = progress; this.markLogbookPart('progress'); },
       error: () => {
         this.progressError = 'Begehungen konnten nicht geladen werden.';
+        this.markLogbookPart('progress');
       }
     });
   }

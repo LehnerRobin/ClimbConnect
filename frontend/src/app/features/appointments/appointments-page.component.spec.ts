@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { of, Subject } from 'rxjs';
 import { AppointmentsPageComponent } from './appointments-page.component';
 import { Appointment, AreasService } from '../../../services/areas.service';
+import { AuthService } from '../../../services/auth.service';
 
 describe('AppointmentsPageComponent', () => {
   /** Jede Anfrage bekommt ein eigenes Subject – so bestimmt der Test, wann welche Antwort ankommt. */
@@ -20,7 +21,11 @@ describe('AppointmentsPageComponent', () => {
     };
     TestBed.configureTestingModule({
       imports: [AppointmentsPageComponent],
-      providers: [provideRouter([]), { provide: AreasService, useValue: service }]
+      providers: [
+        provideRouter([]), { provide: AreasService, useValue: service },
+        // Anmeldestatus für „+ Session planen“ (#504) – hier egal, Gast reicht
+        { provide: AuthService, useValue: { isAuthenticated: () => false } }
+      ]
     });
     return TestBed.createComponent(AppointmentsPageComponent).componentInstance;
   }
