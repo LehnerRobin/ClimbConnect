@@ -1,8 +1,7 @@
 # Pinnwand & Melden – API-Vertrag (Frontend ↔ Backend)
 
-Frontend und Backend sind fertig (#245 Pinnwand, #264 Melden). Der Mock
-`pinnwand-mock.interceptor.ts` ist nur noch aktiv, wenn in `frontend/src/environments/environment.development.ts`
-`mockPinnwand: true` gesetzt wird (z. B. um das Frontend ohne Backend zu zeigen).
+Frontend und Backend sind fertig (#245 Pinnwand, #264 Melden). Der frühere Browser-Mock
+(`pinnwand-mock.interceptor.ts`) wurde am 16.12.2026 entfernt (#561).
 
 Alle Zeitangaben in UTC als ISO-String (z. B. `2026-11-05T10:15:00Z`), JSON in camelCase.
 Fehler bitte wie im restlichen Projekt als `{ "error": "Text" }` zurückgeben – der Text wird angezeigt.

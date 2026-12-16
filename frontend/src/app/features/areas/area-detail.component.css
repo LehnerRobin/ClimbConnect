@@ -465,3 +465,7 @@
   .band-actions { gap: 8px; }
   .band-actions > .cc-btn, .band-actions > .cc-btn-glass { min-height: 40px; padding: 9px 14px; font-size: 12px; }
 }
+
+/* Lade-Platzhalter (#507) */
+.band-skeleton { display: grid; gap: 14px; max-width: 640px; }
+.content-skeleton { display: grid; gap: 20px; }

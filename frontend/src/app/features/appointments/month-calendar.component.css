@@ -46,7 +46,7 @@
 .weekday {
   padding: 4px 0 8px;
   text-align: center;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -146,7 +146,7 @@
   .grid { gap: 4px; }
   .day { min-height: 64px; padding: 6px 5px; border-radius: 10px; }
   .day-stats span { display: none; }
-  .day-stats strong { font-size: 11px; }
+  .day-stats strong { font-size: 12px; }
   .day-number { font-size: 13px; }
 }
 

@@ -16,7 +16,7 @@ Außerdem:
 
 - Es gibt mindestens einen normalen Testuser (einfach registrieren).
 - Für Admin-Funktionen wird ein Admin-User gebraucht (`admin@climbconnect.at`).
-- In der Datenbank gibt es Testdaten für Areas, Sectors, Routes, Appointments und Comments (Seed-Daten).
+- In der Datenbank gibt es Testdaten für Areas, Sectors, Routes und Appointments (Seed-Daten).
 
 ## Testdaten
 
@@ -37,7 +37,6 @@ Außerdem:
 | `routes.md` | Testfälle für Routendetail, Community Grade und Safety Reports |
 | `progress.md` | Testfälle für Begehungen / Progress |
 | `appointments.md` | Testfälle für Klettersessions / Termine |
-| `comments.md` | Testfälle für Kommentare |
 | `test-protocol-template.md` | Vorlage zum Eintragen der Testergebnisse |
 | `test-protocol-2026-10.md` | Vorbereitetes Protokoll für den Testlauf im Oktober 2026 (#180) |
 

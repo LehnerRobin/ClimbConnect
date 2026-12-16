@@ -470,3 +470,6 @@
   font-size: 0.88rem;
   color: var(--cc-soft);
 }
+
+/* Lade-Platzhalter im Logbuch (#507) */
+.logbook-skeleton { display: grid; gap: 16px; margin-top: 8px; }

@@ -29,6 +29,15 @@
     <!-- Logbuch und Profil teilen sich diese Komponente (#378): view kommt aus der Route -->
     @if (view === 'logbook') {
 
+      @if (logbookLoading) {
+        <!-- Lade-Platzhalter: Zahlen und Begehungen (#507) -->
+        <div class="logbook-skeleton" aria-busy="true">
+          <p class="sr-only" role="status">Logbuch wird geladen</p>
+          <app-skeleton variant="title" />
+          <app-skeleton variant="row" [count]="5" />
+        </div>
+      } @else {
+
       <!-- ================= Zahlen ================= -->
       <section class="stats" aria-label="Statistiken">
         <div class="stat">
@@ -199,6 +208,7 @@
         }
       </section>
 
+      }
     } @else {
 
       <!-- ================= Termine ================= -->

@@ -1,7 +1,7 @@
 # ER-Diagramm – ClimbConnect (v3)
 
 Datenbank: **SQLite** über EF Core (Code-First, Migrationen in `backend/ClimbConnect.API/Migrations`).
-Das Diagramm entspricht den Entity-Klassen in `backend/ClimbConnect.API/Models` (Stand: Oktober 2026).
+Das Diagramm entspricht den Entity-Klassen in `backend/ClimbConnect.API/Models` (Stand: Dezember 2026).
 
 ```mermaid
 erDiagram
@@ -158,6 +158,23 @@ erDiagram
         string Comment "nullable"
         datetime CreatedAtUtc
     }
+    CLIMBING_SESSION {
+        int Id PK
+        int UserId FK
+        int AppointmentId "Kopie, kein FK"
+        string Title
+        int AreaId "Kopie, kein FK"
+        string AreaName
+        datetime Date
+        string MeetingPoint "nullable"
+        string Description "nullable"
+        int ParticipantCount
+        string ParticipantNames
+        string AverageGrade "nullable, franz."
+        bool WasCreator
+        bool CheckedOut
+        datetime ArchivedAtUtc
+    }
 
     AREA ||--o{ SECTOR : "hat"
     SECTOR ||--o{ ROUTE : "hat"
@@ -182,6 +199,7 @@ erDiagram
     USER ||--o{ PINNWAND_POST : "schreibt"
     MODERATION_CASE ||--o{ CASE_POST : "enthält Kopien"
     CASE_POST ||--o{ POST_REPORT : "wurde gemeldet"
+    USER ||--o{ CLIMBING_SESSION : "hat vergangene"
 ```
 
 ## Erläuterungen
@@ -196,6 +214,7 @@ erDiagram
 | **Cascade Delete** | Wird ein Gebiet oder eine Route gelöscht, werden zugehöriges Feedback und Meldungen mitgelöscht. Mit einem Termin verschwinden seine Pinnwand-Beiträge. |
 | **Pinnwand (#264)** | `PinnwandPost`: kurze Beiträge von Teilnehmern eines Termins (kein Chat, das Frontend fragt per Polling nach). |
 | **Moderation (#264)** | Gemeldete Beiträge landen als **Fall** (`ModerationCase`, einer pro Termin) beim Admin. Fall, Beitrags-Kopien (`CasePost`) und Meldungen (`PostReport`) speichern Titel, Texte und Namen als **Kopie ohne Fremdschlüssel** – so überlebt der Fall das Löschen von Termin, Beitrag oder Konto. Nach 30 Tagen ohne neue Meldung wird ein Fall automatisch gelöscht. |
+| **Vergangene Sessions (#242)** | Wird ein Termin nach seinem Tag automatisch gelöscht, bekommt jeder Teilnehmer eine `ClimbingSession` – eine Kopie des letzten Stands (Titel, Gebiet, Teilnehmer, Ø-Grad). Termin und Gebiet stehen absichtlich nur als Wert drin, damit die Kopie auch das Löschen des Gebiets überlebt; sie verschwindet nur mit dem Konto. |
 | **Authentifizierung** | Eigene Benutzerverwaltung: Passwort wird gehasht (`PasswordHash`), Login liefert ein JWT. `Role` steuert Admin-Rechte. |
 | **Grade** | Wird intern in französischer Skala gespeichert und bei Bedarf über den `GradeConversionService` in UIAA/amerikanisch umgerechnet (`PreferredGradeScale`). |
 

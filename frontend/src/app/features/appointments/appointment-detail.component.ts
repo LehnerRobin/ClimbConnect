@@ -1,4 +1,6 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { pageTitle } from '../../title.strategy';
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -24,12 +26,14 @@ import { shareLink } from '../../shared/share-link';
   templateUrl: './appointment-detail.component.html',
   styleUrl: './appointment-detail.component.css'
 })
-export class AppointmentDetailComponent implements OnInit {
+export class AppointmentDetailComponent implements OnInit, OnChanges {
 
   private areasService = inject(AreasService);
   private authService  = inject(AuthService);
   private userService  = inject(UserService);
   private router       = inject(Router);
+  /** Tab-Titel mit dem Sessiontitel (#506). */
+  private titleService = inject(Title);
 
   /** Kommt über withComponentInputBinding direkt aus der URL. */
   @Input() id!: string;
@@ -51,6 +55,20 @@ export class AppointmentDetailComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  /**
+   * Die ID kommt per Input-Binding aus der Adresse. Wechselt man direkt zu einer anderen
+   * Session, ändert sich nur der Input – ngOnInit läuft nicht nochmal, also hier neu laden (#566).
+   */
+  ngOnChanges(changes: SimpleChanges): void {
+    const id = changes['id'];
+    if (id && !id.firstChange && id.currentValue !== id.previousValue) {
+      this.appointment = null;
+      this.area = null;
+      this.creatorName = null;
+      this.load();
+    }
   }
 
   load(): void {
@@ -75,6 +93,7 @@ export class AppointmentDetailComponent implements OnInit {
       next: (detail: AppointmentDetail) => {
         this.appointment = detail;
         this.loading = false;
+        this.titleService.setTitle(pageTitle(detail.title || 'Session'));
         this.loadArea(detail.areaId);
         this.loadCreatorName(detail);
       },

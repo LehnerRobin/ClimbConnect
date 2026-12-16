@@ -71,7 +71,7 @@ Nach dem ersten lokalen Start (`dotnet run`, Umgebung Development) sind diese Ac
 | User  | `user@climbconnect.at`  | `User1234!`  |
 
 Der **Admin** kann Gebiete, Sektoren und Routen anlegen, bearbeiten und löschen.  
-Der **User** kann Begehungen eintragen, Termine erstellen, Kommentare schreiben usw.
+Der **User** kann Begehungen eintragen, Sessions planen und beitreten, Feedback und Safety-Reports senden usw.
 
 > **Achtung:** Diese Passwörter sind öffentlich und gelten nur in Development und in den Tests.
 > In Docker und auf dem Oracle-Server (Umgebung Production) bekommt der Admin das Passwort aus
