@@ -715,3 +715,6 @@
   .area-number-lead.area-grade { top: 74px; right: 22px; font-size: 63px; } /* unter dem „heute“-Chip */
   .ticket-title { font-size: 34px; } /* Session-Titel passt am Handy ohne Umbruch mitten im Wort */
 }
+
+/* Knopf im leeren Startbild (#497) */
+.ticket-action { margin-top: 14px; align-self: flex-start; }

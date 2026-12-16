@@ -112,9 +112,9 @@ describe('AreasPageComponent – kompakte Liste (#495)', () => {
     expect(card(el).querySelector('.area-meta')!.textContent).not.toContain('Routen');
   });
 
-  it('zeigt „noch keine Routen“ für ein Gebiet ohne Routen', () => {
+  it('zeigt „Routen folgen“ für ein Gebiet ohne Routen (#495, #497)', () => {
     const el = render([{ id: 1, name: 'Neu', gradeGroups: [] } as Area]);
-    expect(card(el).querySelector('.area-meta')!.textContent!.trim()).toBe('noch keine Routen');
+    expect(card(el).querySelector('.area-meta')!.textContent!.trim()).toBe('Routen folgen');
   });
 
   it('zeigt ohne eigenes Foto die Berg-Fläche und kein Bild', () => {
