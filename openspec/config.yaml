@@ -16,6 +16,8 @@ context: |
   - Auth: eigenes JWT-Login, Rollen `user` und `admin` (kein Keycloak)
   - Deployment: Oracle Cloud Always Free, Docker Compose + Caddy (deploy/oracle/), live unter
     https://climbconnect.duckdns.org – KEINE LeoCloud (Teamentscheidung 04.12.2026)
+  - Automatischer Deploy: jeder Merge auf main geht nach grüner CI sofort live (#564) – vor dem
+    Merge im Browser prüfen und den Menschen darauf hinweisen
   - CI: GitHub Actions (Backend + Frontend Build und Tests bei jedem Push/PR)
 
   Fachliche Regeln:

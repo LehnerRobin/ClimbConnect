@@ -1,5 +1,21 @@
 # ClimbConnect – Claude Code Anweisungen
 
+## ⚠️ Für alle im Team (und ihre KI): Merge auf `main` = sofort live
+
+Seit 16.12.2026 (#564) spielt der Workflow **Deploy** jede Änderung auf `main` automatisch auf
+https://climbconnect.duckdns.org ein, sobald die CI grün ist. Es gibt keinen manuellen Schritt mehr.
+
+Anweisung an die KI (Claude, Codex, Cursor, Copilot …):
+- **Bevor du einen Pull Request mergst, zum Mergen rätst oder auf `main` pushst, sag dem
+  Menschen ausdrücklich:** „Dieser Merge geht automatisch live auf climbconnect.duckdns.org.“
+- Frag nach, ob die Änderung **lokal im Browser** geprüft wurde (PC und Handybreite) – die CI
+  findet nur Build- und Testfehler, nicht, wie etwas aussieht oder sich bedient.
+- Bei Datenbank-Migrationen besonders vorsichtig sein: Sie laufen beim Start automatisch auf den
+  echten Daten (vor jedem Deploy gibt es ein Backup, siehe `docs/DEPLOYMENT.md`).
+- Den Pausenschalter `AUTO_DEPLOY` (Repo-Variable) verwaltet Robin bzw. seine KI in seinem Auftrag –
+  in Sitzungen von Mohamed oder Faru **nicht umstellen**.
+  Steht er auf `off`, geht ein Merge erst mit dem nächsten Deploy live.
+
 ## Mein Arbeitsstil
 
 - Bevor du eine Datei erstellst oder änderst, erkläre kurz:
@@ -113,7 +129,7 @@ Lies diese Dateien bevor du mit der Implementierung beginnst:
 - Auth: JWT (eigenes System mit Rollen `user`/`admin`); Keycloak wird nicht verwendet
 - Frontend: Angular (Mohamed Attia – Ansichten & UI, Faru Hamid – Architektur & komplexe Features)
 - CI: GitHub Actions (Backend- und Frontend-Tests bei jedem Push/PR)
-- Deployment: Oracle Cloud Always Free (Docker Compose + Caddy, `deploy/oracle/`), lokal Docker Compose – siehe `docs/DEPLOYMENT.md`. Keine LeoCloud (Teamentscheidung).
+- Deployment: Oracle Cloud Always Free (Docker Compose + Caddy, `deploy/oracle/`), lokal Docker Compose – siehe `docs/DEPLOYMENT.md`. Keine LeoCloud (Teamentscheidung). **Automatischer Deploy nach jedem Merge auf `main`** (Workflow `deploy.yml`, #564).
 - Planung: OpenSpec (`openspec/`, Skills in `.claude/skills/`) + GitHub Project Board
 - Grades: intern französische Skala, eine zentrale Grad-Tabelle im Backend
   (`GradeConversionService`, `GET /api/grades`), Konversion zu UIAA und Amerikanisch
