@@ -1,4 +1,5 @@
-import { TestBed } from '@angular/core/testing';
+import { computed } from '@angular/core';
+import { TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
@@ -86,6 +87,23 @@ describe('FavoritesService', () => {
     http.expectOne(api).flush([]);
     expect(service.favoriteIds).toEqual([]);
   });
+
+  it('ändert beim Zeichnen keine Signale – kein NG0600 nach Login oder Benutzerwechsel (#581)', fakeAsync(() => {
+    // computed() verbietet Signal-Änderungen genauso wie ein Template beim Zeichnen
+    const herz = computed(() => service.isFavorite(1));
+    expect(() => herz()).not.toThrow();
+    http.expectOne(api).flush([1]);
+    flushMicrotasks();
+    expect(service.isFavorite(1)).toBeTrue();
+
+    token = 'token-b';
+    const herzB = computed(() => service.isFavorite(1));
+    expect(() => herzB()).not.toThrow();
+    expect(herzB()).toBeFalse(); // Favoriten von A nie bei B anzeigen
+    http.expectOne(api).flush([]);
+    flushMicrotasks();
+    expect(service.favoriteIds).toEqual([]);
+  }));
 
   it('übernimmt alte Browser-Favoriten einmalig ins Konto', () => {
     localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify([2, 4]));

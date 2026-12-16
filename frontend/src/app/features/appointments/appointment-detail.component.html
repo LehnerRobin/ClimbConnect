@@ -96,7 +96,7 @@
                 <dt class="cc-label">Erstellt von</dt>
                 <dd>
                   @if (creatorName) {
-                    <a class="cc-link" [routerLink]="['/users', appointment.createdByUserId]">{{ creatorName }}</a>
+                    <a [routerLink]="['/users', appointment.createdByUserId]">{{ creatorName }}</a>
                     @if (isCreator) { <span class="muted"> (du)</span> }
                   } @else {
                     <span class="muted">Unbekannt</span>
