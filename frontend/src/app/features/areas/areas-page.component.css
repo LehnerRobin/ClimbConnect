@@ -113,6 +113,14 @@
   color: var(--cc-ink);
 }
 
+/* Ort als normale kleine Zeile statt Eyebrow (#453) */
+.area-location {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cc-muted);
+}
+
 .area-name {
   margin: 0;
     font-weight: 700;

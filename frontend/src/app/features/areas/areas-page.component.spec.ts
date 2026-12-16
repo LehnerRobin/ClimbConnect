@@ -55,3 +55,27 @@ describe('AreasPageComponent – nächste 7 Tage (#239)', () => {
     expect(gradeGroupsLabel([{ group: '5', count: 3 }, { group: '6', count: 12 }])).toBe('5er: 3, 6er: 12');
   });
 });
+
+describe('AreasPageComponent – Design aufräumen (#455)', () => {
+  it('zeigt nur im Kopf eine Eyebrow, der Ort steht als normale Zeile auf der Karte', () => {
+    TestBed.configureTestingModule({
+      imports: [AreasPageComponent],
+      providers: [
+        provideRouter([]),
+        { provide: AreasService, useValue: { getAreas: () => of([{ id: 1, name: 'Sandwand', location: 'Steyr' }]) } },
+        { provide: UserService, useValue: { getPreferredScale: () => of('uiaa') } },
+        { provide: WeatherService, useValue: { getAllAreas: () => of([]) } },
+        { provide: FavoritesService, useValue: { ids: signal(new Set<number>()), isFavorite: () => false, toggle: () => {} } }
+      ]
+    });
+    const fixture = TestBed.createComponent(AreasPageComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+
+    // Spec design-system „Sparsame Eyebrows“: höchstens eine, und die steht im Kopfbereich
+    const eyebrows = el.querySelectorAll('.cc-eyebrow');
+    expect(eyebrows.length).toBe(1);
+    expect(eyebrows[0].closest('app-page-band')).not.toBeNull();
+    expect(el.querySelector('.area-location')?.textContent?.trim()).toBe('Steyr');
+  });
+});

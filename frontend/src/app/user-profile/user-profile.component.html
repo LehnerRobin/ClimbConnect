@@ -55,7 +55,6 @@
           <section class="cc-card chart-card" aria-labelledby="chart-title">
             <div class="cc-section-head">
               <div>
-                <p class="cc-eyebrow">Statistik</p>
                 <h2 id="chart-title" class="cc-h3 card-title">Grad-<em>Entwicklung</em></h2>
               </div>
               <div class="day-mode" role="group" aria-label="Wert pro Klettertag">
@@ -74,15 +73,13 @@
 
         @if (climbingDays.length === 0 && stats.totalAscents === 0) {
           <section class="cc-card chart-card chart-empty">
-            <p class="cc-eyebrow">Statistik</p>
             <h2 class="cc-h3 card-title">Grad-<em>Entwicklung</em></h2>
-            <p class="cc-hand empty-note">Trage deine ersten Begehungen ein um die Grad-Entwicklung zu sehen.</p>
+            <p class="cc-small empty-note">Trage deine ersten Begehungen ein um die Grad-Entwicklung zu sehen.</p>
           </section>
         }
 
         @if (areaVisits.length > 0) {
           <section class="cc-card visits-card" aria-labelledby="visits-title">
-            <p class="cc-eyebrow">Unterwegs</p>
             <h2 id="visits-title" class="cc-h3 card-title">Meine Gebiete</h2>
             <!-- Besuche pro Gebiet (ein Besuch = ein Tag mit mindestens einem Eintrag) -->
             <ul class="area-visits">
@@ -107,7 +104,6 @@
         <div class="duo">
           @if (gradePyramid.length > 0) {
             <section class="cc-card pyramid-card" aria-labelledby="pyramid-title">
-              <p class="cc-eyebrow">Statistik</p>
               <h2 id="pyramid-title" class="cc-h3 card-title">Grad-<em>Pyramide</em></h2>
               <p class="cc-small chart-hint">Gekletterte Routen pro Grad, jede Route einmal mit ihrer besten Begehung.</p>
               <app-grade-pyramid [rows]="gradePyramid" [split]="styleSplit" />
@@ -116,7 +112,6 @@
 
           @if (projectRoutes.length > 0) {
             <section class="cc-card projects-card" aria-labelledby="projects-title">
-              <p class="cc-eyebrow">Noch offen</p>
               <h2 id="projects-title" class="cc-h3 card-title">Meine <em>Projekte</em></h2>
               <ul class="project-list">
                 @for (p of projectRoutes; track p.routeId) {
@@ -142,7 +137,6 @@
       <section class="block" aria-labelledby="progress-title">
         <div class="cc-section-head cc-section-head-ruled">
           <div>
-            <p class="cc-eyebrow">Fortschritt</p>
             <h2 id="progress-title" class="cc-h2">Meine <em>Begehungen</em></h2>
             <p class="cc-small">Hier kannst du deine eingetragenen Begehungen bearbeiten oder löschen.</p>
           </div>
@@ -211,7 +205,6 @@
       <section class="block" aria-labelledby="appointments-title">
         <div class="cc-section-head">
           <div>
-            <p class="cc-eyebrow">Sessions</p>
             <h2 id="appointments-title" class="cc-h2">Meine <em>Termine</em></h2>
             <p class="cc-small">Hier siehst du alle Klettersessions, die du erstellt hast oder denen du beigetreten bist.</p>
           </div>
@@ -336,7 +329,6 @@
       <section class="block" aria-labelledby="settings-title">
         <div class="cc-section-head">
           <div>
-            <p class="cc-eyebrow">Einstellungen</p>
             <h2 id="settings-title" class="cc-h2">Konto &amp; <em>Profil</em></h2>
           </div>
         </div>

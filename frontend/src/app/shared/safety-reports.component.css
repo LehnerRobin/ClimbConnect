@@ -99,6 +99,13 @@ a.report-target { color: inherit; text-decoration: underline; }
   gap: 12px;
 }
 
+/* Zwischenzeile statt Eyebrow (#453) */
+.pending-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
 @media (max-width: 900px) {
   .reports-title { font-size: 28px; }
 }

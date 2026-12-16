@@ -83,7 +83,6 @@
         <section class="map-section" aria-labelledby="map-title">
           <app-weather-map [areas]="displayedAreas" [favoriteIds]="favoriteIds()">
             <div mapTitle>
-              <p class="cc-eyebrow">Karte</p>
               <h2 id="map-title" class="cc-h2">Wo es <em>trocken</em> ist</h2>
             </div>
           </app-weather-map>
@@ -96,7 +95,6 @@
       <section class="list-section" aria-labelledby="list-title">
         <div class="cc-section-head cc-section-head-ruled">
           <div>
-            <p class="cc-eyebrow">Übersicht</p>
             <h2 id="list-title" class="cc-h2">
               @if (showOnlyFavorites) {
                 Meine <em>Favoriten</em>
@@ -158,7 +156,7 @@
                   <span class="favorite-label">{{ favoritesService.isFavorite(area.id) ? 'Favorit' : 'Merken' }}</span>
                 </button>
 
-                <p class="cc-eyebrow">{{ area.location || 'Kein Standort angegeben' }}</p>
+                <p class="area-location">{{ area.location || 'Kein Standort angegeben' }}</p>
                 <h3 class="area-name">
                   <a [routerLink]="['/areas', area.id]">{{ area.name }}</a>
                 </h3>

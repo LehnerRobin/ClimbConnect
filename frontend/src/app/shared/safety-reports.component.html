@@ -1,7 +1,6 @@
 <section class="cc-card cc-stack reports-card" aria-labelledby="reports-title">
   <div class="cc-section-head">
     <div>
-      <p class="cc-eyebrow">Sicherheit</p>
       <h2 id="reports-title" class="cc-h3 reports-title">Sicherheits<em>meldungen</em></h2>
     </div>
     @if (isLoggedIn) {
@@ -83,7 +82,7 @@
 
   @if (pending.length > 0) {
     <div class="pending">
-      <p class="cc-eyebrow">Deine Meldungen</p>
+      <p class="pending-title">Deine Meldungen</p>
       @for (report of pending; track report.id) {
         <article class="report-item report-pending">
           <span class="report-severity-badge">Wird geprüft</span>
