@@ -24,10 +24,6 @@
   gap: 16px;
 }
 
-.preview-note {
-  align-self: flex-start;
-  font-size: 15px;
-}
 
 .preview-ticket { transform: rotate(2deg); }
 

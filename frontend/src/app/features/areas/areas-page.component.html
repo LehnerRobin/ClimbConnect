@@ -26,7 +26,8 @@
             placeholder="Nach Gebiet, Ort oder Beschreibung suchen...">
         </label>
 
-        <button type="submit" class="cc-btn">Suchen</button>
+        <!-- Am Handy ausgeblendet: die Suche läuft beim Tippen ohnehin (Enter geht weiter) -->
+        <button type="submit" class="cc-btn search-submit">Suchen</button>
 
         @if (searchTerm) {
           <button type="button" class="cc-btn-glass" (click)="clearSearch()">Zurücksetzen</button>
@@ -39,7 +40,7 @@
           [attr.aria-pressed]="showOnlyFavorites"
           (click)="showOnlyFavorites = !showOnlyFavorites">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-10-9.3C.5 7.8 2.3 4.5 5.8 4c2-.3 4 .6 6.2 3 2.2-2.4 4.2-3.3 6.2-3 3.5.5 5.3 3.8 3.8 7.2-2.5 4.7-10 9.3-10 9.3Z" [attr.fill]="showOnlyFavorites ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-          {{ showOnlyFavorites ? 'Alle anzeigen' : 'Favoriten' }}
+          <span class="favorite-label">{{ showOnlyFavorites ? 'Alle anzeigen' : 'Favoriten' }}</span>
         </button>
       </form>
     </div>
@@ -82,7 +83,6 @@
         <section class="map-section" aria-labelledby="map-title">
           <app-weather-map [areas]="displayedAreas" [favoriteIds]="favoriteIds()">
             <div mapTitle>
-              <p class="cc-eyebrow">Karte</p>
               <h2 id="map-title" class="cc-h2">Wo es <em>trocken</em> ist</h2>
             </div>
           </app-weather-map>
@@ -95,7 +95,6 @@
       <section class="list-section" aria-labelledby="list-title">
         <div class="cc-section-head cc-section-head-ruled">
           <div>
-            <p class="cc-eyebrow">Übersicht</p>
             <h2 id="list-title" class="cc-h2">
               @if (showOnlyFavorites) {
                 Meine <em>Favoriten</em>
@@ -157,7 +156,7 @@
                   <span class="favorite-label">{{ favoritesService.isFavorite(area.id) ? 'Favorit' : 'Merken' }}</span>
                 </button>
 
-                <p class="cc-eyebrow">{{ area.location || 'Kein Standort angegeben' }}</p>
+                <p class="area-location">{{ area.location || 'Kein Standort angegeben' }}</p>
                 <h3 class="area-name">
                   <a [routerLink]="['/areas', area.id]">{{ area.name }}</a>
                 </h3>

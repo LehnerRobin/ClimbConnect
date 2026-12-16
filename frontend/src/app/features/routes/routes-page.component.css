@@ -122,3 +122,8 @@
   .result-row { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
   .result-meta { display: none; }
 }
+
+/* Kopfbereich am Handy (#453): Der Umschalter „Gebiete | Routen suchen“ zeigt schon, wo man ist – Eyebrow wäre doppelt */
+@media (max-width: 900px) {
+  .band-content > .cc-eyebrow { display: none; }
+}

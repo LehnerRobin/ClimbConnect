@@ -83,7 +83,6 @@
         <section class="explorer-section" aria-labelledby="explorer-title">
           <div class="cc-section-head">
             <div>
-              <p class="cc-eyebrow">Interaktiv</p>
               <h2 id="explorer-title" class="cc-h2">Gebiet <em>erkunden</em></h2>
             </div>
           </div>
@@ -100,7 +99,6 @@
         <section class="cc-col-main routes-section" id="sektoren" aria-labelledby="routes-title">
           <div class="cc-section-head">
             <div>
-              <p class="cc-eyebrow">Routenübersicht</p>
               <h2 id="routes-title" class="cc-h2">Sektoren &amp; <em>Routen</em></h2>
             </div>
             <span class="cc-chip">{{ sectors.length }} Sektoren</span>
@@ -209,7 +207,6 @@
           @if (infoRows(area); as rows) {
             @if (rows.length) {
               <section class="cc-card area-infos" aria-labelledby="infos-title">
-                <p class="cc-eyebrow">Gut zu wissen</p>
                 <h2 id="infos-title" class="cc-h3">Gebiets<em>infos</em></h2>
                 <dl>
                   @for (row of rows; track row.label) {
@@ -231,7 +228,6 @@
           <section class="cc-stack" aria-labelledby="sessions-title">
             <div class="cc-section-head">
               <div>
-                <p class="cc-eyebrow">Sessions</p>
                 <h2 id="sessions-title" class="cc-h2 side-title">Kommende <em>Termine</em></h2>
               </div>
             </div>
@@ -371,7 +367,6 @@
 
           <!-- Öffentliche Kommentare gibt es nicht mehr (#244) – Hinweise gehen als Feedback ans Team -->
           <section class="cc-card feedback-hint" aria-labelledby="feedback-title">
-            <p class="cc-eyebrow">Hinweis zum Gebiet?</p>
             <h2 id="feedback-title" class="cc-h3">Sag's dem Team</h2>
             <p class="cc-small">
               Neue Haken, geänderter Zustieg, falsche Angaben? Dein Feedback geht direkt an uns

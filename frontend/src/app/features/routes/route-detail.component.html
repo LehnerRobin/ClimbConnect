@@ -45,7 +45,7 @@
         </div>
 
         <div class="big-grade" [attr.aria-label]="'Grad ' + route.grade">
-          <span class="cc-hand big-grade-note" aria-hidden="true">Grad</span>
+          <span class="big-grade-note" aria-hidden="true">Grad</span>
           <span class="big-grade-value" aria-hidden="true">{{ route.grade }}</span>
         </div>
       </div>
@@ -61,7 +61,6 @@
           <section class="cc-card cc-stack card topo-card" aria-labelledby="topo-title">
             <div class="topo-head">
               <div>
-                <p class="cc-eyebrow">Topo · {{ route.sectorName }}</p>
                 <h2 id="topo-title" class="cc-h3 card-title">Wo die Route verläuft</h2>
               </div>
               <button type="button" class="cc-btn-outline cc-btn-sm" (click)="toggleWholeSector()"
@@ -81,7 +80,6 @@
         @if (gradeVotes.length > 0) {
           <section class="cc-card cc-stack card" aria-labelledby="votes-title">
             <div>
-              <p class="cc-eyebrow">Gefühlter Grad</p>
               <h2 id="votes-title" class="cc-h3 card-title">Was die <em>Community</em> sagt</h2>
             </div>
             <app-grade-votes [distribution]="gradeVotes" [officialGrade]="route.grade" [communityGrade]="communityGrade" />
@@ -93,7 +91,6 @@
         <!-- Öffentliche Kommentare gibt es nicht mehr (#244) – Hinweise gehen als Feedback ans Team -->
         <section class="cc-card cc-stack card" aria-labelledby="feedback-title">
           <div>
-            <p class="cc-eyebrow">Hinweis zur Route?</p>
             <h2 id="feedback-title" class="cc-h3 card-title">Sag's dem Team</h2>
           </div>
           <p class="cc-small">
