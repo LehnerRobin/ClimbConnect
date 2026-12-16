@@ -5,6 +5,14 @@
       <p class="cc-eyebrow">ClimbConnect · Sessions</p>
       <h1 class="cc-h1">Alle <em>Termine</em></h1>
       <p class="cc-lead">Finde Tage mit Sessions zum Mitmachen – je dunkler der Tag, desto mehr Sessions – und plane deinen Ausflug danach.</p>
+      <!-- Direkt planen statt Umweg über die Gebietsliste; gewählter Kalendertag wird übernommen (#504) -->
+      <div class="plan-action">
+        @if (isLoggedIn) {
+          <a class="cc-btn plan-btn" routerLink="/appointments/new" [queryParams]="planQueryParams">+ Session planen</a>
+        } @else {
+          <a class="cc-btn-glass plan-btn" routerLink="/login">Anmelden, um eine Session zu planen</a>
+        }
+      </div>
     </div>
   </app-page-band>
 
@@ -58,7 +66,11 @@
             <p class="cc-small">
               {{ selectedKey ? 'An diesem Tag gibt es keine Termine.' : 'In diesem Monat gibt es keine Termine.' }}
             </p>
-            <a routerLink="/areas" class="cc-btn cc-btn-sm">Gebiet wählen und Session planen</a>
+            @if (isLoggedIn) {
+              <a routerLink="/appointments/new" [queryParams]="planQueryParams" class="cc-btn cc-btn-sm">+ Session planen</a>
+            } @else {
+              <a routerLink="/login" class="cc-btn cc-btn-sm">Anmelden, um eine Session zu planen</a>
+            }
           </div>
         } @else {
           <div class="day-groups">
