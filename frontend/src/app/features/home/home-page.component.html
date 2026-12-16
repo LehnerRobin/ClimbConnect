@@ -1,17 +1,18 @@
 <section class="home-page">
 
-  <!-- ===================== HERO: Foto + Abendlicht + Session-Ticket ===================== -->
+  <!-- ===================== HERO: Tiefblick von der Kampermauer + Session-Ticket ===================== -->
   <section class="hero" aria-labelledby="home-title">
-    <img class="hero-photo" src="/assets/home/hero-kletterinnen.jpg" alt="Zwei Kletterinnen nebeneinander in einer steilen Kalkwand">
-    <app-evening-light class="hero-light"></app-evening-light>
+    <img class="hero-photo"
+         src="/assets/fels/tiefblick-2400.jpg"
+         srcset="/assets/fels/tiefblick-1400.jpg 1400w, /assets/fels/tiefblick-2400.jpg 2400w, /assets/fels/tiefblick-3900.jpg 3900w"
+         sizes="max(116vw, 208vh)"
+         width="3900" height="2587" fetchpriority="high"
+         alt="Blick aus der Kampermauer ins Tal, dahinter die verschneiten Haller Mauern">
     <div class="hero-shade hero-shade-side" aria-hidden="true"></div>
     <div class="hero-shade hero-shade-vertical" aria-hidden="true"></div>
-    <div class="hero-shade hero-shade-vignette" aria-hidden="true"></div>
 
     <div class="hero-inner">
       <div class="hero-text">
-        <p class="hero-eyebrow fade-in"><span aria-hidden="true"></span>ClimbConnect präsentiert</p>
-
         <h1 id="home-title" class="hero-title">
           @if (username) {
             <span class="line-mask"><span class="line">Willkommen</span></span>
@@ -37,26 +38,6 @@
       </div>
 
       <article class="session" aria-labelledby="session-title">
-        <!-- Gezeichnete Route, die vom Ticket nach oben führt -->
-        <svg class="route" viewBox="0 0 220 300" aria-hidden="true">
-          <defs>
-            <mask id="home-route-mask" maskUnits="userSpaceOnUse" x="-20" y="-20" width="260" height="340">
-              <path class="route-draw" d="M40 300 L58 252 L46 204 L76 156 L68 110 L104 66 L150 22" pathLength="1"
-                    fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-            </mask>
-          </defs>
-          <path d="M40 300 L58 252 L46 204 L76 156 L68 110 L104 66 L150 22" mask="url(#home-route-mask)"
-                fill="none" stroke="#0F0E0C" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M40 300 L58 252 L46 204 L76 156 L68 110 L104 66 L150 22" mask="url(#home-route-mask)" class="route-line"
-                fill="none" stroke-width="2.8" stroke-dasharray="1 7" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle class="route-bolt" cx="58" cy="252" r="4.5" style="animation-delay: 1.5s"/>
-          <circle class="route-bolt" cx="46" cy="204" r="4.5" style="animation-delay: 1.82s"/>
-          <circle class="route-bolt" cx="76" cy="156" r="4.5" style="animation-delay: 2.14s"/>
-          <circle class="route-bolt" cx="68" cy="110" r="4.5" style="animation-delay: 2.46s"/>
-          <circle class="route-bolt" cx="104" cy="66" r="4.5" style="animation-delay: 2.78s"/>
-          <circle class="route-anchor" cx="150" cy="22" r="9" style="animation-delay: 3.4s"/>
-        </svg>
-
         <div class="ticket fade-in delay-3">
           <div class="ticket-main">
             <div class="ticket-head">
@@ -103,23 +84,9 @@
         </div>
       </article>
     </div>
-
-    <!-- Laufband mit den Gebietsnamen -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        @for (item of marqueeItems; track $index) {
-          <span>{{ item }}</span><span class="marquee-star">✦</span>
-        }
-      </div>
-    </div>
-
-    <!-- Papier-Riss als Übergang zum hellen Teil -->
-    <svg class="tear" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 64 L0 30 L28 18 L58 34 L77 16 L121 31 L142 25 L178 15 L212 20 L231 16 L262 27 L282 21 L302 31 L333 15 L377 32 L398 21 L436 34 L472 15 L508 32 L538 15 L563 15 L598 18 L625 27 L647 31 L668 32 L695 31 L739 35 L762 17 L798 32 L836 20 L865 17 L900 36 L920 32 L939 33 L963 29 L1002 31 L1033 38 L1061 28 L1097 28 L1126 23 L1151 39 L1174 36 L1216 21 L1236 32 L1263 30 L1296 24 L1337 28 L1364 33 L1384 17 L1418 27 L1440 38 L1440 64 Z"/>
-    </svg>
   </section>
 
-  <!-- ===================== HELLER TEIL (Magazin) ===================== -->
+  <!-- ===================== HELLER TEIL (Kalkfels) ===================== -->
   <div class="paper">
     <div class="paper-inner">
 
@@ -134,23 +101,6 @@
       @if (isAuthenticated()) {
         <app-home-dashboard [areas]="popularAreas" />
       }
-
-      <!-- Zahlen -->
-      <section class="stats" aria-label="Kurzstatistiken">
-        <p class="stats-intro">Die Community<br>in Zahlen</p>
-        <div class="stat">
-          <span class="stat-value">{{ areaCount }}</span>
-          <span class="stat-label">Gebiete</span>
-        </div>
-        <div class="stat stat-highlight">
-          <span class="stat-value">{{ routeCount }}</span>
-          <span class="stat-label">Routen</span>
-        </div>
-        <div class="stat">
-          <span class="stat-value">{{ userCount }}</span>
-          <span class="stat-label">User</span>
-        </div>
-      </section>
 
       <!-- Karte mit Wetter (#390) – wird erst geladen, wenn man hinscrollt -->
       @defer (on viewport) {
@@ -178,9 +128,9 @@
           @if (leadArea; as area) {
             <article class="lead-area">
               <a class="area-photo area-photo-lead" [routerLink]="['/areas', area.id]" tabindex="-1" aria-hidden="true">
-                <img [src]="areaImage(area)" alt="" (error)="showAreaFallbackPhoto($event, area.id)">
+                <img [src]="areaImage(area)" alt="" (error)="showAreaFallbackPhoto($event)">
                 <!-- Ø-Grad statt Nummer (#360) -->
-                <span class="area-number area-number-lead area-grade">@if (area.averageGrade) { <small>Ø</small>{{ area.averageGrade }} } @else { <small>noch keine Routen</small> }</span>
+                <span class="area-number area-number-lead area-grade">@if (area.averageGrade) { <small>Ø</small>{{ area.averageGrade }} } @else { <small>{{ hasAreaPhoto(area) ? 'noch keine Routen' : 'Foto folgt' }}</small> }</span>
                 @if (area.nowVisitors) {
                   <span class="glass-chip">{{ area.nowVisitors }} jetzt dort</span>
                 } @else {
@@ -208,8 +158,8 @@
               @for (area of otherAreas; track area.id; let i = $index) {
                 <article class="pair-area" [class.pair-area-offset]="i % 2 === 1">
                   <a class="area-photo" [routerLink]="['/areas', area.id]" tabindex="-1" aria-hidden="true">
-                    <img [src]="areaImage(area)" alt="" (error)="showAreaFallbackPhoto($event, area.id)">
-                    <span class="area-number area-grade">@if (area.averageGrade) { <small>Ø</small>{{ area.averageGrade }} } @else { <small>noch keine Routen</small> }</span>
+                    <img [src]="areaImage(area)" alt="" (error)="showAreaFallbackPhoto($event)">
+                    <span class="area-number area-grade">@if (area.averageGrade) { <small>Ø</small>{{ area.averageGrade }} } @else { <small>{{ hasAreaPhoto(area) ? 'noch keine Routen' : 'Foto folgt' }}</small> }</span>
                     @if (area.nowVisitors) {
                   <span class="glass-chip">{{ area.nowVisitors }} jetzt dort</span>
                 } @else {
@@ -244,7 +194,10 @@
         } @else if (loading && upcomingAppointments.length === 0) {
           <div class="message-box">Termine werden geladen...</div>
         } @else if (upcomingAppointments.length === 0) {
-          <div class="message-box">Aktuell sind keine kommenden Sessions geplant.</div>
+          <div class="message-box sessions-empty">
+            Aktuell sind keine kommenden Sessions geplant.
+            <a routerLink="/areas" class="hero-btn hero-btn-primary">Session planen</a>
+          </div>
         } @else {
           <ol class="session-list">
             @for (appointment of upcomingAppointments; track appointment.id) {

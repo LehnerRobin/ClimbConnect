@@ -6,10 +6,11 @@ import { MenuComponent } from './menu/menu.component';
 import { ToastComponent } from './toast/toast.component';
 import { FeedbackDialogComponent } from './shared/feedback-dialog.component';
 import { LightboxComponent } from './shared/lightbox';
+import { SeilComponent } from './shared/seil.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, MenuComponent, ToastComponent, FeedbackDialogComponent, LightboxComponent, OfflineBannerComponent],
+  imports: [RouterOutlet, RouterLink, MenuComponent, ToastComponent, FeedbackDialogComponent, LightboxComponent, OfflineBannerComponent, SeilComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

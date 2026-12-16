@@ -1,8 +1,9 @@
 :host {
+  position: relative; /* Bezug für <app-seil> */
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--cc-paper);
+  background: var(--fels-grund);
 }
 
 /* Das Menü liegt absolut über dem Foto-Kopfbereich jeder Seite */
@@ -14,6 +15,8 @@
 
 /* ---- Abspann: großer Schriftzug auf dunklem Grund ---- */
 .app-footer {
+  position: relative;
+  z-index: 6; /* über dem Seil – das Männchen steht auf der Oberkante */
   margin-top: auto;
   background: var(--cc-ink);
   color: #9A9387;
@@ -75,6 +78,8 @@
 .app-footer-cols a:hover { color: var(--cc-cream); text-decoration: underline; text-underline-offset: 4px; }
 
 .app-footer-note p { margin: 0; line-height: 1.5; }
+
+.app-footer-meta a { color: inherit; }
 
 /* Platzhalter für später */
 .soon { opacity: 0.55; }

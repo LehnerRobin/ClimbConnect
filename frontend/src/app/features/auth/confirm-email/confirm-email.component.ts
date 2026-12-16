@@ -15,7 +15,7 @@ import { ResendConfirmationComponent } from '../resend-confirmation.component';
   imports: [RouterLink, PageBandComponent, ResendConfirmationComponent],
   template: `
     <section class="auth-page">
-      <app-page-band image="/assets/home/hero-kletterinnen.jpg" position="40% center" size="tall">
+      <app-page-band image="/assets/fels/kampermauer-wand.jpg" position="60% top" size="tall">
         <div class="auth-layout">
           <div class="auth-intro">
             <p class="cc-eyebrow">ClimbConnect</p>

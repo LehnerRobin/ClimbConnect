@@ -1,6 +1,6 @@
 <section class="areas-page">
 
-  <app-page-band image="/assets/home/gebiet-grat.jpg" position="66% center">
+  <app-page-band image="/assets/fels/traunsee.jpg" position="30% 42%">
     <div class="band-content">
       <app-explore-switch active="areas" />
       <p class="cc-eyebrow">ClimbConnect · Gebiete</p>
@@ -132,7 +132,7 @@
               <article class="area-card">
                 <a class="area-media" [routerLink]="['/areas', area.id]" tabindex="-1" aria-hidden="true">
                   @if (showPhoto(area)) {
-                    <img [src]="area.imageUrl" alt="" loading="lazy" (error)="photoFailed(area.id)">
+                    <img [src]="areaImage(area)" alt="" loading="lazy" (error)="photoFailed(area.id)">
                   } @else {
                     <!-- Kein eigenes Foto: ruhige Fläche mit Berg statt wiederholter Ersatzfotos (#495) -->
                     <span class="area-placeholder" [class]="'area-placeholder ph-' + (area.id % 4)">

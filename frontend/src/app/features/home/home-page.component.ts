@@ -1,13 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { catchError, forkJoin, of, switchMap } from 'rxjs';
+import { catchError, of, switchMap } from 'rxjs';
 import { Area, Appointment, AreasService } from '../../../services/areas.service';
 import { AuthService } from '../../../services/auth.service';
 import { UserService } from '../../../services/user.service';
-import { EveningLightComponent } from './evening-light.component';
 import { HomeCommunityComponent } from './home-community.component';
-import { areaImage, showAreaFallbackPhoto } from '../../shared/design-utils';
+import { areaImage, hasAreaPhoto, showAreaFallbackPhoto } from '../../shared/design-utils';
 import { DudesComponent } from '../../shared/dudes.component';
 import { HomeDashboardComponent } from './home-dashboard.component';
 import { popularAreas } from './popular-areas';
@@ -22,7 +21,7 @@ interface HomeAppointment extends Appointment {
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, EveningLightComponent, HomeCommunityComponent, DudesComponent, HomeDashboardComponent, HomeMapComponent],
+  imports: [CommonModule, RouterLink, HomeCommunityComponent, DudesComponent, HomeDashboardComponent, HomeMapComponent],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.css'
 })
@@ -37,10 +36,6 @@ export class HomePageComponent implements OnInit {
   popularAreas: Area[] = [];
   upcomingAppointments: HomeAppointment[] = [];
 
-  areaCount = 0;
-  routeCount = 0;
-  userCount = 0;
-
   loading = true;
   errorMessage = '';
   appointmentsErrorMessage = '';
@@ -49,6 +44,7 @@ export class HomePageComponent implements OnInit {
 
   /** Gemeinsame Bild-Helfer aus design-utils, damit das Template sie aufrufen kann. */
   readonly areaImage = areaImage;
+  readonly hasAreaPhoto = hasAreaPhoto;
   readonly showAreaFallbackPhoto = showAreaFallbackPhoto;
 
   ngOnInit(): void {
@@ -70,16 +66,6 @@ export class HomePageComponent implements OnInit {
     return this.featuredAreas.slice(1);
   }
 
-  /**
-   * Einträge für das Laufband unter dem Hero. Die Liste wird verdoppelt,
-   * damit die CSS-Animation nahtlos von vorne beginnen kann.
-   */
-  get marqueeItems(): string[] {
-    const names = this.featuredAreas.map(area => area.name);
-    const items = [...names, 'Gemeinsam am Fels'];
-    return [...items, ...items, ...items, ...items];
-  }
-
   /** True, wenn die nächste Session in diesem Gebiet stattfindet. */
   isNextSessionArea(area: Area): boolean {
     return !!this.nextAppointment && this.nextAppointment.areaId === area.id;
@@ -94,25 +80,14 @@ export class HomePageComponent implements OnInit {
     this.errorMessage = '';
     this.appointmentsErrorMessage = '';
 
-    forkJoin({
-      // Ø-Grad in der Skala des Users (#360)
-      areas: this.userService.getPreferredScale().pipe(
-        switchMap(scale => this.areasService.getAreas(undefined, 'easy', scale)),
-        catchError(() => {
-          this.errorMessage = 'Gebiete konnten nicht geladen werden.';
-          return of([] as Area[]);
-        })
-      ),
-      routeCount: this.areasService.getRouteCount().pipe(
-        catchError(() => of(0))
-      ),
-      users: this.userService.getUsers().pipe(
-        catchError(() => of([]))
-      )
-    }).subscribe(({ areas, routeCount, users }) => {
-      this.areaCount = areas.length;
-      this.routeCount = routeCount;
-      this.userCount = users.length;
+    // Ø-Grad in der Skala des Users (#360)
+    this.userService.getPreferredScale().pipe(
+      switchMap(scale => this.areasService.getAreas(undefined, 'easy', scale)),
+      catchError(() => {
+        this.errorMessage = 'Gebiete konnten nicht geladen werden.';
+        return of([] as Area[]);
+      })
+    ).subscribe(areas => {
       this.popularAreas = this.sortByPopularity(areas);
       // „Beliebte Klettergebiete“: Dörnbach vorerst zuerst, dann nach Aktivität (popular-areas.ts)
       this.featuredAreas = popularAreas(areas, 3);

@@ -7,6 +7,7 @@ import { Area, AreaSort, AreasService } from '../../../services/areas.service';
 import { UserService } from '../../../services/user.service';
 import { FavoritesService } from '../../../services/favorites.service';
 import { PageBandComponent } from '../../shared/page-band.component';
+import { areaImage, hasAreaPhoto } from '../../shared/design-utils';
 import { gradeGroupsLabel } from '../../shared/grade-groups';
 import { ActivatedRoute, Router } from '@angular/router';
 import { WeatherMapComponent } from './weather-map.component';
@@ -30,6 +31,8 @@ export class AreasPageComponent implements OnInit {
   /** Ansicht (#380): Liste oder Karte – steht in der URL (?ansicht=karte), damit Zurück/Teilen klappt. */
   view: 'list' | 'map' = 'list';
   /** Gemeinsame Bild-Helfer aus design-utils, damit das Template sie aufrufen kann. */
+  /** Eigenes oder über den Namen passendes Gebietsfoto (Fels-Look, design-utils). */
+  readonly areaImage = areaImage;
 
   showOnlyFavorites = false;
 
@@ -158,7 +161,9 @@ export class AreasPageComponent implements OnInit {
 
   /** Eigenes Foto zeigen? Nur wenn es eins gibt und es nicht schon fehlgeschlagen ist (#495). */
   showPhoto(area: Area): boolean {
-    return !!area.imageUrl && !this.failedPhotos().has(area.id);
+    // Hochgeladenes Foto oder das mitgelieferte Foto genau dieses Gebiets (Fels-Look) –
+    // sonst bleibt die ruhige Fläche mit Berg-Symbol (#495)
+    return hasAreaPhoto(area) && !this.failedPhotos().has(area.id);
   }
 
   /** Foto lädt nicht (Fehler-Event des Bildes) → für dieses Gebiet die Berg-Fläche zeigen. */
