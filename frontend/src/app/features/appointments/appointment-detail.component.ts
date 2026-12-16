@@ -11,7 +11,7 @@ import { UserService } from '../../../services/user.service';
 import { PinnwandComponent } from '../pinnwand/pinnwand.component';
 import { PageBandComponent } from '../../shared/page-band.component';
 import { DudesComponent, dudesLabel, isFullyBooked } from '../../shared/dudes.component';
-import { areaFallbackPhoto, gradeClass } from '../../shared/design-utils';
+import { AREA_PLACEHOLDER_PHOTO, areaImage, gradeClass } from '../../shared/design-utils';
 import { buildIcs, downloadIcs } from '../../shared/calendar-ics';
 import { shareLink } from '../../shared/share-link';
 
@@ -223,8 +223,7 @@ export class AppointmentDetailComponent implements OnInit, OnChanges {
   }
 
   get bandImage(): string {
-    if (this.area?.imageUrl) return this.area.imageUrl;
-    return areaFallbackPhoto(this.appointment?.areaId ?? 0);
+    return this.area ? areaImage(this.area) : AREA_PLACEHOLDER_PHOTO;
   }
 
   // ── Aktionen ──────────────────────────────────────────────────────────────

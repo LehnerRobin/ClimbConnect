@@ -30,7 +30,7 @@ import { WeatherMapComponent } from '../areas/weather-map.component';
     </section>
   `,
   styles: [`
-    .home-map { display: grid; gap: 14px; padding: 112px 0 0; }
+    .home-map { display: grid; gap: 14px; padding: 72px 0 0; }
     .eyebrow {
       margin: 0 0 14px; font-size: 12px; font-weight: 800; letter-spacing: 0.28em;
       text-transform: uppercase; color: var(--home-rust, #A8431B);

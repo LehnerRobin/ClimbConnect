@@ -110,7 +110,7 @@
           <app-area-explorer [imageUrl]="areaImage(area)" [areaName]="area.name" [sectors]="sectors"
                              [grades]="grades" [scale]="gradeScale" [canEdit]="isAdmin"
                              (needRoutes)="ensureRoutes($any($event))"
-                             (imageError)="showAreaFallbackPhoto($event, area.id)" />
+                             (imageError)="showAreaFallbackPhoto($event)" />
         </section>
       }
 

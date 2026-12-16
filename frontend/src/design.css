@@ -212,7 +212,7 @@
 .cc-btn { background: var(--cc-accent); color: var(--cc-ink); }
 .cc-btn-dark { background: var(--cc-text); color: var(--cc-paper); }
 .cc-btn-dark:hover:not(:disabled) { background: var(--cc-rust); color: #FFFFFF; }
-.cc-btn-outline { background: transparent; border: 1.5px solid var(--cc-text); color: var(--cc-text); }
+.cc-btn-outline { background: rgba(255, 253, 248, 0.6); border: 1.5px solid var(--cc-text); color: var(--cc-text); }
 .cc-btn-outline:hover:not(:disabled) { background: var(--cc-text); color: var(--cc-paper); }
 .cc-btn-danger { background: #F4DCD2; color: #8A3417; }
 .cc-btn-danger:hover:not(:disabled) { background: #ECC8B9; }

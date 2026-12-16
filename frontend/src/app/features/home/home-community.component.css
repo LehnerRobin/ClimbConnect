@@ -12,9 +12,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 64px;
-  margin-top: 128px;
-  padding: 96px 0 128px;
-  border-top: 2px solid var(--home-text);
+  padding: 110px 0 128px;
 }
 
 .community-text {
@@ -118,11 +116,16 @@
 .step strong { font-size: 1.05rem; }
 .step span:last-child { color: var(--ink-500, #756C53); font-size: 0.92rem; }
 
+@media (max-width: 900px) {
+  .community-text, .steps { flex-basis: 100%; }
+  .stamp-btn { padding: 0 20px; letter-spacing: 0.08em; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .step { transition: none; }
 }
 
 /* Handy: weniger Leerraum über dem Abschnitt */
 @media (max-width: 700px) {
-  .community { gap: 32px; margin-top: 64px; padding: 48px 0 64px; }
+  .community { gap: 32px; padding: 60px 0 64px; }
 }

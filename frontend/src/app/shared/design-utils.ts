@@ -2,35 +2,55 @@
  * Kleine Hilfsfunktionen für das neue Design, die mehrere Seiten brauchen.
  */
 
-/** Kletterfotos, die verwendet werden, wenn ein Gebiet kein eigenes Bild hat. */
-export const AREA_FALLBACK_PHOTOS = [
-  '/assets/home/gebiet-grat.jpg',
-  '/assets/home/gebiet-fels-wald.jpg',
-  '/assets/home/gebiet-schlucht.jpg',
-  '/assets/home/hero-kletterinnen.jpg'
+/** Neutrale Felsstruktur für Gebiete ohne eigenes Foto – statt Fotos von ganz anderen Bergen. */
+export const AREA_PLACEHOLDER_PHOTO = '/assets/fels/foto-folgt.jpg';
+
+/**
+ * Fotos für Gebiete, die im Admin-Bereich noch kein Bild haben (Namensteil → Foto).
+ * Sobald dort eines hochgeladen ist, gewinnt das hochgeladene.
+ */
+const AREA_PHOTOS: readonly (readonly [string, string])[] = [
+  ['dörnbach', '/assets/home/gebiet-fels-wald.jpg'],
+  ['adlerhorst', '/assets/fels/gebiet-adlerhorst.jpg'],
+  ['kampermauer', '/assets/fels/gebiet-kampermauer.jpg'],
+  ['burgfels', '/assets/fels/gebiet-burgfels.jpg'],
+  ['adlerspitz', '/assets/home/gebiet-schlucht.jpg']
 ];
 
-/** Wählt für ein Gebiet ohne eigenes Bild immer dasselbe Ersatzfoto (abhängig von der ID). */
-export function areaFallbackPhoto(areaId: number): string {
-  return AREA_FALLBACK_PHOTOS[Math.abs(areaId) % AREA_FALLBACK_PHOTOS.length];
+/** Was areaImage() und hasAreaPhoto() von einem Gebiet wissen müssen. */
+interface AreaWithImage {
+  name?: string | null;
+  imageUrl?: string | null;
 }
 
-/** Echtes Bild des Gebiets oder – wenn es keins hat – ein Ersatzfoto (immer dasselbe pro Gebiet). */
-export function areaImage(area: { id: number; imageUrl?: string | null }): string {
-  return area.imageUrl || areaFallbackPhoto(area.id);
+/** Hochgeladenes Bild oder das mitgelieferte Foto des Gebiets; null, wenn es keines gibt. */
+function areaPhoto(area: AreaWithImage): string | null {
+  if (area.imageUrl) return area.imageUrl;
+  const name = (area.name ?? '').toLowerCase();
+  return AREA_PHOTOS.find(([part]) => name.includes(part))?.[1] ?? null;
+}
+
+/** true, wenn es ein echtes Foto gibt – sonst zeigen die Karten „Foto folgt“. */
+export function hasAreaPhoto(area: AreaWithImage): boolean {
+  return areaPhoto(area) !== null;
+}
+
+/** Foto des Gebiets oder – wenn es keins hat – die neutrale Felsstruktur. */
+export function areaImage(area: AreaWithImage): string {
+  return areaPhoto(area) ?? AREA_PLACEHOLDER_PHOTO;
 }
 
 /**
- * Fehler-Handler für <img (error)="…">: Lädt das Gebietsbild nicht, wird das Ersatzfoto gezeigt.
+ * Fehler-Handler für <img (error)="…">: Lädt das Gebietsbild nicht, wird die Felsstruktur gezeigt.
  * Das data-Attribut merkt sich, dass schon ersetzt wurde. Sonst würde sich der Handler endlos
  * selbst aufrufen, falls auch das Ersatzfoto nicht lädt. (img.onerror = null hilft hier nicht,
  * weil Angular den Handler per addEventListener anhängt.)
  */
-export function showAreaFallbackPhoto(event: Event, areaId: number): void {
+export function showAreaFallbackPhoto(event: Event): void {
   const img = event.target as HTMLImageElement;
   if (img.dataset['fallback']) return;
   img.dataset['fallback'] = 'true';
-  img.src = areaFallbackPhoto(areaId);
+  img.src = AREA_PLACEHOLDER_PHOTO;
 }
 
 /**

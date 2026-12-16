@@ -41,7 +41,7 @@
   display: flex;
   flex-direction: column;
   gap: 48px;
-  padding-top: 104px;
+  padding-top: 28px;
 }
 
 .areas-grid {
@@ -176,7 +176,6 @@
 .area-activity.has-people { color: var(--cc-rust); font-weight: 700; }
 
 @media (max-width: 900px) {
-  .list-section { padding-top: 72px; }
 }
 
 /* Routen je Gradbereich (#360) */
@@ -206,10 +205,10 @@
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
-  background: var(--paper-100, #EFE8DA);
+  background: #D9D4C8; /* etwas dunkler, hebt sich vom Kalkfels ab */
 }
 
-.view-switch { margin-bottom: 24px; }
+.view-switch { margin-bottom: 12px; }
 
 
 .view-switch button {

@@ -1,0 +1,57 @@
+/* ============================================================
+   ClimbConnect – Fels-Look (Dezember 2026)
+   Alles, was mehrere Seiten gemeinsam brauchen: Kalkfels als Hintergrund, Felskanten,
+   Platz für das Seil links. Das Seil selbst: app/shared/seil.component.ts.
+   Bilder: assets/fels/ (Nachweise in assets/fels/FOTONACHWEIS.md).
+   ============================================================ */
+
+:root {
+  /* Abstand links/rechts, wenn der Bildschirm breiter als 1280 px ist */
+  --rand: max(0px, calc((100vw - 1280px) / 2));
+  /* Mitte des Umlenkers, gemessen vom linken Rand */
+  --seil-x: max(96px, 6.5vw);
+  /* Hier beginnt der Inhalt – rechts vom Seil */
+  --links: max(184px, calc(var(--rand) + 46px));
+  /* Größe von Umlenker und Seil (1 = PC) */
+  --seil-faktor: 1;
+
+  --fels-grund: #E8E5DD url('/assets/fels/kalk.jpg') 0 0 / 1400px auto;
+
+  /* Felskanten: oben, unten, beidseitig */
+  --kante-oben: polygon(0.00% 7px,1.56% 10px,3.12% 6px,4.69% 11px,6.25% 40px,7.81% 25px,9.38% 15px,10.94% 11px,12.50% 7px,14.06% 26px,15.62% 38px,17.19% 26px,18.75% 9px,20.31% 31px,21.88% 40px,23.44% 2px,25.00% 29px,26.56% 17px,28.12% 13px,29.69% 20px,31.25% 34px,32.81% 8px,34.38% 36px,35.94% 40px,37.50% 14px,39.06% 22px,40.62% 15px,42.19% 8px,43.75% 23px,45.31% 13px,46.88% 8px,48.44% 23px,50.00% 28px,51.56% 5px,53.12% 15px,54.69% 23px,56.25% 10px,57.81% 27px,59.38% 32px,60.94% 3px,62.50% 6px,64.06% 32px,65.62% 7px,67.19% 12px,68.75% 13px,70.31% 19px,71.88% 42px,73.44% 38px,75.00% 1px,76.56% 26px,78.12% 29px,79.69% 26px,81.25% 32px,82.81% 12px,84.38% 12px,85.94% 11px,87.50% 33px,89.06% 0px,90.62% 4px,92.19% 28px,93.75% 8px,95.31% 21px,96.88% 16px,98.44% 2px,100.00% 5px,100% 100%,0 100%);
+  --kante-unten: polygon(0 0,100% 0,100.00% calc(100% - 15px),98.44% calc(100% - 0px),96.88% calc(100% - 15px),95.31% calc(100% - 26px),93.75% calc(100% - 11px),92.19% calc(100% - 44px),90.62% calc(100% - 21px),89.06% calc(100% - 6px),87.50% calc(100% - 25px),85.94% calc(100% - 33px),84.38% calc(100% - 11px),82.81% calc(100% - 25px),81.25% calc(100% - 32px),79.69% calc(100% - 21px),78.12% calc(100% - 30px),76.56% calc(100% - 29px),75.00% calc(100% - 21px),73.44% calc(100% - 33px),71.88% calc(100% - 25px),70.31% calc(100% - 4px),68.75% calc(100% - 40px),67.19% calc(100% - 38px),65.62% calc(100% - 26px),64.06% calc(100% - 1px),62.50% calc(100% - 15px),60.94% calc(100% - 18px),59.38% calc(100% - 29px),57.81% calc(100% - 10px),56.25% calc(100% - 17px),54.69% calc(100% - 22px),53.12% calc(100% - 32px),51.56% calc(100% - 5px),50.00% calc(100% - 19px),48.44% calc(100% - 5px),46.88% calc(100% - 18px),45.31% calc(100% - 28px),43.75% calc(100% - 15px),42.19% calc(100% - 17px),40.62% calc(100% - 38px),39.06% calc(100% - 31px),37.50% calc(100% - 13px),35.94% calc(100% - 25px),34.38% calc(100% - 30px),32.81% calc(100% - 17px),31.25% calc(100% - 39px),29.69% calc(100% - 30px),28.12% calc(100% - 7px),26.56% calc(100% - 15px),25.00% calc(100% - 27px),23.44% calc(100% - 15px),21.88% calc(100% - 6px),20.31% calc(100% - 38px),18.75% calc(100% - 15px),17.19% calc(100% - 20px),15.62% calc(100% - 8px),14.06% calc(100% - 24px),12.50% calc(100% - 25px),10.94% calc(100% - 31px),9.38% calc(100% - 8px),7.81% calc(100% - 28px),6.25% calc(100% - 23px),4.69% calc(100% - 24px),3.12% calc(100% - 22px),1.56% calc(100% - 33px),0.00% calc(100% - 3px));
+  --kante-beide: polygon(0.00% 19px,1.56% 5px,3.12% 18px,4.69% 28px,6.25% 13px,7.81% 29px,9.38% 27px,10.94% 18px,12.50% 12px,14.06% 12px,15.62% 23px,17.19% 32px,18.75% 1px,20.31% 11px,21.88% 10px,23.44% 24px,25.00% 5px,26.56% 36px,28.12% 27px,29.69% 28px,31.25% 33px,32.81% 21px,34.38% 15px,35.94% 22px,37.50% 25px,39.06% 32px,40.62% 33px,42.19% 18px,43.75% 32px,45.31% 31px,46.88% 7px,48.44% 43px,50.00% 20px,51.56% 27px,53.12% 19px,54.69% 27px,56.25% 27px,57.81% 20px,59.38% 16px,60.94% 16px,62.50% 38px,64.06% 6px,65.62% 25px,67.19% 16px,68.75% 18px,70.31% 22px,71.88% 34px,73.44% 28px,75.00% 19px,76.56% 26px,78.12% 30px,79.69% 15px,81.25% 1px,82.81% 25px,84.38% 24px,85.94% 19px,87.50% 24px,89.06% 14px,90.62% 16px,92.19% 24px,93.75% 15px,95.31% 25px,96.88% 13px,98.44% 13px,100.00% 28px,100.00% calc(100% - 15px),98.44% calc(100% - 0px),96.88% calc(100% - 15px),95.31% calc(100% - 26px),93.75% calc(100% - 11px),92.19% calc(100% - 44px),90.62% calc(100% - 21px),89.06% calc(100% - 6px),87.50% calc(100% - 25px),85.94% calc(100% - 33px),84.38% calc(100% - 11px),82.81% calc(100% - 25px),81.25% calc(100% - 32px),79.69% calc(100% - 21px),78.12% calc(100% - 30px),76.56% calc(100% - 29px),75.00% calc(100% - 21px),73.44% calc(100% - 33px),71.88% calc(100% - 25px),70.31% calc(100% - 4px),68.75% calc(100% - 40px),67.19% calc(100% - 38px),65.62% calc(100% - 26px),64.06% calc(100% - 1px),62.50% calc(100% - 15px),60.94% calc(100% - 18px),59.38% calc(100% - 29px),57.81% calc(100% - 10px),56.25% calc(100% - 17px),54.69% calc(100% - 22px),53.12% calc(100% - 32px),51.56% calc(100% - 5px),50.00% calc(100% - 19px),48.44% calc(100% - 5px),46.88% calc(100% - 18px),45.31% calc(100% - 28px),43.75% calc(100% - 15px),42.19% calc(100% - 17px),40.62% calc(100% - 38px),39.06% calc(100% - 31px),37.50% calc(100% - 13px),35.94% calc(100% - 25px),34.38% calc(100% - 30px),32.81% calc(100% - 17px),31.25% calc(100% - 39px),29.69% calc(100% - 30px),28.12% calc(100% - 7px),26.56% calc(100% - 15px),25.00% calc(100% - 27px),23.44% calc(100% - 15px),21.88% calc(100% - 6px),20.31% calc(100% - 38px),18.75% calc(100% - 15px),17.19% calc(100% - 20px),15.62% calc(100% - 8px),14.06% calc(100% - 24px),12.50% calc(100% - 25px),10.94% calc(100% - 31px),9.38% calc(100% - 8px),7.81% calc(100% - 28px),6.25% calc(100% - 23px),4.69% calc(100% - 24px),3.12% calc(100% - 22px),1.56% calc(100% - 33px),0.00% calc(100% - 3px));
+}
+
+@media (max-width: 900px) {
+  :root {
+    --seil-x: 34px;
+    --links: 20px; /* Unterseiten: volle Breite, das Seil gibt es am Handy nur auf der Startseite */
+    --seil-faktor: 0.54;
+    --kante-oben: polygon(0.00% 9px,5.56% 11px,11.11% 18px,16.67% 2px,22.22% 9px,27.78% 21px,33.33% 8px,38.89% 5px,44.44% 5px,50.00% 12px,55.56% 19px,61.11% 4px,66.67% 4px,72.22% 14px,77.78% 16px,83.33% 7px,88.89% 15px,94.44% 8px,100.00% 1px,100% 100%,0 100%);
+    --kante-unten: polygon(0 0,100% 0,100.00% calc(100% - 8px),94.44% calc(100% - 8px),88.89% calc(100% - 16px),83.33% calc(100% - 4px),77.78% calc(100% - 16px),72.22% calc(100% - 9px),66.67% calc(100% - 11px),61.11% calc(100% - 12px),55.56% calc(100% - 20px),50.00% calc(100% - 9px),44.44% calc(100% - 20px),38.89% calc(100% - 11px),33.33% calc(100% - 6px),27.78% calc(100% - 8px),22.22% calc(100% - 18px),16.67% calc(100% - 2px),11.11% calc(100% - 14px),5.56% calc(100% - 12px),0.00% calc(100% - 0px));
+    --kante-beide: polygon(0.00% 0px,5.56% 5px,11.11% 10px,16.67% 4px,22.22% 18px,27.78% 15px,33.33% 13px,38.89% 18px,44.44% 13px,50.00% 10px,55.56% 12px,61.11% 9px,66.67% 6px,72.22% 2px,77.78% 14px,83.33% 5px,88.89% 17px,94.44% 8px,100.00% 6px,100.00% calc(100% - 8px),94.44% calc(100% - 8px),88.89% calc(100% - 16px),83.33% calc(100% - 4px),77.78% calc(100% - 16px),72.22% calc(100% - 9px),66.67% calc(100% - 11px),61.11% calc(100% - 12px),55.56% calc(100% - 20px),50.00% calc(100% - 9px),44.44% calc(100% - 20px),38.89% calc(100% - 11px),33.33% calc(100% - 6px),27.78% calc(100% - 8px),22.22% calc(100% - 18px),16.67% calc(100% - 2px),11.11% calc(100% - 14px),5.56% calc(100% - 12px),0.00% calc(100% - 0px));
+  }
+}
+
+/* Inhalt am PC nach rechts rücken, damit das Seil Platz hat */
+@media (min-width: 901px) {
+  .cc-wrap {
+    max-width: none;
+    margin: 0;
+    padding-left: var(--links);
+    padding-right: max(32px, var(--rand));
+  }
+
+  /* Admin-Bereich: Werkzeug-Seite ohne Seil, daher volle Breite */
+  .admin-page .cc-wrap { padding-left: max(32px, var(--rand)); }
+
+  .cc-columns > .cc-col-main { flex: 1 1 560px; }
+  .cc-columns > .cc-col-side { flex: 0 1 380px; }
+}
+
+/* Zwischen 901 und 1180 px reicht der Platz nicht für zwei Spalten */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .cc-columns > .cc-col-main,
+  .cc-columns > .cc-col-side { flex: 1 1 100%; }
+}

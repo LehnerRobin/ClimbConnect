@@ -4,6 +4,9 @@
 /* Neues Design: gemeinsame Bausteine (cc-…) – muss ganz oben stehen */
 @import './design.css';
 
+/* Fels-Look: Hintergrund, Felskanten, Platz fürs Seil – nach design.css laden */
+@import './fels.css';
+
 /* ============================================================
    ClimbConnect — Design Tokens & Basisstile
    Palette: warmes Kalkstein-Papier + Tinten-Schiefer + Bernstein

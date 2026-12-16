@@ -3,10 +3,10 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 /**
  * Foto-Kopfbereich für alle Unterseiten im neuen Design:
  * Hintergrundfoto mit dunklem Verlauf, darüber der Seiteninhalt (Titel, Buttons …)
- * und unten der „Papier-Riss" als Übergang in den hellen Seitenteil.
+ * und unten eine Felskante als Übergang in den hellen Kalkfels (src/fels.css).
  *
  * Verwendung:
- *   <app-page-band image="/assets/home/gebiet-grat.jpg">
+ *   <app-page-band image="/assets/fels/traunsee.jpg">
  *     <p class="cc-eyebrow">…</p>
  *     <h1 class="cc-h1">…</h1>
  *   </app-page-band>
@@ -21,7 +21,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 export class PageBandComponent {
 
   /** Hintergrundfoto (Pfad oder URL). */
-  @Input() image = '/assets/home/gebiet-grat.jpg';
+  @Input() image = '/assets/fels/traunsee.jpg';
 
   /** Bildausschnitt, z. B. "center 30%" oder "66% center". */
   @Input() position = 'center';
