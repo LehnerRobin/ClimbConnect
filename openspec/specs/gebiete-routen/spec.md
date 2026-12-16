@@ -131,3 +131,66 @@ Das System SHALL für jedes Gebiet die bis zu 3 Routen mit den meisten Begehunge
 #### Scenario: Unbekanntes Gebiet
 - **WHEN** die Klassiker eines nicht existierenden Gebiets abgefragt werden
 - **THEN** antwortet das System mit 404
+
+### Requirement: Gebietsbeschreibung am Handy einklappbar
+Auf schmalen Bildschirmen (bis 600 px Breite) SHALL die Gebietsbeschreibung im Kopfbereich der Gebietsseite zunächst auf 3 Zeilen gekürzt sein. Ist sie dadurch abgeschnitten, SHALL darunter ein Knopf „mehr lesen“ erscheinen, der den ganzen Text zeigt und danach „weniger“ heißt. Der Knopf SHALL Screenreadern melden, ob der Text auf- oder zugeklappt ist. Auf breiteren Bildschirmen SHALL die Beschreibung vollständig angezeigt werden, ohne Knopf.
+
+#### Scenario: Lange Beschreibung am Handy
+- **WHEN** die Gebietsseite eines Gebiets mit einer Beschreibung über mehr als 3 Zeilen auf einem 375 px breiten Bildschirm geöffnet wird
+- **THEN** sind nur 3 Zeilen der Beschreibung sichtbar und darunter steht „mehr lesen“
+
+#### Scenario: Aufklappen und wieder zuklappen
+- **WHEN** die Benutzer:in auf „mehr lesen“ tippt
+- **THEN** ist die ganze Beschreibung sichtbar und der Knopf heißt „weniger“
+- **AND** ein Tipp auf „weniger“ kürzt die Beschreibung wieder auf 3 Zeilen
+
+#### Scenario: Kurze Beschreibung
+- **WHEN** die Beschreibung eines Gebiets in 3 Zeilen passt
+- **THEN** wird kein Knopf angezeigt
+
+#### Scenario: Großer Bildschirm
+- **WHEN** die Gebietsseite auf einem 1366 px breiten Bildschirm geöffnet wird
+- **THEN** ist die ganze Beschreibung sichtbar und es gibt keinen Knopf
+
+#### Scenario: Inhalt im ersten Bildschirm
+- **WHEN** die Gebietsseite „Steinbruch Dörnbach“ auf einem 375 × 812 px großen Bildschirm geöffnet wird
+- **THEN** endet der Kopfbereich innerhalb des ersten Bildschirms
+
+### Requirement: Kompakte Gebietsliste
+Die Gebietsliste SHALL die Gebiete als kompaktes Raster gleich hoher Karten zeigen: mindestens 3 Karten pro Reihe ab 1100 px Breite, 2 auf Tablets und 1 am Handy. Jede Karte SHALL Name, Ort, Ø-Grad, Anzahl Routen, Routen je Gradbereich, Leute heute (bzw. jetzt dort), eine eventuelle Sperre und das Favoriten-Herz zeigen; die Beschreibung SHALL auf höchstens 2 Zeilen gekürzt sein.
+
+#### Scenario: Viele Gebiete auf einen Blick am PC
+- **WHEN** ein Besucher die Gebietsliste auf einem 1366 px breiten Bildschirm öffnet
+- **THEN** stehen mindestens 3 Gebiete nebeneinander in einer Reihe
+- **AND** ist die Seite mindestens 70 % kürzer als die bisherige Liste mit denselben Gebieten
+
+#### Scenario: Handy
+- **WHEN** die Gebietsliste auf einem 375 px breiten Bildschirm angezeigt wird
+- **THEN** steht pro Reihe eine Karte, ohne waagrechtes Scrollen
+
+#### Scenario: Routenzahl und Grad sichtbar
+- **WHEN** ein Gebiet Routen in den Gradbereichen 5 (3 Routen) und 6 (4 Routen) hat
+- **THEN** zeigt seine Karte „7 Routen“, den Ø-Grad und die Routen je Gradbereich
+
+#### Scenario: Gebiet ohne Routen
+- **WHEN** ein Gebiet noch keine Routen hat
+- **THEN** zeigt seine Karte „noch keine Routen“ statt eines Ø-Grads
+
+### Requirement: Keine wiederholten Platzhalter-Fotos in der Gebietsliste
+Gebiete ohne eigenes Foto SHALL in der Gebietsliste eine ruhige Farbfläche mit Berg-Symbol statt eines Ersatzfotos zeigen. Dasselbe SHALL gelten, wenn das eigene Foto nicht geladen werden kann.
+
+#### Scenario: Gebiet ohne Foto
+- **WHEN** ein Gebiet kein eigenes Foto hat
+- **THEN** zeigt seine Karte die Farbfläche mit Berg-Symbol und kein Foto
+
+#### Scenario: Foto lädt nicht
+- **WHEN** das eigene Foto eines Gebiets nicht geladen werden kann
+- **THEN** zeigt seine Karte stattdessen die Farbfläche mit Berg-Symbol
+
+#### Scenario: Gebiet mit eigenem Foto
+- **WHEN** ein Gebiet ein eigenes Foto hat
+- **THEN** zeigt seine Karte dieses Foto
+
+#### Scenario: Startseite unverändert
+- **WHEN** die Startseite „Beliebte Klettergebiete“ zeigt
+- **THEN** werden dort für Gebiete ohne Foto weiterhin Ersatzfotos verwendet
