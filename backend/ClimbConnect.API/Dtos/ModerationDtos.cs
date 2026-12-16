@@ -33,7 +33,7 @@ public record CasePostDto(
     List<CaseReportDto> Reports
 );
 
-/// <summary>Fall in der Admin-Liste (Vertrag in PINNWAND-MELDEN-API.md).</summary>
+/// <summary>Fall in der Admin-Liste (Vertrag in docs/PINNWAND-MELDEN-API.md).</summary>
 public record ModerationCaseSummaryDto(
     int      Id,
     int      AppointmentId,

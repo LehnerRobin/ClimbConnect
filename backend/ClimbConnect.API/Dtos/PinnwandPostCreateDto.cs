@@ -7,7 +7,7 @@ public record PinnwandPostCreateDto(
     [Required] [StringLength(1000, MinimumLength = 1)] string Text
 );
 
-/// <summary>Pinnwand-Beitrag, wie er an das Frontend geht (Vertrag in PINNWAND-MELDEN-API.md).</summary>
+/// <summary>Pinnwand-Beitrag, wie er an das Frontend geht (Vertrag in docs/PINNWAND-MELDEN-API.md).</summary>
 public record PinnwandPostDto(
     int      Id,
     int      AppointmentId,
