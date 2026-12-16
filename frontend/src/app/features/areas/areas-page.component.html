@@ -124,25 +124,29 @@
           </div>
         } @else {
 
+          <!-- Kompaktes Raster: PC 3, Tablet 2, Handy 1 Spalte (#495) -->
           <div class="areas-grid">
-            @for (area of displayedAreas; track area.id; let i = $index) {
+            @for (area of displayedAreas; track area.id) {
 
-              <article class="area-card" [class.area-card-offset]="i % 2 === 1">
-                <a class="cc-photo area-image" [routerLink]="['/areas', area.id]" tabindex="-1" aria-hidden="true">
-                  <img [src]="areaImage(area)" alt="" (error)="showAreaFallbackPhoto($event, area.id)">
-                  <!-- Ø-Grad statt Nummer (#360) -->
-                  <span class="area-number area-grade">
-                    @if (area.averageGrade) { <small>Ø</small>{{ area.averageGrade }} } @else { <small>noch keine Routen</small> }
-                  </span>
+              <article class="area-card">
+                <a class="area-media" [routerLink]="['/areas', area.id]" tabindex="-1" aria-hidden="true">
+                  @if (showPhoto(area)) {
+                    <img [src]="area.imageUrl" alt="" loading="lazy" (error)="photoFailed(area.id)">
+                  } @else {
+                    <!-- Kein eigenes Foto: ruhige Fläche mit Berg statt wiederholter Ersatzfotos (#495) -->
+                    <span class="area-placeholder" [class]="'area-placeholder ph-' + (area.id % 4)">
+                      <svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 38 22 10l9 12 7-8 24 24Z" fill="currentColor" opacity=".35"/><path d="M22 10l5 7-5-2-4 3Z" fill="currentColor" opacity=".6"/></svg>
+                    </span>
+                  }
                   <!-- Sperre (#350) -->
                   @if (area.isClosed) {
                     <span class="closed-badge" [title]="area.closureReason">⛔ Gesperrt</span>
                   }
                   @if (area.nowVisitors) {
-                  <span class="cc-chip-glass cc-glass image-badge">{{ area.nowVisitors }} jetzt dort</span>
-                } @else {
-                  <span class="cc-chip-glass cc-glass image-badge">{{ area.todayVisitors ?? 0 }} heute</span>
-                }
+                    <span class="cc-chip-glass cc-glass image-badge">{{ area.nowVisitors }} jetzt dort</span>
+                  } @else {
+                    <span class="cc-chip-glass cc-glass image-badge">{{ area.todayVisitors ?? 0 }} heute</span>
+                  }
                 </a>
 
                 <button
@@ -153,31 +157,37 @@
                   [title]="favoritesService.isFavorite(area.id) ? 'Aus Favoriten entfernen' : 'Zu Favoriten hinzufügen'"
                   (click)="toggleFavorite($event, area.id)">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-10-9.3C.5 7.8 2.3 4.5 5.8 4c2-.3 4 .6 6.2 3 2.2-2.4 4.2-3.3 6.2-3 3.5.5 5.3 3.8 3.8 7.2-2.5 4.7-10 9.3-10 9.3Z" [attr.fill]="favoritesService.isFavorite(area.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-                  <span class="favorite-label">{{ favoritesService.isFavorite(area.id) ? 'Favorit' : 'Merken' }}</span>
                 </button>
 
-                <p class="area-location">{{ area.location || 'Kein Standort angegeben' }}</p>
-                <h3 class="area-name">
-                  <a [routerLink]="['/areas', area.id]">{{ area.name }}</a>
-                </h3>
-                <p class="cc-serif-text">{{ area.description || 'Keine Beschreibung vorhanden.' }}</p>
-
-                <!-- Routen je Gradbereich (#360) -->
-                @if (area.gradeGroups?.length) {
-                  <ul class="grade-groups" [attr.aria-label]="'Routen: ' + gradeGroupsLabel(area.gradeGroups!)">
-                    @for (g of area.gradeGroups; track g.group) {
-                      <li><span class="grade-group-name">{{ g.group }}er</span> <span class="tnum">{{ g.count }}</span></li>
+                <div class="area-body">
+                  <p class="area-location">{{ area.location || 'Kein Standort angegeben' }}</p>
+                  <h3 class="area-name">
+                    <a [routerLink]="['/areas', area.id]">{{ area.name }}</a>
+                  </h3>
+                  <!-- Ø-Grad und Routenzahl auf einen Blick (#360, #495) -->
+                  <p class="area-meta">
+                    @if (routeCount(area) > 0) {
+                      @if (area.averageGrade) { <strong>Ø {{ area.averageGrade }}</strong> · }
+                      {{ routeCount(area) }} {{ routeCount(area) === 1 ? 'Route' : 'Routen' }}
+                    } @else {
+                      noch keine Routen
                     }
-                  </ul>
-                }
+                  </p>
+                  <p class="area-desc">{{ area.description || 'Keine Beschreibung vorhanden.' }}</p>
 
-                <div class="card-footer">
-                  <div class="card-chips">
-                    <span class="cc-chip"><span class="cc-dot"></span>{{ area.todayAppointments ?? 0 }} Termine heute</span>
-                    <!-- Wer in den nächsten 7 Tagen (ab morgen) kommen will (#239) -->
-                    <span class="cc-chip next-week" [class.has-people]="(area.nextWeekVisitors ?? 0) > 0">{{ nextWeekLabel(area) }}</span>
-                  </div>
-                  <a class="cc-link" [routerLink]="['/areas', area.id]">Gebiet ansehen →</a>
+                  <!-- Routen je Gradbereich (#360) -->
+                  @if (area.gradeGroups?.length) {
+                    <ul class="grade-groups" [attr.aria-label]="'Routen: ' + gradeGroupsLabel(area.gradeGroups!)">
+                      @for (g of area.gradeGroups; track g.group) {
+                        <li><span class="grade-group-name">{{ g.group }}er</span> <span class="tnum">{{ g.count }}</span></li>
+                      }
+                    </ul>
+                  }
+
+                  <!-- Termine heute und nächste 7 Tage in einer Zeile (#239, #495) -->
+                  <p class="area-activity" [class.has-people]="(area.nextWeekVisitors ?? 0) > 0">
+                    {{ area.todayAppointments ?? 0 }} Termine heute · {{ nextWeekLabel(area) }}
+                  </p>
                 </div>
               </article>
 

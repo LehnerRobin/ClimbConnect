@@ -46,66 +46,69 @@
 
 .areas-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
-  gap: 56px 48px;
+  /* auto-fill: im Seiten-Container ergibt das 4 Spalten am PC (ab ca. 1200 px), 3 bei ca. 1024 px,
+     2 am Tablet, 1 am Handy (#495) */
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 24px;
 }
 
+/* Kompakte Karte (#495): alle Karten einer Reihe gleich hoch */
 .area-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  min-width: 0;
+  border-radius: var(--radius-lg, 16px);
+  background: var(--cc-paper-card, #FFFDF8);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgb(0 0 0 / 0.08));
+  overflow: hidden;
 }
 
-.area-card-offset { padding-top: 90px; }
-
-.area-image { height: 440px; }
-
-.area-number {
-  position: absolute;
-  left: 22px;
-  bottom: 4px;
-    font-weight: var(--weight-title);
-  font-size: 84px;
-  line-height: 1;
-  letter-spacing: -0.06em;
-  color: rgba(255, 255, 255, 0.92);
-  pointer-events: none;
+.area-media {
+  position: relative;
+  display: block;
+  height: 160px;
+  background: var(--paper-100, #EFE9D8);
 }
+.area-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Ohne eigenes Foto: ruhige Fläche mit Berg-Symbol, Farbton leicht je Gebiet (#495) */
+.area-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--ink-700, #3D3829);
+}
+.area-placeholder svg { width: 96px; height: 60px; }
+.ph-0 { background: var(--paper-100, #EFE9D8); }
+.ph-1 { background: var(--amber-100, #F3E2C2); }
+.ph-2 { background: var(--pine-100, #DCE8DA); }
+.ph-3 { background: var(--paper-50, #F6F2EA); }
 
 .image-badge {
   position: absolute;
-  left: 18px;
-  top: 18px;
+  left: 12px;
+  bottom: 12px;
 }
 
 /* Herz-Button liegt über dem Foto, ist aber kein Teil des Links */
 .favorite-btn {
   position: absolute;
-  right: 16px;
-  top: 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 46px;
-  padding: 0 16px 0 13px;
+  right: 12px;
+  top: 12px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
   border-radius: 999px;
   color: var(--cc-cream);
-  font-family: var(--cc-sans);
-  font-size: 13px;
-  font-weight: 800;
   cursor: pointer;
   transition: transform .2s ease, background-color .2s ease;
 }
-
 .favorite-btn:hover { transform: scale(1.06); }
-
-.area-card-offset .favorite-btn { top: 106px; }
-
-.favorite-btn svg {
-  width: 22px;
-  height: 22px;
-}
+.favorite-btn svg { width: 20px; height: 20px; }
 
 /* Favorit: gefüllte, helle Fläche statt nur einem farbigen Umriss – auf jedem Foto gut sichtbar */
 .favorite-btn.is-favorite {
@@ -113,65 +116,71 @@
   color: var(--cc-ink);
 }
 
+.area-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  padding: 14px 16px 16px;
+}
+
 /* Ort als normale kleine Zeile statt Eyebrow (#453) */
 .area-location {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--cc-muted);
 }
 
 .area-name {
   margin: 0;
-    font-weight: 700;
-  font-size: 38px;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  /* Lange Namen wie „Alpenvereinsklettergarten Gosau“ umbrechen statt die Seite zu verbreitern */
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .area-name a {
   color: var(--cc-text);
   text-decoration: none;
 }
-
 .area-name a:hover { color: var(--cc-rust); }
 
-.card-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+.area-meta { margin: 0; font-size: 14px; color: var(--cc-muted); }
+.area-meta strong { color: var(--cc-text); }
+
+/* Beschreibung höchstens 2 Zeilen – sonst wären Karten unterschiedlich hoch */
+.area-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--cc-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
-/* Chips "Termine heute" und "Nächste 7 Tage" bleiben zusammen (#239) */
-.card-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+/* Termine heute · nächste 7 Tage: unten in der Karte (#239) */
+.area-activity {
+  margin: auto 0 0;
+  padding-top: 8px;
+  font-size: 13px;
+  color: var(--cc-muted);
 }
-
-/* Kommen Leute, hebt sich der Wochen-Chip leicht ab */
-.next-week.has-people {
-  border-color: var(--cc-rust);
-  color: var(--cc-rust);
-  font-weight: 700;
-}
+/* Kommen Leute, hebt sich die Zeile leicht ab */
+.area-activity.has-people { color: var(--cc-rust); font-weight: 700; }
 
 @media (max-width: 900px) {
-  .area-card-offset { padding-top: 0; }
-  .area-card-offset .favorite-btn { top: 16px; }
-  .area-image { height: 320px; }
-  .area-number { font-size: 60px; }
   .list-section { padding-top: 72px; }
 }
 
-/* Ø-Grad statt Nummer (#360) – Grade sind breiter als zweistellige Zahlen */
-.area-grade { font-size: 58px; display: flex; align-items: baseline; gap: 6px; }
-.area-grade small { font-size: 22px; letter-spacing: 0; opacity: 0.85; }
-
 /* Routen je Gradbereich (#360) */
-.grade-groups { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; }
+.grade-groups { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; }
 .grade-groups li {
   display: inline-flex; gap: 5px; align-items: baseline;
   padding: 3px 9px; border-radius: 999px; font-size: 13px;
@@ -183,13 +192,10 @@
 .sort-select { display: grid; gap: 4px; }
 .sort-select select { min-width: 170px; }
 
-@media (max-width: 700px) {
-  .area-grade { font-size: 51px; }
-}
 
 /* Sperre (#350) */
 .closed-badge {
-  position: absolute; top: 14px; left: 14px; z-index: 2;
+  position: absolute; top: 12px; left: 12px; z-index: 2;
   padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 700;
   background: #B3261E; color: #fff;
 }

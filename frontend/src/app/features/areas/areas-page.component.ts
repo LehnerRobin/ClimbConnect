@@ -1,5 +1,5 @@
 import { ExploreSwitchComponent } from '../../shared/explore-switch.component';
-import { Component, OnInit, computed, inject } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -7,7 +7,6 @@ import { Area, AreaSort, AreasService } from '../../../services/areas.service';
 import { UserService } from '../../../services/user.service';
 import { FavoritesService } from '../../../services/favorites.service';
 import { PageBandComponent } from '../../shared/page-band.component';
-import { areaImage, showAreaFallbackPhoto } from '../../shared/design-utils';
 import { gradeGroupsLabel } from '../../shared/grade-groups';
 import { ActivatedRoute, Router } from '@angular/router';
 import { WeatherMapComponent } from './weather-map.component';
@@ -30,8 +29,6 @@ export class AreasPageComponent implements OnInit {
   /** Ansicht (#380): Liste oder Karte – steht in der URL (?ansicht=karte), damit Zurück/Teilen klappt. */
   view: 'list' | 'map' = 'list';
   /** Gemeinsame Bild-Helfer aus design-utils, damit das Template sie aufrufen kann. */
-  readonly areaImage = areaImage;
-  readonly showAreaFallbackPhoto = showAreaFallbackPhoto;
 
   showOnlyFavorites = false;
 
@@ -154,6 +151,24 @@ export class AreasPageComponent implements OnInit {
    * Änderungserkennung alle Marker neu zeichnen. So gibt es nur bei einer Änderung ein neues.
    */
   favoriteIds = computed(() => [...this.favoritesService.ids()]);
+
+  /** Gebiete, deren eigenes Foto nicht geladen werden konnte → Berg-Fläche zeigen (#495). */
+  private readonly failedPhotos = signal(new Set<number>());
+
+  /** Eigenes Foto zeigen? Nur wenn es eins gibt und es nicht schon fehlgeschlagen ist (#495). */
+  showPhoto(area: Area): boolean {
+    return !!area.imageUrl && !this.failedPhotos().has(area.id);
+  }
+
+  /** Foto lädt nicht (Fehler-Event des Bildes) → für dieses Gebiet die Berg-Fläche zeigen. */
+  photoFailed(areaId: number): void {
+    this.failedPhotos.update(ids => new Set(ids).add(areaId));
+  }
+
+  /** Anzahl Routen = Summe der Routen je Gradbereich (#495) – kein eigenes API-Feld nötig. */
+  routeCount(area: Area): number {
+    return (area.gradeGroups ?? []).reduce((sum, g) => sum + g.count, 0);
+  }
 
   toggleFavorite(event: Event, areaId: number): void {
     event.preventDefault();
