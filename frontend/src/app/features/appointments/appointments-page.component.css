@@ -165,3 +165,7 @@
   .arrow { display: none; }
   .time { font-size: 20px; }
 }
+
+/* „+ Session planen“ im Kopf (#504) */
+.plan-action { margin-top: 18px; }
+.plan-btn { display: inline-flex; align-items: center; }

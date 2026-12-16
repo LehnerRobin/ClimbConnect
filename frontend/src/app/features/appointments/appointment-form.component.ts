@@ -5,9 +5,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   AppointmentCreateRequest,
   AppointmentUpdateRequest,
+  Area,
   AreasService
 } from '../../../services/areas.service';
 import { PageBandComponent } from '../../shared/page-band.component';
+import { AreaPickerComponent } from '../../shared/area-picker.component';
 
 /** Kleinstes erlaubtes Minimum (wie im Backend): allein klettern braucht keinen Termin. */
 const MIN_DUDES = 2;
@@ -15,7 +17,7 @@ const MIN_DUDES = 2;
 @Component({
   selector: 'app-appointment-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PageBandComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PageBandComponent, AreaPickerComponent],
   templateUrl: './appointment-form.component.html',
   styleUrl: './appointment-form.component.css'
 })
@@ -27,6 +29,14 @@ export class AppointmentFormComponent implements OnInit {
 
   areaId = Number(this.route.snapshot.paramMap.get('id'));
   appointmentId = Number(this.route.snapshot.paramMap.get('appointmentId')) || null;
+
+  /**
+   * Von der Sessions-Seite aus (/appointments/new) steht noch kein Gebiet fest –
+   * dann zeigt das Formular ein Gebietsfeld mit Tipp-Suche (#504).
+   */
+  readonly pickArea = !this.areaId && !this.appointmentId;
+  /** Alle Gebiete für das Gebietsfeld (nur wenn pickArea). */
+  areas: Area[] = [];
 
   loading = false;
   submitting = false;
@@ -53,7 +63,27 @@ export class AppointmentFormComponent implements OnInit {
   ngOnInit(): void {
     if (this.isEditMode && this.appointmentId) {
       this.loadAppointment(this.appointmentId);
+      return;
     }
+
+    // Gewählter Kalendertag von der Sessions-Seite (?datum=yyyy-MM-dd), nur heute oder später (#504)
+    const day = this.route.snapshot.queryParamMap.get('datum');
+    if (isValidFutureDay(day)) {
+      this.form.date = day;
+    }
+
+    if (this.pickArea) {
+      this.areasService.getAreas().subscribe({
+        next: areas => this.areas = areas,
+        error: () => this.errorMessage = 'Gebiete konnten nicht geladen werden.'
+      });
+    }
+  }
+
+  /** Gebiet aus dem Gebietsfeld übernehmen (#504). */
+  onAreaPicked(area: Area): void {
+    this.areaId = area.id;
+    if (this.errorMessage === 'Bitte wähle ein Gebiet.') this.errorMessage = '';
   }
 
   loadAppointment(appointmentId: number): void {
@@ -89,7 +119,7 @@ export class AppointmentFormComponent implements OnInit {
     this.errorMessage = '';
 
     if (!this.areaId) {
-      this.errorMessage = 'Ungültige Gebiets-ID.';
+      this.errorMessage = this.pickArea ? 'Bitte wähle ein Gebiet.' : 'Ungültige Gebiets-ID.';
       return;
     }
 
@@ -164,6 +194,16 @@ export class AppointmentFormComponent implements OnInit {
       }
     });
   }
+}
+
+/** Ist `value` ein gültiger Tag im Format yyyy-MM-dd, und zwar heute oder später? (#504) */
+export function isValidFutureDay(value: string | null): value is string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  // Ungültige Tage wie 2026-02-31 würde Date still verschieben – darum Rückprüfung
+  if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d) return false;
+  return value >= toLocalDateInput(new Date());
 }
 
 /** Datum im Format yyyy-MM-dd in Ortszeit (für <input type="date">). */
