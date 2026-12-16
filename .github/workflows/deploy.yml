@@ -1,0 +1,72 @@
+name: Deploy
+
+# Automatischer Deploy (#564): Nach jedem Push/Merge auf main, sobald die CI grün ist, wird die
+# neue Version auf dem Oracle-Server eingespielt (vorher Backup von Datenbank und Bildern).
+#
+# Pausenschalter: Settings → Secrets and variables → Actions → Variables → AUTO_DEPLOY
+#   on  = nach jedem grünen CI-Lauf auf main deployen
+#   off = nicht automatisch deployen (z. B. vor einer Präsentation den Stand einfrieren)
+# Von Hand (geht immer, auch bei AUTO_DEPLOY=off): Actions → Deploy → "Run workflow".
+#
+# Benötigt: Secrets DEPLOY_SSH_KEY (privater Deploy-Schlüssel) und DEPLOY_KNOWN_HOSTS
+# (Fingerabdruck des Servers), Variable DEPLOY_HOST. Einrichtung: docs/DEPLOYMENT.md.
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Nie zwei Deploys gleichzeitig; ein neuer wartet, bis der laufende fertig ist
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Auf den Server einspielen
+    # Automatisch nur nach einem grünen CI-Lauf für einen Push auf main (nicht für PRs)
+    # und nur, wenn der Pausenschalter auf "on" steht
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       vars.AUTO_DEPLOY == 'on')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://climbconnect.duckdns.org
+    steps:
+      - name: SSH-Zugang vorbereiten
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Fester Fingerabdruck: verbindet sich nur mit unserem Server
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Backup + neue Version einspielen
+        # Der Schlüssel darf am Server nur deploy/oracle/deploy.sh starten (Forced Command)
+        run: ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes "ubuntu@${{ vars.DEPLOY_HOST }}" deploy
+
+      - name: Prüfen, ob die Seite läuft
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS --max-time 10 https://climbconnect.duckdns.org/api/health; then
+              echo; echo "Seite läuft."; exit 0
+            fi
+            echo "Noch nicht erreichbar, neuer Versuch in 10 s ($i/12)"; sleep 10
+          done
+          echo "::error::Die Seite antwortet nach dem Deploy nicht. Logs am Server: docker compose logs api"
+          exit 1
+
+      - name: SSH-Schlüssel löschen
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
