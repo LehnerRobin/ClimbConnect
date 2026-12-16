@@ -26,7 +26,9 @@ Internet ──443/80──> Caddy (HTTPS, Let's Encrypt) ──> frontend (ngin
 | `deploy/oracle/Caddyfile` | HTTPS-Zertifikat für `DOMAIN` und Weiterleitung ans Frontend |
 | `deploy/oracle/setup.sh` | Einmalige Einrichtung (Docker, Firewall, Swap, Repo, Start) |
 | `deploy/oracle/update.sh` | Neue Version von `main` einspielen |
-| `deploy/oracle/backup.sh` | Sicherung von Datenbank und Bildern nach `~/backups` |
+| `deploy/oracle/deploy.sh` | Automatischer Deploy: Backup, dann `update.sh` – wird von GitHub Actions aufgerufen (#564) |
+| `deploy/oracle/backup.sh` | Sicherung von Datenbank und Bildern nach `~/backups` (mit `deploy`: nach `~/backups/vor-deploy`) |
+| `.github/workflows/deploy.yml` | Workflow „Deploy“: nach grüner CI auf `main` automatisch einspielen |
 | `deploy/oracle/create_vm.py` | Legt die VM per API an und probiert bei „Out of capacity“ alle 3 Minuten erneut (braucht API-Schlüssel in `~/.oci/config`) |
 
 ## Einrichtung (einmalig)
@@ -56,9 +58,37 @@ Internet ──443/80──> Caddy (HTTPS, Let's Encrypt) ──> frontend (ngin
 
 ## Neue Version einspielen
 
+**Automatisch (seit 16.12.2026, #564):** Jeder Merge auf `main` geht live, sobald die CI grün ist.
+Der Workflow **Deploy** (`.github/workflows/deploy.yml`) verbindet sich per SSH mit dem Server,
+macht ein Backup (`~/backups/vor-deploy/`, letzte 10) und startet `update.sh`. Danach prüft er
+`/api/health`. Schlägt etwas fehl, ist der Lauf unter *Actions* rot und GitHub schickt eine Mail.
+Ist die CI rot, wird nicht deployt.
+
+- **Pausieren** (z. B. vor einer Präsentation): GitHub → *Settings → Secrets and variables →
+  Actions → Variables* → `AUTO_DEPLOY` auf `off` (wieder an: `on`).
+- **Von Hand auslösen** (geht auch bei `off`): *Actions → Deploy → Run workflow*.
+- Jeder Deploy erscheint unter *Deployments* (Umgebung `production`).
+
+**Ohne GitHub** (Notfall, braucht den persönlichen Schlüssel):
+
 ```bash
-ssh -i ~/.ssh/climbconnect_oracle ubuntu@<IP> 'bash ClimbConnect/deploy/oracle/update.sh'
+ssh -i ~/.ssh/climbconnect_oracle ubuntu@<IP> 'bash ClimbConnect/deploy/oracle/deploy.sh'
 ```
+
+### Einrichtung des automatischen Deploys (einmalig)
+
+1. Eigenen Schlüssel nur für GitHub erzeugen (ohne Passwort):
+   `ssh-keygen -t ed25519 -N "" -C github-deploy -f climbconnect_deploy`
+2. Öffentlichen Schlüssel am Server in `~/.ssh/authorized_keys` eintragen – **eingeschränkt auf
+   das Deploy-Skript** (keine Shell, keine Weiterleitungen):
+   ```
+   command="bash /home/ubuntu/ClimbConnect/deploy/oracle/deploy.sh",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty ssh-ed25519 AAAA… github-deploy
+   ```
+3. GitHub → *Settings → Secrets and variables → Actions*:
+   - Secret `DEPLOY_SSH_KEY` = Inhalt der privaten Datei `climbconnect_deploy`
+   - Secret `DEPLOY_KNOWN_HOSTS` = Ausgabe von `ssh-keyscan -t ed25519 <IP>` (Fingerabdruck des Servers)
+   - Variable `DEPLOY_HOST` = IP des Servers, Variable `AUTO_DEPLOY` = `on`
+4. Private Datei danach vom PC löschen – sie wird nur in GitHub gebraucht.
 
 Datenbank und Bilder liegen in den Docker-Volumes `climbconnect_climbconnect-data` und
 `climbconnect_climbconnect-uploads` und bleiben bei Updates erhalten. Migrationen laufen beim Start automatisch.
@@ -76,6 +106,8 @@ Vom PC abholen (zusätzlich zum Download-Knopf im Admin-Bereich):
 ```bash
 scp -i ~/.ssh/climbconnect_oracle "ubuntu@<IP>:backups/*.tar.gz" ./backups/
 ```
+
+Zusätzlich legt jeder Deploy vorher ein Backup in `~/backups/vor-deploy/` an (letzte 10, mit Uhrzeit im Namen).
 
 Wiederherstellen: Container stoppen, Archiv mit `tar xzf` in die beiden Volumes entpacken, wieder starten.
 

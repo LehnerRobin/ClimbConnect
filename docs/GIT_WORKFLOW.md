@@ -5,6 +5,12 @@
 **Nie direkt auf `main` pushen.** Jede Änderung läuft über einen Feature-Branch
 und einen Pull Request.
 
+> **Merge auf `main` = live.** Sobald die CI nach dem Merge grün ist, spielt der Workflow
+> *Deploy* die neue Version automatisch auf https://climbconnect.duckdns.org ein (#564).
+> Deshalb vor dem Merge **lokal im Browser ausprobieren** (PC und Handybreite) – die CI findet
+> nur Build- und Testfehler, nicht, wie etwas aussieht. Vor Präsentationen kann der automatische
+> Deploy pausiert werden (`AUTO_DEPLOY` = `off`, siehe [DEPLOYMENT.md](DEPLOYMENT.md#neue-version-einspielen)).
+
 ## Planung: Issue → OpenSpec → Board (seit Sprint 4)
 
 Jede neue Änderung wird **zuerst geplant, dann programmiert** (Feedback Professor, 04.12.2026):
@@ -72,7 +78,7 @@ Branch-Namen in Kleinbuchstaben, Worte mit Bindestrich getrennt.
 5. Pull Request auf GitHub erstellen
    → Base: main  ←  Compare: feat/mein-feature
    → Titel: aussagekräftig, Issue-Nummer im Body
-   → Review abwarten, dann mergen
+   → Review abwarten, dann mergen (→ geht automatisch live)
 
 6. Branch nach Merge löschen (GitHub macht das automatisch)
 ```
