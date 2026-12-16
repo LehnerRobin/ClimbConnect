@@ -79,3 +79,74 @@ describe('AreasPageComponent – Design aufräumen (#455)', () => {
     expect(el.querySelector('.area-location')?.textContent?.trim()).toBe('Steyr');
   });
 });
+
+/** Kompakte Gebietsliste und Berg-Fläche statt Ersatzfoto (#495, OpenSpec gebietsliste-kompakt). */
+describe('AreasPageComponent – kompakte Liste (#495)', () => {
+  function render(areas: Area[]): HTMLElement {
+    TestBed.configureTestingModule({
+      imports: [AreasPageComponent],
+      providers: [
+        provideRouter([]),
+        { provide: AreasService, useValue: { getAreas: () => of(areas) } },
+        { provide: UserService, useValue: { getPreferredScale: () => of('french') } },
+        { provide: WeatherService, useValue: { getAllAreas: () => of([]) } },
+        { provide: FavoritesService, useValue: { ids: signal(new Set<number>()), isFavorite: () => false, toggle: () => {} } }
+      ]
+    });
+    const fixture = TestBed.createComponent(AreasPageComponent);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const card = (el: HTMLElement, i = 0) => el.querySelectorAll<HTMLElement>('.area-card')[i];
+
+  it('zeigt Ø-Grad und die Summe der Routen aus den Gradbereichen', () => {
+    const el = render([{ id: 1, name: 'Sandwand', averageGrade: '6a', gradeGroups: [{ group: '5', count: 3 }, { group: '6', count: 4 }] } as Area]);
+    const meta = card(el).querySelector('.area-meta')!.textContent!.replace(/\s+/g, ' ').trim();
+    expect(meta).toBe('Ø 6a · 7 Routen');
+  });
+
+  it('schreibt „1 Route“ in der Einzahl', () => {
+    const el = render([{ id: 1, name: 'Klein', averageGrade: '5c', gradeGroups: [{ group: '5', count: 1 }] } as Area]);
+    expect(card(el).querySelector('.area-meta')!.textContent).toContain('1 Route');
+    expect(card(el).querySelector('.area-meta')!.textContent).not.toContain('Routen');
+  });
+
+  it('zeigt „noch keine Routen“ für ein Gebiet ohne Routen', () => {
+    const el = render([{ id: 1, name: 'Neu', gradeGroups: [] } as Area]);
+    expect(card(el).querySelector('.area-meta')!.textContent!.trim()).toBe('noch keine Routen');
+  });
+
+  it('zeigt ohne eigenes Foto die Berg-Fläche und kein Bild', () => {
+    const el = render([{ id: 1, name: 'Ohne Foto', imageUrl: null } as Area]);
+    expect(card(el).querySelector('.area-placeholder')).not.toBeNull();
+    expect(card(el).querySelector('img')).toBeNull();
+  });
+
+  it('zeigt das eigene Foto, wenn es eins gibt', () => {
+    const el = render([{ id: 1, name: 'Mit Foto', imageUrl: '/uploads/sandwand.jpg' } as Area]);
+    expect(card(el).querySelector('img')?.getAttribute('src')).toBe('/uploads/sandwand.jpg');
+    expect(card(el).querySelector('.area-placeholder')).toBeNull();
+  });
+
+  it('ersetzt ein Foto, das nicht lädt, durch die Berg-Fläche', () => {
+    TestBed.configureTestingModule({
+      imports: [AreasPageComponent],
+      providers: [
+        provideRouter([]),
+        { provide: AreasService, useValue: { getAreas: () => of([{ id: 1, name: 'Kaputt', imageUrl: '/uploads/fehlt.jpg' } as Area]) } },
+        { provide: UserService, useValue: { getPreferredScale: () => of('french') } },
+        { provide: WeatherService, useValue: { getAllAreas: () => of([]) } },
+        { provide: FavoritesService, useValue: { ids: signal(new Set<number>()), isFavorite: () => false, toggle: () => {} } }
+      ]
+    });
+    const fixture = TestBed.createComponent(AreasPageComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+
+    el.querySelector('.area-card img')!.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(el.querySelector('.area-card img')).toBeNull();
+    expect(el.querySelector('.area-card .area-placeholder')).not.toBeNull();
+  });
+});
