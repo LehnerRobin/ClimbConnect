@@ -128,6 +128,20 @@
     }
   </div>
 
+  <!-- Handy: Sektor-Namen als Legende unter dem Foto, auf dem Foto steht nur die Nummer (#498) -->
+  @if (phase === 'overview' && !editing) {
+    <ul class="sector-legend" aria-label="Sektoren">
+      @for (s of sectors; track s.id; let i = $index) {
+        <li>
+          <button type="button" class="legend-btn" (click)="enter(i)">
+            <span class="pin-num" aria-hidden="true">{{ i + 1 }}</span>
+            {{ s.name }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
   <!-- Routen des Sektors -->
   @if (phase === 'inside' && currentSector; as sector) {
     @for (s of [sector]; track s.id) {

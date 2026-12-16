@@ -380,8 +380,46 @@
   .walk-btn span { display: none; }
   .walk-btn { padding: 10px; }
   .topo-layer { inset: 58px 52px 10px; }
-  .pin-name { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hint { font-size: 0.72rem; }
+
+  /* Übersicht: Titel-Schild ist doppelt (Überschrift „Gebiet erkunden“ steht über dem Foto)
+     und lag auf den Sektor-Schildern → ausblenden. Im Sektor und beim Bearbeiten bleibt es (#498). */
+  .explorer:not(.is-inside):not(.is-editing) .hud-title { display: none; }
+
+  /* Sektor-Schilder nur mit Nummer, die Namen stehen in der Legende unter dem Foto (#498) */
+  .pin { padding: 0; border-radius: 50%; }
+  .pin-name, .pin-info { display: none; }
+  .pin-num { width: 32px; height: 32px; font-size: 0.9rem; }
+}
+
+/* Legende unter dem Foto – nur am Handy sichtbar (#498) */
+.sector-legend {
+  display: none;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.legend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--paper-300);
+  border-radius: var(--radius-pill);
+  background: var(--paper-0);
+  color: inherit;
+  font: 600 0.88rem/1.2 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.legend-btn:hover, .legend-btn:focus-visible { border-color: var(--amber-500); }
+.legend-btn .pin-num { color: #fff; flex: none; }
+/* Steht bewusst NACH der Grundregel oben – sonst gewinnt display: none */
+@media (max-width: 600px) {
+  .sector-legend { display: flex; }
 }
 
 /* Wer weniger Bewegung eingestellt hat: keine Fahrten, kein Wippen */
