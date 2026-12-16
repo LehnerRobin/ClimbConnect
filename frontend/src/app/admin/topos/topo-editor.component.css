@@ -66,7 +66,7 @@
   border-radius: 10px;
 }
 .topo-upload input[type="text"] { padding: 6px 8px; }
-.topo-upload small { color: var(--cc-soft); font-size: 11px; }
+.topo-upload small { color: var(--cc-soft); font-size: 12px; }
 .upload-btn { cursor: pointer; text-align: center; }
 .upload-btn.disabled { opacity: 0.6; pointer-events: none; }
 
@@ -160,7 +160,7 @@
 
 .json summary { cursor: pointer; font-size: 13px; font-weight: 700; }
 .json textarea { width: 100%; margin: 6px 0; font-family: monospace; font-size: 12px; }
-.json .current { display: block; margin-top: 6px; font-size: 11px; word-break: break-all; color: var(--cc-soft); }
+.json .current { display: block; margin-top: 6px; font-size: 12px; word-break: break-all; color: var(--cc-soft); }
 
 .route-list-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .route-list ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 420px; overflow-y: auto; }

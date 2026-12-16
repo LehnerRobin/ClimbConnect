@@ -57,6 +57,8 @@ import { DailyWeather, RISK_TEXT, WeatherForecast, WeatherService, dayLabel, rai
     .now-icon { font-size: clamp(24px, 7cqi, 34px); line-height: 1; }
     .now-temp { font-size: clamp(22px, 6.5cqi, 32px); font-weight: 700; }
     .now-text { font-size: clamp(12px, 3cqi, 14px); line-height: 1.3; }
+    /* <small> wäre sonst ca. 83 % = 10 px – mindestens 12 px (#505) */
+    .now-text small, .day-rain small { font-size: max(12px, 0.85em); }
     .now-text small { color: var(--ink-500, #756C53); }
     /* 7 Tage immer in einer Reihe – die Kästchen werden mit dem Kasten kleiner statt umzubrechen */
     .days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 1cqi, 6px); }
@@ -64,7 +66,7 @@ import { DailyWeather, RISK_TEXT, WeatherForecast, WeatherService, dayLabel, rai
       display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0;
       padding: clamp(6px, 1.6cqi, 10px) 2px;
       border-radius: clamp(8px, 2cqi, 12px); background: var(--paper-50, #F6F2EA); border: 2px solid transparent;
-      font-size: clamp(10.5px, 2.3cqi, 13px); text-align: center;
+      font-size: clamp(12px, 2.3cqi, 13px); text-align: center;
     }
     .day.dry   { border-color: var(--pine-500, #3E6B49); background: var(--pine-100, #DCE8DA); }
     .day.maybe { border-color: #D98A1E; background: #FBEBD3; }
@@ -78,6 +80,8 @@ import { DailyWeather, RISK_TEXT, WeatherForecast, WeatherService, dayLabel, rai
     .day-name { font-weight: 700; }
     .day-icon { font-size: clamp(16px, 4.5cqi, 24px); line-height: 1; }
     .day-temp, .day-rain { white-space: nowrap; }
+    /* Temperatur ist der wichtigste Wert im Tageskästchen (#505) */
+    .day-temp { font-weight: 700; }
     /* Schmaler Kasten: Details weglassen, damit nichts überläuft */
     @container (max-width: 520px) {
       .day-wind, .day-rain small { display: none; }
@@ -85,6 +89,11 @@ import { DailyWeather, RISK_TEXT, WeatherForecast, WeatherService, dayLabel, rai
     @container (max-width: 360px) {
       .day-rain { display: none; }
       .day-temp { display: grid; }
+    }
+    /* Mit Mindestschrift 12 px passen 7 Tage erst ab ca. 460 px Kastenbreite nebeneinander –
+       darunter (Handy, Seitenspalte am PC) zwei Reihen (4 + 3) statt abgeschnittener Werte (#505) */
+    @container (max-width: 460px) {
+      .days { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 6px; }
     }
     .day-rain small { display: block; color: var(--ink-500, #756C53); }
     .day-wind { color: var(--ink-500, #756C53); }

@@ -168,7 +168,7 @@
 }
 .hud-title strong { font: 600 1.05rem/1.2 var(--font-display); }
 .hud-eyebrow {
-  font: 700 0.66rem/1.4 var(--font-body);
+  font: 700 0.75rem/1.4 var(--font-body);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--amber-200);
@@ -249,7 +249,7 @@
 .route-panel.from-left  { animation-name: panel-from-left; }
 .panel-eyebrow {
   margin: 0;
-  font: 700 0.7rem var(--font-body);
+  font: 700 0.75rem var(--font-body);
   letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--amber-600);
@@ -380,7 +380,7 @@
   .walk-btn span { display: none; }
   .walk-btn { padding: 10px; }
   .topo-layer { inset: 58px 52px 10px; }
-  .hint { font-size: 0.72rem; }
+  .hint { font-size: 0.75rem; }
 
   /* Übersicht: Titel-Schild ist doppelt (Überschrift „Gebiet erkunden“ steht über dem Foto)
      und lag auf den Sektor-Schildern → ausblenden. Im Sektor und beim Bearbeiten bleibt es (#498). */

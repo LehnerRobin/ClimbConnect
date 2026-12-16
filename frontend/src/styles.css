@@ -35,6 +35,9 @@
   --amber-500: #C3791F;
   --amber-600: #A6611A;
   --amber-700: #804B16;
+  /* Orange für Text auf hellem Grund: --amber-500 hat dort nur ca. 3 : 1 Kontrast,
+     --amber-700 ca. 6–7 : 1 (WCAG AA verlangt 4,5 : 1). Flächen/Knöpfe bleiben hell (#505). */
+  --cc-accent-text: var(--amber-700);
 
   /* ---- Tanne: Erfolg / gesendete Routen ---- */
   --pine-100: #DCE8DA;
@@ -116,7 +119,7 @@ h1, h2, h3, h4 {
 }
 
 a {
-  color: var(--amber-500);
+  color: var(--cc-accent-text);
 }
 
 button,
@@ -278,7 +281,7 @@ input[type="radio"] {
 .btn-sm {
   min-height: 38px;
   padding: 0 14px;
-  font-size: 11.5px;
+  font-size: 12px;
   border-radius: 12px;
 }
 
