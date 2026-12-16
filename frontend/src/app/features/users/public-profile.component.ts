@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { UserService, PublicProfile } from '../../../services/user.service';
@@ -23,8 +24,20 @@ export class PublicProfileComponent implements OnInit {
     private userService: UserService
   ) {}
 
+  private destroyRef = inject(DestroyRef);
+
   ngOnInit(): void {
-    const id = Number(this.activatedRoute.snapshot.paramMap.get('id'));
+    // Auf jede neue ID reagieren – Profil → anderes Profil verwendet die Seite weiter (#566)
+    this.activatedRoute.paramMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(params => this.openProfile(Number(params.get('id'))));
+  }
+
+  /** Lädt ein Profil; vorher das vorige zurücksetzen (#566). */
+  private openProfile(id: number): void {
+    this.profile = undefined;
+    this.loading = true;
+    this.errorMessage = '';
     if (!id) {
       this.errorMessage = 'Ungültige User-ID.';
       this.loading = false;
