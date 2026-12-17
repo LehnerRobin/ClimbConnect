@@ -1,5 +1,6 @@
 import { Component, Input, OnChanges, inject } from '@angular/core';
 import { AreasService } from '../../../services/areas.service';
+import { WeatherIconComponent } from '../../shared/weather-icon.component';
 import { SectorSun, compassLabel, formatSunWindows } from '../../shared/sun';
 
 /**
@@ -10,11 +11,12 @@ import { SectorSun, compassLabel, formatSunWindows } from '../../shared/sun';
 @Component({
   selector: 'app-sector-sun',
   standalone: true,
+  imports: [WeatherIconComponent],
   template: `
     @if (sun?.available) {
       <div class="sector-sun" role="note">
         <p class="sun-today">
-          <span aria-hidden="true">{{ sun!.today.length ? '☀️' : '⛅' }}</span>
+          <app-weather-icon [kind]="sun!.today.length ? 'sonne' : 'wolke'" />
           <strong>Heute {{ sun!.today.length ? 'ca. ' : '' }}{{ text(sun!.today) }}</strong>
           @if (direction) { <span class="sun-dir">· Wand schaut nach {{ direction }}</span> }
         </p>

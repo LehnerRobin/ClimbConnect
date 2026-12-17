@@ -8,6 +8,7 @@ import { FavoritesService } from '../../../services/favorites.service';
 import { ProjectRoute, UserService } from '../../../services/user.service';
 import { DailyWeather, WeatherService, dayLabel, rainRisk, weatherIcon } from '../../../services/weather.service';
 import { viennaDayKey } from '../../shared/vienna-date';
+import { WeatherIconComponent } from '../../shared/weather-icon.component';
 import { DudesComponent } from '../../shared/dudes.component';
 import {
   WeekendArea, dryWeekendAreas, nextOwnSession, sessionsForProjects,
@@ -23,7 +24,7 @@ import {
 @Component({
   selector: 'app-home-dashboard',
   standalone: true,
-  imports: [RouterLink, DatePipe, DecimalPipe, DudesComponent],
+  imports: [RouterLink, DatePipe, DecimalPipe, DudesComponent, WeatherIconComponent],
   template: `
     <section class="dash" aria-labelledby="dash-title">
       <div class="cc-section-head">
@@ -46,9 +47,9 @@ import {
               <p class="meta">{{ s.date | date:'EEE dd.MM., HH:mm' }} · {{ s.areaName }}</p>
               @if (sessionWeather; as w) {
                 <p class="weather" [class]="'weather ' + risk(w)">
-                  <span class="w-icon" aria-hidden="true">{{ icon(w.weatherCode) }}</span>
+                  <span class="w-icon"><app-weather-icon [kind]="icon(w.weatherCode)" /></span>
                   <span><strong>{{ riskText[risk(w)] }}</strong> · {{ w.description }},
-                    {{ w.tempMax | number:'1.0-0' }}° · 💧 {{ w.precipitationProbability ?? 0 }}%</span>
+                    {{ w.tempMax | number:'1.0-0' }}° · <app-weather-icon kind="tropfen" /> {{ w.precipitationProbability ?? 0 }}%</span>
                 </p>
               } @else {
                 <p class="hint">Wetter gibt's ab 7 Tage vorher.</p>
@@ -67,7 +68,7 @@ import {
                         <span class="wk-name">{{ a.areaName }} @if (a.personal) { <span class="star" title="Favorit oder Projekt">★</span> }</span>
                         <span class="wk-days">
                           @for (d of a.days; track d.date) {
-                            <span [attr.aria-label]="label(d.date) + ': ' + riskText[risk(d)]">{{ label(d.date) }} {{ icon(d.weatherCode) }}</span>
+                            <span class="wk-day" [attr.aria-label]="label(d.date) + ': ' + riskText[risk(d)]">{{ label(d.date) }} <app-weather-icon [kind]="icon(d.weatherCode)" /></span>
                           }
                         </span>
                       </a>
@@ -147,6 +148,9 @@ import {
     .wk { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; padding: 8px 12px; border-radius: 12px; border: 2px solid; color: inherit; text-decoration: none; font-size: clamp(12.5px, 4.5cqi, 14px); }
     .wk-name { font-weight: 700; }
     .wk-days { display: flex; gap: 10px; white-space: nowrap; }
+    /* Symbol etwas größer als die kleine Schrift, sonst wird die Linie zu dünn (#622) */
+    .wk-day { display: inline-flex; align-items: center; gap: 4px; }
+    .wk-day app-weather-icon { font-size: 1.4em; }
     .star { color: var(--amber-600, #C77A1F); }
     .list a { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--paper-50, #F6F2EA); }
     .list a:hover { background: var(--paper-100, #EFE8DA); }
