@@ -1,4 +1,5 @@
 import { Component, Input, OnChanges, inject } from '@angular/core';
+import { WeatherIconComponent } from './weather-icon.component';
 import { DecimalPipe } from '@angular/common';
 import { DailyWeather, RISK_TEXT, WeatherForecast, WeatherService, dayLabel, rainRisk, weatherIcon } from '../../services/weather.service';
 
@@ -9,7 +10,7 @@ import { DailyWeather, RISK_TEXT, WeatherForecast, WeatherService, dayLabel, rai
 @Component({
   selector: 'app-area-weather',
   standalone: true,
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, WeatherIconComponent],
   template: `
     @if (forecast; as w) {
       <section class="cc-card weather" aria-labelledby="weather-title">
@@ -19,7 +20,7 @@ import { DailyWeather, RISK_TEXT, WeatherForecast, WeatherService, dayLabel, rai
             <h2 id="weather-title" class="cc-h3">Jetzt & <em>7 Tage</em></h2>
           </div>
           <div class="now" [attr.aria-label]="'Jetzt: ' + w.current.description + ', ' + (w.current.temperature | number:'1.0-0') + ' Grad'">
-            <span class="now-icon" aria-hidden="true">{{ icon(w.current.weatherCode) }}</span>
+            <span class="now-icon"><app-weather-icon [kind]="icon(w.current.weatherCode)" /></span>
             <span class="now-temp tnum">{{ w.current.temperature | number:'1.0-0' }}°</span>
             <span class="now-text">{{ w.current.description }}<br><small>Wind {{ w.current.windSpeed | number:'1.0-0' }} km/h</small></span>
           </div>
@@ -30,13 +31,13 @@ import { DailyWeather, RISK_TEXT, WeatherForecast, WeatherService, dayLabel, rai
             <li class="day" [class]="'day ' + risk(d)"
                 [attr.aria-label]="label(d.date) + ': ' + d.description + ', ' + (d.tempMin | number:'1.0-0') + ' bis ' + (d.tempMax | number:'1.0-0') + ' Grad, Regen ' + (d.precipitationProbability ?? 0) + ' Prozent, ' + riskText[risk(d)]">
               <span class="day-name">{{ label(d.date) }}</span>
-              <span class="day-icon" aria-hidden="true" [title]="d.description">{{ icon(d.weatherCode) }}</span>
+              <span class="day-icon" [title]="d.description"><app-weather-icon [kind]="icon(d.weatherCode)" /></span>
               <span class="day-temp tnum"><strong>{{ d.tempMax | number:'1.0-0' }}°</strong> {{ d.tempMin | number:'1.0-0' }}°</span>
               <span class="day-rain tnum" aria-hidden="true">
-                💧 {{ d.precipitationProbability ?? 0 }}%
+                <app-weather-icon kind="tropfen" /> {{ d.precipitationProbability ?? 0 }}%
                 @if (d.precipitationSum >= 0.1) { <small>{{ d.precipitationSum | number:'1.0-1' }} mm</small> }
               </span>
-              <span class="day-wind tnum" aria-hidden="true">💨 {{ d.windSpeedMax | number:'1.0-0' }}</span>
+              <span class="day-wind tnum" aria-hidden="true"><app-weather-icon kind="wind" /> {{ d.windSpeedMax | number:'1.0-0' }}</span>
             </li>
           }
         </ol>

@@ -48,9 +48,14 @@ describe('weather helpers', () => {
   });
 
   it('wählt passende Symbole', () => {
-    expect(weatherIcon(0)).toBe('☀️');
-    expect(weatherIcon(63)).toBe('🌧️');
-    expect(weatherIcon(73)).toBe('❄️');
-    expect(weatherIcon(95)).toBe('⛈️');
+    expect(weatherIcon(0)).toBe('sonne');
+    expect(weatherIcon(63)).toBe('regen');
+    expect(weatherIcon(73)).toBe('schnee');
+    expect(weatherIcon(95)).toBe('gewitter');
+    expect(weatherIcon(3)).toBe('wolke');
+    expect(weatherIcon(45)).toBe('nebel');
+    expect(weatherIcon(2)).toBe('heiter');
+    expect(weatherIcon(81)).toBe('schauer');
+    expect(weatherIcon(-1)).toBe('unbekannt');
   });
 });

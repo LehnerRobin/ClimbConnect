@@ -59,19 +59,21 @@ export class WeatherService {
   }
 }
 
-/** Symbol zum WMO-Wettercode. */
-export function weatherIcon(code: number): string {
-  if (code === 0) return '☀️';
-  if (code === 1) return '🌤️';
-  if (code === 2) return '⛅';
-  if (code === 3) return '☁️';
-  if (code === 45 || code === 48) return '🌫️';
-  if (code >= 51 && code <= 67) return '🌧️';
-  if (code >= 71 && code <= 77) return '❄️';
-  if (code === 80 || code === 81 || code === 82) return '🌦️';
-  if (code === 85 || code === 86) return '🌨️';
-  if (code >= 95) return '⛈️';
-  return '🌡️';
+/** Wetterart für das Symbol (#622) – gezeichnet von app-weather-icon statt als Emoji. */
+export type WeatherKind = 'sonne' | 'heiter' | 'wolke' | 'nebel' | 'regen' | 'schauer' | 'schnee' | 'gewitter' | 'unbekannt';
+
+/** Ordnet einen WMO-Wettercode (Open-Meteo) einer Wetterart zu. */
+export function weatherIcon(code: number): WeatherKind {
+  if (code === 0) return 'sonne';
+  if (code === 1 || code === 2) return 'heiter';
+  if (code === 3) return 'wolke';
+  if (code === 45 || code === 48) return 'nebel';
+  if (code >= 51 && code <= 67) return 'regen';
+  if (code >= 71 && code <= 77) return 'schnee';
+  if (code === 80 || code === 81 || code === 82) return 'schauer';
+  if (code === 85 || code === 86) return 'schnee';
+  if (code >= 95) return 'gewitter';
+  return 'unbekannt';
 }
 
 /** Regenrisiko eines Tages (#362): grün, orange oder rot markiert. */
