@@ -28,7 +28,7 @@ public static class ModerationEndpoints
             if (post is null) return Results.NotFound();
 
             if (!await PinnwandEndpoints.IsParticipantAsync(db, post.AppointmentId, userId))
-                return PinnwandEndpoints.Forbidden("Melden können nur Teilnehmer des Termins.");
+                return PinnwandEndpoints.Forbidden("Melden können nur Teilnehmer der Session.");
             if (post.UserId == userId)
                 return Results.BadRequest(new { error = "Eigene Beiträge kannst du nicht melden – lösche sie stattdessen." });
 

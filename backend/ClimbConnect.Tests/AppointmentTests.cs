@@ -135,6 +135,10 @@ public class AppointmentTests : IClassFixture<ClimbConnectFactory>
         var second = await SendAsync(HttpMethod.Post, $"/api/appointments/{appointmentId}/subscribe", other, JsonContent.Create(body));
 
         Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
+        // Einheitlicher Begriff „Session“ auch in Backend-Meldungen (#543)
+        var meldung = await second.Content.ReadAsStringAsync();
+        Assert.Contains("an dieser Session teil", meldung);
+        Assert.DoesNotContain("Termin", meldung);
     }
 
     [Fact]
@@ -147,6 +151,8 @@ public class AppointmentTests : IClassFixture<ClimbConnectFactory>
             JsonContent.Create(new { title = "Vergangen", date = "2020-01-01T18:00:00Z" }));
 
         Assert.Equal(HttpStatusCode.BadRequest, create.StatusCode);
+        var meldung = await create.Content.ReadAsStringAsync();
+        Assert.Contains("Die Session darf nicht in der Vergangenheit liegen", meldung);
     }
 
     [Fact]
