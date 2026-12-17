@@ -14,6 +14,8 @@ Anweisung an die KI (Claude, Codex, Cursor, Copilot …):
   echten Daten (vor jedem Deploy gibt es ein Backup, siehe `docs/DEPLOYMENT.md`).
 - Den Pausenschalter `AUTO_DEPLOY` (Repo-Variable) verwaltet Robin bzw. seine KI in seinem Auftrag –
   in Sitzungen von Mohamed oder Faru **nicht umstellen**.
+- `main` ist geschützt (Ruleset „main schützen“): direkte Pushes werden abgewiesen, gemergt wird nur
+  über einen Pull Request mit grüner CI. **Pull Requests anderer Leute nicht ungefragt mergen.**
   Steht er auf `off`, geht ein Merge erst mit dem nächsten Deploy live.
 
 ## Mein Arbeitsstil

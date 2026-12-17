@@ -14,6 +14,8 @@ Seit 16.12.2026 (#564) spielt der Workflow **Deploy** (`.github/workflows/deploy
   nur Build- und Testfehler.
 - Datenbank-Migrationen laufen beim Start automatisch auf den echten Daten – besonders vorsichtig sein.
 - Den Pausenschalter `AUTO_DEPLOY` (Repo-Variable) nicht umstellen; den verwaltet Robin (bzw. seine KI).
+- `main` ist geschützt: direkte Pushes werden abgewiesen, nur Merge über PR mit grüner CI.
+  Pull Requests anderer Leute nicht ungefragt mergen.
 
 ## Kurz zum Projekt
 
