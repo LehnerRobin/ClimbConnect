@@ -1,5 +1,5 @@
 <div class="section-header">
-  <h2>Termine</h2>
+  <h2>Sessions</h2>
   <span class="count">
     @if (hasFilter) { {{ filtered.length }} von }
     {{ appointments.length }} {{ showPast ? 'gesamt' : 'kommend' }}
@@ -29,7 +29,7 @@
 
   <label class="past-toggle">
     <input type="checkbox" [(ngModel)]="showPast" (ngModelChange)="load()" name="showPast">
-    Auch vergangene Termine
+    Auch vergangene Sessions
   </label>
 
   @if (hasFilter) {
@@ -44,16 +44,16 @@
 @if (loading) {
   <p class="empty-hint">Lädt …</p>
 } @else if (appointments.length === 0) {
-  <p class="empty-hint">{{ showPast ? 'Es gibt keine Termine.' : 'Es gibt keine kommenden Termine.' }}</p>
+  <p class="empty-hint">{{ showPast ? 'Es gibt keine Sessions.' : 'Es gibt keine kommenden Sessions.' }}</p>
 } @else if (filtered.length === 0) {
-  <p class="empty-hint">Keine Termine für diesen Filter.</p>
+  <p class="empty-hint">Keine Sessions für diesen Filter.</p>
 } @else {
   <div class="table-wrap">
     <table class="admin-table">
       <thead>
         <tr>
           <th>Datum</th>
-          <th>Termin</th>
+          <th>Session</th>
           <th>Erstellt von</th>
           <th>Teilnehmer</th>
           <th class="actions-col">Aktionen</th>
@@ -78,11 +78,11 @@
             <td class="actions-col">
               <div class="actions">
                 <a class="cc-btn-outline cc-btn-sm" [routerLink]="['/appointments', a.id]"
-                   [attr.aria-label]="'Termin ' + a.title + ' öffnen (mit Pinnwand)'">Öffnen</a>
+                   [attr.aria-label]="'Session ' + a.title + ' öffnen (mit Pinnwand)'">Öffnen</a>
                 <a class="cc-btn-outline cc-btn-sm" [routerLink]="['/areas', a.areaId, 'appointments', a.id, 'edit']"
-                   [attr.aria-label]="'Termin ' + a.title + ' bearbeiten'">Bearbeiten</a>
+                   [attr.aria-label]="'Session ' + a.title + ' bearbeiten'">Bearbeiten</a>
                 <button type="button" class="cc-btn-danger cc-btn-sm" (click)="remove(a)" [disabled]="busyId === a.id"
-                        [attr.aria-label]="'Termin ' + a.title + ' löschen'">
+                        [attr.aria-label]="'Session ' + a.title + ' löschen'">
                   {{ busyId === a.id ? '…' : 'Löschen' }}
                 </button>
               </div>

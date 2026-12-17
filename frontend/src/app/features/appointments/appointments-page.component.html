@@ -3,7 +3,7 @@
   <app-page-band image="/assets/fels/kampermauer-wiese.jpg" position="center 34%">
     <div class="band-content">
       <p class="cc-eyebrow">ClimbConnect · Sessions</p>
-      <h1 class="cc-h1">Alle <em>Termine</em></h1>
+      <h1 class="cc-h1">Alle <em>Sessions</em></h1>
       <p class="cc-lead">Finde Tage mit Sessions zum Mitmachen – je dunkler der Tag, desto mehr Sessions – und plane deinen Ausflug danach.</p>
       <!-- Direkt planen statt Umweg über die Gebietsliste; gewählter Kalendertag wird übernommen (#504) -->
       <div class="plan-action">
@@ -28,7 +28,7 @@
               @if (selectedKey) {
                 {{ selectedLabel }}
               } @else {
-                Termine im <em>{{ monthName }}</em>
+                Sessions im <em>{{ monthName }}</em>
               }
             </h2>
           </div>
@@ -64,7 +64,7 @@
         } @else if (groups.length === 0) {
           <div class="cc-state">
             <p class="cc-small">
-              {{ selectedKey ? 'An diesem Tag gibt es keine Termine.' : 'In diesem Monat gibt es keine Termine.' }}
+              {{ selectedKey ? 'An diesem Tag gibt es keine Sessions.' : 'In diesem Monat gibt es keine Sessions.' }}
             </p>
             @if (isLoggedIn) {
               <a routerLink="/appointments/new" [queryParams]="planQueryParams" class="cc-btn cc-btn-sm">+ Session planen</a>

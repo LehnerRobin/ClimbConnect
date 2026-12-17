@@ -9,7 +9,7 @@
 
 - [x] 2.1 Gebietsseite setzt nach dem Laden „Gebietsname · ClimbConnect“ – Test in der Gebietsseiten-Spec
 - [x] 2.2 Routenseite setzt nach dem Laden „Routenname (Grad) · ClimbConnect“ in der Skala der Benutzer:in – Test in der Routenseiten-Spec
-- [ ] 2.3 Session-Seite und öffentliches Profil setzen nach dem Laden Sessiontitel bzw. Benutzername – im Browser geprüft
+- [x] 2.3 Session-Seite und öffentliches Profil setzen nach dem Laden Sessiontitel bzw. Benutzername – im Browser geprüft
 
 ## 3. Abschluss
 

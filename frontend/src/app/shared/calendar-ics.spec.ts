@@ -42,3 +42,12 @@ describe('calendar-ics (#353)', () => {
     expect(folded.split('\r\n').map((l, i) => i === 0 ? l : l.slice(1)).join('')).toBe('DESCRIPTION:' + 'ä'.repeat(100));
   });
 });
+
+/** Einheitlicher Begriff „Session“ (#499, OpenSpec begriff-session). */
+describe('calendar-ics – Begriff „Session“ (#499)', () => {
+  it('verwendet im Kalender-Eintrag „Session“ und nicht „Termin“', () => {
+    const ics = buildIcs({ uid: 'appointment-1@climbconnect', title: 'Abendsession', start: '2026-12-20T17:00:00Z' }, new Date('2026-12-17T10:00:00Z'));
+    expect(ics).toContain('PRODID:-//ClimbConnect//Sessions//DE');
+    expect(ics).not.toMatch(/termin/i);
+  });
+});

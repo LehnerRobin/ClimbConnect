@@ -37,7 +37,7 @@
               <span class="cc-chip-glass cc-glass">{{ sectors.length }} Sektoren</span>
             }
             @if (appointments.length > 0) {
-              <span class="cc-chip-glass cc-glass">{{ appointments.length }} Termine</span>
+              <span class="cc-chip-glass cc-glass">{{ appointments.length }} Sessions</span>
             }
           </div>
         </div>
@@ -154,7 +154,7 @@
               <h3 class="cc-h3">Routen werden gerade eingepflegt</h3>
               <p class="cc-small">
                 Für dieses Gebiet tragen wir Sektoren, Routen und Topos mit eigenen Wandfotos ein.
-                Schau bald wieder vorbei – Termine kannst du hier schon jetzt ausmachen.
+                Schau bald wieder vorbei – Sessions kannst du hier schon jetzt planen.
               </p>
             </div>
           } @else {
@@ -254,7 +254,7 @@
           <section class="cc-stack" aria-labelledby="sessions-title">
             <div class="cc-section-head">
               <div>
-                <h2 id="sessions-title" class="cc-h2 side-title">Kommende <em>Termine</em></h2>
+                <h2 id="sessions-title" class="cc-h2 side-title">Kommende <em>Sessions</em></h2>
               </div>
             </div>
 
@@ -277,7 +277,7 @@
                 (daySelected)="selectCalendarDay($event)" />
               @if (selectedDay) {
                 <p class="day-filter cc-small">
-                  {{ visibleAppointments.length }} {{ visibleAppointments.length === 1 ? 'Termin' : 'Termine' }} am {{ selectedDay | date:'dd.MM.yyyy' }}
+                  {{ visibleAppointments.length }} {{ visibleAppointments.length === 1 ? 'Session' : 'Sessions' }} am {{ selectedDay | date:'dd.MM.yyyy' }}
                   · <button type="button" class="cc-link" (click)="selectedDay = null">alle zeigen</button>
                 </p>
               }
@@ -319,7 +319,7 @@
                     </button>
 
                     <!-- Alle Infos auf der eigenen Termin-Seite -->
-                    <a class="appointment-page-link" [routerLink]="['/appointments', appointment.id]">Zur Termin-Seite →</a>
+                    <a class="appointment-page-link" [routerLink]="['/appointments', appointment.id]">Zur Session-Seite →</a>
 
                     @if (appointment.meetingPoint) {
                       <p class="appointment-meeting">Treffpunkt: {{ appointment.meetingPoint }}</p>
@@ -365,7 +365,7 @@
                     <div class="ticket-actions">
                       @if (isLoggedIn()) {
                         @if (isOwnAppointment(appointment)) {
-                          <span class="creator-hint">Du hast diesen Termin erstellt</span>
+                          <span class="creator-hint">Du hast diese Session erstellt</span>
                         } @else if (isSubscribed(appointment.id)) {
                           <button type="button" class="cc-btn-glass cc-btn-sm" (click)="unsubscribe(appointment)">Austreten</button>
                         } @else {

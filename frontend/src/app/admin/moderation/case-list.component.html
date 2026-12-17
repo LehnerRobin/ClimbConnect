@@ -1,7 +1,7 @@
 <div class="section-header">
   <div>
     <h2>Pinnwand-Meldungen</h2>
-    <p class="section-sub">Ein Fall pro Termin. Fälle werden 30 Tage nach der letzten Meldung automatisch gelöscht.</p>
+    <p class="section-sub">Ein Fall pro Session. Fälle werden 30 Tage nach der letzten Meldung automatisch gelöscht.</p>
   </div>
   <button type="button" class="btn btn-secondary btn-sm" (click)="load()" [disabled]="loading">Aktualisieren</button>
 </div>
@@ -26,7 +26,7 @@
             <h3>
               {{ c.appointmentTitle }}
               @if (c.appointmentDeleted) {
-                <span class="tag tag-muted">Termin gelöscht</span>
+                <span class="tag tag-muted">Session gelöscht</span>
               }
             </h3>
             <p class="case-sub">

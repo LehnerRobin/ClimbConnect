@@ -62,7 +62,7 @@ export function isFullyBooked(count: number | null | undefined, max: number | nu
         <span class="dudes-tag dudes-send" title="Hier fehlen noch Leute – komm mit!">Send Dudes!</span>
         <span class="dudes-tag dudes-missing">{{ status }}</span>
       } @else if (!past) {
-        <span class="dudes-tag dudes-ok" title="Genug Leute angemeldet – der Termin findet statt">✓ {{ status }}</span>
+        <span class="dudes-tag dudes-ok" title="Genug Leute angemeldet – die Session findet statt">✓ {{ status }}</span>
       }
       @if (subscribed) {
         <span class="dudes-tag dudes-in">Du bist dabei</span>

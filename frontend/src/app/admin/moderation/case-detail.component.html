@@ -13,7 +13,7 @@
           <p class="cc-eyebrow">Fall #{{ caseData.id }} · Pinnwand-Meldung</p>
           <h1 class="cc-h1">{{ caseData.appointmentTitle }}</h1>
           @if (caseData.appointmentDeleted) {
-            <span class="tag tag-muted band-tag">Termin gelöscht</span>
+            <span class="tag tag-muted band-tag">Session gelöscht</span>
           }
           <p class="cc-lead">
             {{ caseData.areaName ?? 'Unbekanntes Gebiet' }}
@@ -90,7 +90,7 @@
         <div class="section-header">
           <div>
             <h2>Pinnwand-Verlauf</h2>
-            <p class="section-sub">Gespeicherte Kopie – bleibt erhalten, auch wenn Beiträge oder der Termin gelöscht werden.</p>
+            <p class="section-sub">Gespeicherte Kopie – bleibt erhalten, auch wenn Beiträge oder die Session gelöscht werden.</p>
           </div>
           <label class="toggle-label">
             <input type="checkbox" [(ngModel)]="onlyReported">

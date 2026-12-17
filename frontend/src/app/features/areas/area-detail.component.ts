@@ -249,7 +249,7 @@ export class AreaDetailComponent implements OnInit, OnDestroy {
         // Beitritts-Status kommt vom Server, damit er auch nach dem Neuladen stimmt
         this.subscribedIds = new Set(appointments.filter(a => a.isSubscribed).map(a => a.id));
       },
-      error: () => { this.appointmentsError = 'Termine konnten nicht geladen werden.'; }
+      error: () => { this.appointmentsError = 'Sessions konnten nicht geladen werden.'; }
     });
   }
 
@@ -321,7 +321,7 @@ export class AreaDetailComponent implements OnInit, OnDestroy {
   }
 
   deleteAppointment(appointment: Appointment): void {
-    const confirmed = window.confirm(`Termin "${appointment.title}" wirklich löschen?`);
+    const confirmed = window.confirm(`Session "${appointment.title}" wirklich löschen?`);
     if (!confirmed) {
       return;
     }
@@ -338,8 +338,8 @@ export class AreaDetailComponent implements OnInit, OnDestroy {
       error: (error) => {
         console.error('Appointment delete error:', error);
         this.appointmentActionError = error.status === 401 || error.status === 403
-          ? 'Du darfst nur eigene Termine löschen.'
-          : 'Termin konnte nicht gelöscht werden.';
+          ? 'Du darfst nur eigene Sessions löschen.'
+          : 'Session konnte nicht gelöscht werden.';
         this.deletingAppointmentId = null;
       }
     });

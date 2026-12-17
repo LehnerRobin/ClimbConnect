@@ -108,7 +108,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.appointments = [];
-        this.errorMessage = 'Termine konnten nicht geladen werden.';
+        this.errorMessage = 'Sessions konnten nicht geladen werden.';
         this.loading = false;
       }
     });

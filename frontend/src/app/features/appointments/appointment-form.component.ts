@@ -109,7 +109,7 @@ export class AppointmentFormComponent implements OnInit {
         this.loading = false;
       },
       error: () => {
-        this.errorMessage = 'Termin konnte nicht geladen werden.';
+        this.errorMessage = 'Session konnte nicht geladen werden.';
         this.loading = false;
       }
     });
@@ -140,14 +140,14 @@ export class AppointmentFormComponent implements OnInit {
       return;
     }
     if (start.getTime() < Date.now() && (!this.isEditMode || start.getTime() !== this.loadedStart)) {
-      this.errorMessage = 'Der Termin darf nicht in der Vergangenheit liegen.';
+      this.errorMessage = 'Die Session darf nicht in der Vergangenheit liegen.';
       return;
     }
 
     const min = this.form.minParticipants || MIN_DUDES;
     const max = this.form.maxParticipants || null;
     if (min < MIN_DUDES) {
-      this.errorMessage = `Mindestens ${MIN_DUDES} Dudes – allein klettern braucht keinen Termin.`;
+      this.errorMessage = `Mindestens ${MIN_DUDES} Dudes – allein klettern braucht keine Session.`;
       return;
     }
     if (max !== null && max < min) {
@@ -184,11 +184,11 @@ export class AppointmentFormComponent implements OnInit {
 
         if (error.status === 401 || error.status === 403) {
           this.errorMessage = this.isEditMode
-            ? 'Du darfst nur eigene Termine bearbeiten.'
+            ? 'Du darfst nur eigene Sessions bearbeiten.'
             : 'Du musst eingeloggt sein, um eine Klettersession zu erstellen.';
         } else {
           this.errorMessage = this.isEditMode
-            ? 'Termin konnte nicht gespeichert werden.'
+            ? 'Session konnte nicht gespeichert werden.'
             : 'Klettersession konnte nicht erstellt werden.';
         }
       }

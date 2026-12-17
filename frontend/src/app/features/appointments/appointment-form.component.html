@@ -7,13 +7,13 @@
       <a [routerLink]="['/areas', areaId]" class="cc-back">← Zurück zum Gebiet</a>
     }
     <div class="band-copy">
-      <p class="cc-eyebrow">{{ isEditMode ? 'Termin bearbeiten' : 'Neuer Termin' }}</p>
+      <p class="cc-eyebrow">{{ isEditMode ? 'Session bearbeiten' : 'Neue Session' }}</p>
       <h1 class="cc-h1">Klettersession<br><em>{{ isEditMode ? 'bearbeiten' : 'erstellen' }}</em></h1>
       <p class="cc-lead">
         @if (isEditMode) {
           Ändere Datum, Treffpunkt, Beschreibung und Teilnehmerzahl deiner eigenen Session.
         } @else {
-          Erstelle einen Termin, damit andere Benutzer daran teilnehmen können.
+          Erstelle eine Session, damit andere Benutzer daran teilnehmen können.
         }
       </p>
     </div>
@@ -24,7 +24,7 @@
     @if (loading) {
       <div class="cc-state">
         <div class="spinner"></div>
-        <p class="cc-small">Termin wird geladen...</p>
+        <p class="cc-small">Session wird geladen...</p>
       </div>
     } @else {
 

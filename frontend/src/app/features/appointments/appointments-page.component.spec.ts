@@ -101,7 +101,7 @@ describe('AppointmentsPageComponent', () => {
     const page = create();
     page.loadMonth();
     requests[0].error(new Error('offline'));
-    expect(page.errorMessage).toBe('Termine konnten nicht geladen werden.');
+    expect(page.errorMessage).toBe('Sessions konnten nicht geladen werden.');
     expect(page.loading).toBeFalse();
   });
 

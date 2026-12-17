@@ -109,7 +109,7 @@ describe('AdminAppointmentsComponent (#223)', () => {
 
     page.remove(page.appointments[0]);
 
-    expect(page.error).toBe('Termin konnte nicht gelöscht werden.');
+    expect(page.error).toBe('Session konnte nicht gelöscht werden.');
     expect(page.appointments.length).toBe(3);
   });
 
