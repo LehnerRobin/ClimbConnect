@@ -1,4 +1,5 @@
 import { CarabinerSpinnerComponent } from '../../shared/carabiner-spinner.component';
+import { EmptyStateComponent } from '../../shared/empty-state.component';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -12,7 +13,7 @@ import { PageBandComponent } from '../../shared/page-band.component';
 @Component({
   selector: 'app-progress-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, PageBandComponent, CarabinerSpinnerComponent],
+  imports: [CommonModule, FormsModule, PageBandComponent, CarabinerSpinnerComponent, EmptyStateComponent],
   templateUrl: './progress-form.component.html',
   styleUrl: './progress-form.component.css'
 })
@@ -120,6 +121,14 @@ export class ProgressFormComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  /**
+   * Neue Begehung ohne Route (z. B. über „+ Begehung eintragen“ im Logbuch)? Dann zeigen wir
+   * statt des Formulars einen Hinweis – eine Begehung gehört immer zu einer Route (#600).
+   */
+  get needsRoute(): boolean {
+    return !this.isEditMode && !this.routeId;
   }
 
   submit(): void {

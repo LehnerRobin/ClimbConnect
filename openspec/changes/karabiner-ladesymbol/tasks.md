@@ -21,7 +21,8 @@
 
 ## 5. Abschluss
 
-- [ ] 5.1 Im Browser mit gedrosseltem Netz (DevTools „Slow 4G“) Anmelden, Begehung eintragen und Session beitreten geprüft: Karabiner dreht sich, Knopf springt nicht in der Breite, bei „weniger Bewegung“ steht er still; Tests grün (Backend + Frontend) und lokal im Browser geprüft (PC + Handy)
+- [x] 5.1 Im Browser mit gedrosseltem Netz (DevTools „Slow 4G“) Anmelden, Begehung eintragen und Session beitreten geprüft: Karabiner dreht sich, Knopf springt nicht in der Breite, bei „weniger Bewegung“ steht er still; Tests grün (Backend + Frontend) und lokal im Browser geprüft (PC + Handy)
+  - Live geprüft (Mohamed, 17.12.2026): Anmelden, Session beitreten/austreten passen. Begehung eintragen live noch nicht möglich (keine Routen) – im Test abgedeckt; nach dem Einpflegen der Routen über die Routenseite nachprüfen
 
 ## Workflow follow-up
 
