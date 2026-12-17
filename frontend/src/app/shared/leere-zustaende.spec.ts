@@ -122,7 +122,7 @@ describe('Gebietsseite ohne Nullen und mit Aktion (#497)', () => {
       providers: [
         provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
         { provide: AuthService, useValue: { isAuthenticated: () => loggedIn, getUserId: () => (loggedIn ? 1 : null), hasRole: () => false, getUsername: () => null, getToken: () => null } },
-        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '31' })), snapshot: { paramMap: convertToParamMap({ id: '31' }), queryParamMap: convertToParamMap({}), fragment: null } } }
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '31' })), queryParamMap: of(convertToParamMap({ tab: 'sessions' })), snapshot: { paramMap: convertToParamMap({ id: '31' }), queryParamMap: convertToParamMap({ tab: 'sessions' }), fragment: null } } }
       ]
     });
     const http = TestBed.inject(HttpTestingController);
@@ -181,7 +181,7 @@ describe('Begriff „Session“ statt „Termin“ (#499)', () => {
       providers: [
         provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
         { provide: AuthService, useValue: { isAuthenticated: () => true, getUserId: () => 1, hasRole: () => false, getUsername: () => null, getToken: () => null } },
-        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '41' })), snapshot: { paramMap: convertToParamMap({ id: '41' }), queryParamMap: convertToParamMap({}), fragment: null } } }
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '41' })), queryParamMap: of(convertToParamMap({ tab: 'sessions' })), snapshot: { paramMap: convertToParamMap({ id: '41' }), queryParamMap: convertToParamMap({ tab: 'sessions' }), fragment: null } } }
       ]
     });
     const http = TestBed.inject(HttpTestingController);

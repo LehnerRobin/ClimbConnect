@@ -8,7 +8,8 @@ import { WeatherService, RainRisk, rainRisk } from '../../../services/weather.se
 import { appleMapsDirections, googleMapsDirections, isAppleDevice } from '../../shared/navigation-links';
 import { Component, DestroyRef, ElementRef, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { of } from 'rxjs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { pageTitle } from '../../title.strategy';
 import { CommonModule } from '@angular/common';
@@ -43,6 +44,22 @@ interface SectorWithRoutes extends Sector {
 import { SectorSunComponent } from './sector-sun.component';
 import { EmptyStateComponent } from '../../shared/empty-state.component';
 import { SkeletonComponent } from '../../shared/skeleton.component';
+/** Die vier Reiter der Gebietsseite (#502); der Wert steht so in der Adresse (?tab=…). */
+export type AreaTab = 'uebersicht' | 'routen' | 'sessions' | 'anreise';
+
+/** Reihenfolge und Beschriftung der Reiter (#502). */
+export const AREA_TABS: ReadonlyArray<{ id: AreaTab; label: string }> = [
+  { id: 'uebersicht', label: 'Übersicht' },
+  { id: 'routen', label: 'Routen' },
+  { id: 'sessions', label: 'Sessions' },
+  { id: 'anreise', label: 'Anreise' }
+];
+
+/** Unbekannter oder fehlender Wert in ?tab= → Übersicht (#502). */
+export function parseAreaTab(value: string | null | undefined): AreaTab {
+  return AREA_TABS.some(t => t.id === value) ? (value as AreaTab) : 'uebersicht';
+}
+
 @Component({
   selector: 'app-area-detail',
   standalone: true,
@@ -138,6 +155,12 @@ export class AreaDetailComponent implements OnInit, OnDestroy {
   appointmentDetailError: Record<number, string> = {};
 
   private destroyRef = inject(DestroyRef);
+  private router = inject(Router);
+
+  /** Reiter der Seite (#502). */
+  readonly tabs = AREA_TABS;
+  /** Gewählter Reiter – kommt allein aus der Adresse (?tab=), damit Teilen und Zurück funktionieren. */
+  readonly tab = signal<AreaTab>('uebersicht');
 
   ngOnDestroy(): void {
     this.descriptionObserver?.disconnect();
@@ -168,6 +191,55 @@ export class AreaDetailComponent implements OnInit, OnDestroy {
     this.route.paramMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(params => this.openArea(Number(params.get('id'))));
+
+    // Reiter aus ?tab= lesen; der alte Link …#sektoren (Session-Seite) öffnet „Routen“ (#502)
+    (this.route.queryParamMap ?? of(this.route.snapshot.queryParamMap))
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(query => {
+        const wanted = query.get('tab');
+        const fromFragment = !wanted && this.route.snapshot.fragment === 'sektoren' ? 'routen' : null;
+        this.tab.set(fromFragment ?? parseAreaTab(wanted));
+        if (this.tab() === 'uebersicht') this.loadAllSectorRoutes();
+      });
+  }
+
+  /**
+   * Reiter wechseln (#502): über den Router, damit ein Verlaufseintrag entsteht (Zurück-Taste)
+   * und der Link teilbar ist. „Übersicht“ ist der Standard und steht nicht in der Adresse.
+   */
+  selectTab(id: AreaTab): void {
+    if (id === this.tab()) return;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab: id === 'uebersicht' ? null : id },
+      queryParamsHandling: 'merge'
+    });
+  }
+
+  /** Tastatur in der Reiter-Leiste (WAI-ARIA-Tabs): Pfeil links/rechts, Pos1, Ende (#502). */
+  onTabKey(event: KeyboardEvent): void {
+    const i = this.tabs.findIndex(t => t.id === this.tab());
+    const next = event.key === 'ArrowRight' ? (i + 1) % this.tabs.length
+      : event.key === 'ArrowLeft' ? (i - 1 + this.tabs.length) % this.tabs.length
+      : event.key === 'Home' ? 0
+      : event.key === 'End' ? this.tabs.length - 1
+      : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    const id = this.tabs[next].id;
+    this.selectTab(id);
+    // Fokus mitnehmen, sobald der neue Reiter gezeichnet ist
+    setTimeout(() => document.getElementById('tab-' + id)?.focus());
+  }
+
+  /** Übersicht zeigt die Routenanzahl je Sektor – dafür die (wenigen) Routenlisten nachladen (#502). */
+  private loadAllSectorRoutes(): void {
+    for (const sector of this.sectors) this.ensureRoutes(sector);
+  }
+
+  /** Summe der geladenen Routen eines Sektors; null, solange sie noch laden (#502). */
+  routeCountOf(sector: SectorWithRoutes): number | null {
+    return sector.routesLoaded ? sector.routes.length : null;
   }
 
   /** Lädt ein Gebiet und setzt vorher alles zurück, was noch zum vorigen Gebiet gehört (#566). */
@@ -229,6 +301,7 @@ export class AreaDetailComponent implements OnInit, OnDestroy {
           highlightedRouteId: null,
           routesLoaded: false
         }));
+        if (this.tab() === 'uebersicht') this.loadAllSectorRoutes();
         this.scrollToFragment();
       },
       error: () => {

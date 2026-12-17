@@ -469,3 +469,66 @@
 /* Lade-Platzhalter (#507) */
 .band-skeleton { display: grid; gap: 14px; max-width: 640px; }
 .content-skeleton { display: grid; gap: 20px; }
+
+/* ================= Reiter (#502) ================= */
+.area-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 28px;
+  border-bottom: 1px solid var(--cc-line, #DCD5C7);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.area-tabs::-webkit-scrollbar { display: none; }
+
+.area-tab {
+  flex: none;
+  padding: 12px 18px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--cc-muted, #3F3B33);
+  font: 700 15px var(--cc-sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.area-tab:hover { color: var(--cc-text, #1C1A16); }
+.area-tab.on {
+  color: var(--cc-text, #1C1A16);
+  border-bottom-color: var(--cc-accent, #E9A04B);
+}
+.area-tab:focus-visible { outline: 2.5px solid var(--amber-500, #C3791F); outline-offset: -2px; }
+
+.tab-panel { display: grid; gap: 28px; }
+
+/* Übersicht und Anreise: zwei Spalten am PC, eine am Handy */
+.tab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.tab-narrow { max-width: 760px; }
+
+.summary-list { list-style: none; margin: 8px 0 14px; padding: 0; display: grid; gap: 2px; }
+.summary-list li {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: 9px 0; border-bottom: 1px solid var(--cc-line, #DCD5C7);
+}
+.summary-name { font-weight: 700; }
+.summary-count { color: var(--cc-muted, #3F3B33); }
+
+.anreise-links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 12px; }
+
+/* Handy: Leiste bleibt beim Scrollen oben sichtbar, Reiter wischbar */
+@media (max-width: 700px) {
+  .area-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin-inline: -20px;
+    padding-inline: 12px;
+    background: var(--cc-paper, #F6F2EA);
+  }
+  .area-tab { padding: 12px 14px; font-size: 14px; }
+}

@@ -43,6 +43,13 @@ describe('ClimbConnectTitleStrategy', () => {
     expect(title.getTitle()).toBe('Klettergebiete · ClimbConnect');
   });
 
+  it('lässt den Titel bei reinen Query-Änderungen (?tab=…) unverändert (#502)', async () => {
+    await router.navigateByUrl('/areas');
+    title.setTitle('Steinbruch Dörnbach · ClimbConnect');   // z. B. von einer Detailseite gesetzt
+    await router.navigateByUrl('/areas?tab=routen');
+    expect(title.getTitle()).toBe('Steinbruch Dörnbach · ClimbConnect');
+  });
+
   it('setzt für eine Route ohne title den Starttitel', async () => {
     await router.navigateByUrl('/appointments');
     await router.navigateByUrl('/home');

@@ -22,7 +22,16 @@ export function pageTitle(name: string): string {
 export class ClimbConnectTitleStrategy extends TitleStrategy {
   private readonly title = inject(Title);
 
+  /** Pfad der letzten Navigation (ohne ?… und #…). */
+  private lastPath: string | null = null;
+
   override updateTitle(snapshot: RouterStateSnapshot): void {
+    // Ändern sich nur Query-Parameter (z. B. ?tab=routen, ?datum=…), bleibt es dieselbe Seite –
+    // dann den Titel nicht anfassen, sonst würde z. B. „Steinbruch Dörnbach“ zu „Gebiet“ (#502).
+    const path = snapshot.url.split(/[?#]/)[0];
+    if (path === this.lastPath) return;
+    this.lastPath = path;
+
     const name = this.buildTitle(snapshot);
     this.title.setTitle(name ? pageTitle(name) : START_TITLE);
   }
