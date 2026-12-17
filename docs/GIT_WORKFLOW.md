@@ -17,7 +17,7 @@ und einen Pull Request.
 > nur Build- und Testfehler, nicht, wie etwas aussieht. Vor Präsentationen kann der automatische
 > Deploy pausiert werden (`AUTO_DEPLOY` = `off`, siehe [DEPLOYMENT.md](DEPLOYMENT.md#neue-version-einspielen)).
 
-## Planung: Issue → OpenSpec → Board (seit Sprint 4)
+## Planung: Issue → OpenSpec → Board (seit 04.12.2026)
 
 Jede neue Änderung wird **zuerst geplant, dann programmiert** (Feedback Professor, 04.12.2026):
 
