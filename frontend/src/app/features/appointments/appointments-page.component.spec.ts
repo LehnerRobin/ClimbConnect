@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, Subject } from 'rxjs';
-import { AppointmentsPageComponent } from './appointments-page.component';
+import { AppointmentsPageComponent, ONLY_FAVORITES_KEY } from './appointments-page.component';
 import { Appointment, AreasService } from '../../../services/areas.service';
 import { AuthService } from '../../../services/auth.service';
 import { FavoritesService } from '../../../services/favorites.service';
@@ -11,8 +11,15 @@ describe('AppointmentsPageComponent', () => {
   let requests: Subject<Appointment[]>[];
   /** Lieblingsgebiete des Test-Users; der Test setzt sie vor create(). */
   let favoriteIds: number[] = [];
+  /** Angemeldet? Der Test setzt es vor create(). */
+  let loggedIn = false;
 
-  beforeEach(() => favoriteIds = []);
+  beforeEach(() => {
+    favoriteIds = [];
+    loggedIn = false;
+    localStorage.removeItem(ONLY_FAVORITES_KEY);
+  });
+  afterEach(() => localStorage.removeItem(ONLY_FAVORITES_KEY));
 
   function create(): AppointmentsPageComponent {
     requests = [];
@@ -28,8 +35,8 @@ describe('AppointmentsPageComponent', () => {
       imports: [AppointmentsPageComponent],
       providers: [
         provideRouter([]), { provide: AreasService, useValue: service },
-        // Anmeldestatus für „+ Session planen“ (#504) – hier egal, Gast reicht
-        { provide: AuthService, useValue: { isAuthenticated: () => false } },
+        // Anmeldestatus für „
+                { provide: AuthService, useValue: { isAuthenticated: () => loggedIn } },
         {
           provide: FavoritesService,
           useValue: {
@@ -215,6 +222,29 @@ describe('AppointmentsPageComponent', () => {
       page.areaFilter = 2;
       page.toggleFavorites();
       expect(page.areaFilter).toBe(2);
+    });
+
+        it('merkt sich den eingeschalteten Filter für den nächsten Besuch', () => {
+      const page = loadDecember();
+      page.toggleFavorites();
+      expect(localStorage.getItem(ONLY_FAVORITES_KEY)).toBe('1');
+      page.toggleFavorites();
+      expect(localStorage.getItem(ONLY_FAVORITES_KEY)).toBeNull();
+    });
+
+    it('ist beim nächsten Besuch wieder an, wenn man angemeldet ist', () => {
+      localStorage.setItem(ONLY_FAVORITES_KEY, '1');
+      loggedIn = true;
+      const page = create();
+      page.ngOnInit();
+      expect(page.onlyFavorites).toBeTrue();
+    });
+
+    it('bleibt für Gäste aus, auch wenn noch etwas gespeichert ist', () => {
+      localStorage.setItem(ONLY_FAVORITES_KEY, '1');
+      const page = create();
+      page.ngOnInit();
+      expect(page.onlyFavorites).toBeFalse();
     });
 
     it('erkennt, dass es noch keine Lieblingsgebiete gibt', () => {
