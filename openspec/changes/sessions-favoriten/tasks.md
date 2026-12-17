@@ -9,7 +9,7 @@
 
 ## 2. Abschluss
 
-- [ ] 2.1 Tests grün (Backend + Frontend) und lokal im Browser geprüft: PC und Handy, mit und ohne Lieblingsgebiete, nicht angemeldet
+- [x] 2.1 Tests grün (Backend + Frontend) und lokal im Browser geprüft: PC und Handy, mit und ohne Lieblingsgebiete, nicht angemeldet
 
 ## Workflow follow-up
 
