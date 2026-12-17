@@ -64,7 +64,7 @@ export function buildIcs(event: IcsEvent, now: Date = new Date()): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//ClimbConnect//Termine//DE',
+    'PRODID:-//ClimbConnect//Sessions//DE',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',

@@ -111,7 +111,7 @@ describe('Gebietsliste ohne Nullen (#497)', () => {
   it('Karte zeigt Werte über 0', () => {
     const el = render([{ id: 1, name: 'Belebt', todayVisitors: 3, todayAppointments: 1, nextWeekVisitors: 2 }]);
     expect(el.querySelector('.area-card .image-badge')?.textContent?.trim()).toBe('3 heute');
-    expect(el.querySelector('.area-card .area-activity')?.textContent?.trim()).toBe('1 Termin heute · Nächste 7 Tage: 2 Leute');
+    expect(el.querySelector('.area-card .area-activity')?.textContent?.trim()).toBe('1 Session heute · Nächste 7 Tage: 2 Leute');
   });
 });
 
@@ -153,5 +153,46 @@ describe('Gebietsseite ohne Nullen und mit Aktion (#497)', () => {
     const btn = render(false).querySelector('app-empty-state a');
     expect(btn?.textContent).toContain('Anmelden');
     expect(btn?.getAttribute('href')).toBe('/login');
+  });
+});
+
+/** Einheitlicher Begriff „Session“ (#499, OpenSpec begriff-session). */
+describe('Begriff „Session“ statt „Termin“ (#499)', () => {
+  it('Sessions-Seite zeigt „Sessions“ und kein „Termin“', async () => {
+    const { AppointmentsPageComponent } = await import('../features/appointments/appointments-page.component');
+    TestBed.configureTestingModule({
+      imports: [AppointmentsPageComponent],
+      providers: [
+        provideRouter([]),
+        { provide: AreasService, useValue: { getAreas: () => of([]), getAppointmentsInRange: () => of([]) } },
+        { provide: AuthService, useValue: { isAuthenticated: () => true } }
+      ]
+    });
+    const fixture = TestBed.createComponent(AppointmentsPageComponent);
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent!;
+    expect(text).toContain('Sessions');
+    expect(text).not.toMatch(/termin/i);
+  });
+
+  it('Gebietsseite zeigt „Kommende Sessions“ und kein „Termin“', () => {
+    TestBed.configureTestingModule({
+      imports: [AreaDetailComponent],
+      providers: [
+        provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+        { provide: AuthService, useValue: { isAuthenticated: () => true, getUserId: () => 1, hasRole: () => false, getUsername: () => null, getToken: () => null } },
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '41' })), snapshot: { paramMap: convertToParamMap({ id: '41' }), queryParamMap: convertToParamMap({}), fragment: null } } }
+      ]
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(AreaDetailComponent);
+    fixture.detectChanges();
+    http.match(r => r.url === `${environment.apiUrl}/api/areas/41`).forEach(r => r.flush({ id: 41, name: 'Steinbruch Dörnbach' }));
+    http.match(r => r.url.endsWith('/api/areas/41/sectors')).forEach(r => r.flush([]));
+    http.match(r => /\/areas\/41\/appointments/.test(r.url)).forEach(r => r.flush([{ id: 5, areaId: 41, title: 'Abend', date: '2099-01-01T17:00:00Z', participantCount: 2 }]));
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent!;
+    expect(text).toContain('Kommende Sessions');
+    expect(text).not.toMatch(/termin/i);
   });
 });

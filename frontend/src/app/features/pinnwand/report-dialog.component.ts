@@ -82,7 +82,7 @@ export class ReportDialogComponent implements AfterViewInit {
   private messageFor(err: HttpErrorResponse): string {
     const serverText = err.error?.error as string | undefined;
     switch (err.status) {
-      case 403: return serverText ?? 'Nur Teilnehmer dieses Termins können Beiträge melden.';
+      case 403: return serverText ?? 'Nur Teilnehmer dieser Session können Beiträge melden.';
       case 409: return serverText ?? 'Du hast diesen Beitrag bereits gemeldet.';
       case 404: return 'Der Beitrag existiert nicht mehr.';
       case 400: return serverText ?? 'Die Meldung ist unvollständig.';

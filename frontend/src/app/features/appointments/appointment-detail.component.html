@@ -10,13 +10,13 @@
     @if (loading) {
       <div class="band-state">
         <div class="spinner"></div>
-        <p class="cc-lead">Termin wird geladen...</p>
+        <p class="cc-lead">Session wird geladen...</p>
       </div>
 
     } @else if (notFound) {
       <div class="band-state">
-        <h1 class="cc-h1">Termin nicht <em>gefunden</em></h1>
-        <p class="cc-lead">Diesen Termin gibt es nicht (mehr). Vielleicht wurde er abgesagt oder gelöscht.</p>
+        <h1 class="cc-h1">Session nicht <em>gefunden</em></h1>
+        <p class="cc-lead">Diese Session gibt es nicht (mehr). Vielleicht wurde sie abgesagt oder gelöscht.</p>
         <div>
           <a routerLink="/areas" class="cc-btn">Zu den Gebieten</a>
         </div>
@@ -24,7 +24,7 @@
 
     } @else if (loadError) {
       <div class="band-state">
-        <h1 class="cc-h1">Termin konnte nicht <em>geladen werden</em></h1>
+        <h1 class="cc-h1">Session konnte nicht <em>geladen werden</em></h1>
         <p class="cc-lead">{{ loadError }}</p>
         <div>
           <button type="button" class="cc-btn" (click)="load()">Nochmal laden</button>
@@ -201,15 +201,15 @@
             @if (!isLoggedIn) {
               <a routerLink="/login" class="cc-btn join-btn">Anmelden, um beizutreten</a>
             } @else if (isCreator) {
-              <p class="join-hint">Du hast diesen Termin erstellt.</p>
+              <p class="join-hint">Du hast diese Session erstellt.</p>
             } @else if (isSubscribed) {
               <button type="button" class="cc-btn-glass join-btn" (click)="leave()" [disabled]="actionRunning">
                 {{ actionRunning ? 'Bitte warten...' : 'Austreten' }}
               </button>
             } @else if (isPast) {
-              <p class="join-hint">Dieser Termin ist bereits vorbei.</p>
+              <p class="join-hint">Diese Session ist bereits vorbei.</p>
             } @else if (isFull) {
-              <p class="join-hint">Der Termin ist voll.</p>
+              <p class="join-hint">Die Session ist voll.</p>
             } @else {
               <button type="button" class="cc-btn join-btn" (click)="join()" [disabled]="actionRunning">
                 {{ actionRunning ? 'Bitte warten...' : 'Beitreten' }}

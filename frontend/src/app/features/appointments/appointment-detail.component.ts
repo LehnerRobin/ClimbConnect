@@ -102,7 +102,7 @@ export class AppointmentDetailComponent implements OnInit, OnChanges {
         if (err.status === 404) {
           this.notFound = true;
         } else {
-          this.loadError = 'Termin konnte nicht geladen werden.';
+          this.loadError = 'Session konnte nicht geladen werden.';
         }
       }
     });
@@ -273,7 +273,7 @@ export class AppointmentDetailComponent implements OnInit, OnChanges {
 
   deleteAppointment(): void {
     if (!this.appointment || this.actionRunning) return;
-    if (!window.confirm(`Termin "${this.appointment.title}" wirklich löschen?`)) return;
+    if (!window.confirm(`Session "${this.appointment.title}" wirklich löschen?`)) return;
 
     const areaId = this.appointment.areaId;
     this.actionRunning = true;
@@ -284,8 +284,8 @@ export class AppointmentDetailComponent implements OnInit, OnChanges {
       error: (err: HttpErrorResponse) => {
         this.actionRunning = false;
         this.actionError = err.status === 401 || err.status === 403
-          ? 'Du darfst diesen Termin nicht löschen.'
-          : 'Termin konnte nicht gelöscht werden.';
+          ? 'Du darfst diese Session nicht löschen.'
+          : 'Session konnte nicht gelöscht werden.';
       }
     });
   }

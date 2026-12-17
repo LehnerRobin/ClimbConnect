@@ -90,7 +90,7 @@ export class AdminUsersComponent implements OnInit {
   // ── Aktionen ──────────────────────────────────────────────────────────────
 
   makeAdmin(user: AdminUser): void {
-    if (!window.confirm(`${user.username} zum Admin machen? Diese Person kann dann Gebiete, Routen, Termine und Benutzer verwalten.`)) return;
+    if (!window.confirm(`${user.username} zum Admin machen? Diese Person kann dann Gebiete, Routen, Sessions und Benutzer verwalten.`)) return;
     this.changeRole(user, 'admin');
   }
 

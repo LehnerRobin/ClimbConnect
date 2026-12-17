@@ -215,7 +215,7 @@
       <section class="block" aria-labelledby="appointments-title">
         <div class="cc-section-head">
           <div>
-            <h2 id="appointments-title" class="cc-h2">Meine <em>Termine</em></h2>
+            <h2 id="appointments-title" class="cc-h2">Meine <em>Sessions</em></h2>
             <p class="cc-small">Hier siehst du alle Klettersessions, die du erstellt hast oder denen du beigetreten bist.</p>
           </div>
         </div>
@@ -225,9 +225,9 @@
         }
 
         @if (loadingAppointments) {
-          <p class="cc-small">Termine werden geladen...</p>
+          <p class="cc-small">Sessions werden geladen...</p>
         } @else if (myAppointments.length === 0) {
-          <p class="cc-small">Du hast noch keine Termine.</p>
+          <p class="cc-small">Du hast noch keine Sessions.</p>
         } @else {
           <div class="ticket-grid">
             @for (appointment of myAppointments; track appointment.id) {
@@ -308,7 +308,7 @@
           @if (sessionsError) {
             <p class="cc-msg cc-msg-error">{{ sessionsError }}</p>
           } @else if (pastSessions.length === 0) {
-            <p class="cc-small">Noch keine – nach dem Tag eines Termins landet er hier.</p>
+            <p class="cc-small">Noch keine – nach dem Tag einer Session landet sie hier.</p>
           } @else {
             <ul class="session-list">
               @for (s of pastSessions; track s.id) {
@@ -435,7 +435,7 @@
           <h3 id="delete-title" class="cc-h3">Konto löschen</h3>
           <p class="danger-text">
             Dein Konto wird <strong>endgültig</strong> gelöscht – zusammen mit deinen Begehungen,
-            Terminen, Teilnahmen, Pinnwand-Beiträgen, Kommentaren, Safety-Reports und hochgeladenen
+            Sessions, Teilnahmen, Pinnwand-Beiträgen, Kommentaren, Safety-Reports und hochgeladenen
             Fotos. Das lässt sich nicht rückgängig machen.
           </p>
 

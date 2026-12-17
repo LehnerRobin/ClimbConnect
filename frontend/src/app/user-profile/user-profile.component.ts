@@ -223,14 +223,14 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
         this.loadingAppointments = false;
       },
       error: () => {
-        this.appointmentError = 'Eigene Termine konnten nicht geladen werden.';
+        this.appointmentError = 'Eigene Sessions konnten nicht geladen werden.';
         this.loadingAppointments = false;
       }
     });
   }
 
   deleteOwnAppointment(appointment: MyAppointment): void {
-    const confirmed = window.confirm(`Termin \"${appointment.title}\" wirklich löschen?`);
+    const confirmed = window.confirm(`Session \"${appointment.title}\" wirklich löschen?`);
     if (!confirmed) {
       return;
     }
@@ -246,8 +246,8 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
       error: (error) => {
         console.error('Appointment delete error:', error);
         this.appointmentError = error.status === 401 || error.status === 403
-          ? 'Du darfst nur eigene Termine löschen.'
-          : 'Termin konnte nicht gelöscht werden.';
+          ? 'Du darfst nur eigene Sessions löschen.'
+          : 'Session konnte nicht gelöscht werden.';
         this.deletingAppointmentId = null;
       }
     });

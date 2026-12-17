@@ -56,7 +56,7 @@ export class AdminAppointmentsComponent implements OnInit {
     this.error = '';
     this.adminService.getAdminAppointments(this.showPast).subscribe({
       next: appointments => { this.appointments = appointments; this.loading = false; },
-      error: () => { this.error = 'Termine konnten nicht geladen werden.'; this.loading = false; }
+      error: () => { this.error = 'Sessions konnten nicht geladen werden.'; this.loading = false; }
     });
   }
 
@@ -91,7 +91,7 @@ export class AdminAppointmentsComponent implements OnInit {
   // ── Aktionen ──────────────────────────────────────────────────────────────
 
   remove(appointment: AdminAppointment): void {
-    const question = `Termin „${appointment.title}" von ${appointment.createdByUsername} endgültig löschen? ` +
+    const question = `Session „${appointment.title}" von ${appointment.createdByUsername} endgültig löschen? ` +
       'Alle Teilnahmen und Pinnwand-Beiträge werden mitgelöscht.';
     if (!window.confirm(question)) return;
 
@@ -102,7 +102,7 @@ export class AdminAppointmentsComponent implements OnInit {
         this.appointments = this.appointments.filter(a => a.id !== appointment.id);
         this.busyId = null;
       },
-      error: () => { this.error = 'Termin konnte nicht gelöscht werden.'; this.busyId = null; }
+      error: () => { this.error = 'Session konnte nicht gelöscht werden.'; this.busyId = null; }
     });
   }
 

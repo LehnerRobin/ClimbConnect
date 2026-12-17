@@ -277,7 +277,7 @@ Bleiben stehen (enthalten eigene Daten): ${preview.keptAreaNames.join(', ')}` : 
 ` +
           `${preview.areas} Gebiete (${preview.areaNames.join(', ') || '–'}), ${preview.sectors} Sektoren, ${preview.routes} Routen.
 ` +
-          `Damit verschwinden auch: ${preview.progresses} Begehungen, ${preview.appointments} Termine, ` +
+          `Damit verschwinden auch: ${preview.progresses} Begehungen, ${preview.appointments} Sessions, ` +
           `${preview.feedback} Feedback-Einträge, ${preview.reports} Reports.${kept}
 
 ` +

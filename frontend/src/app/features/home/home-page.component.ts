@@ -108,7 +108,7 @@ export class HomePageComponent implements OnInit {
         this.loading = false;
       },
       error: () => {
-        this.appointmentsErrorMessage = 'Termine konnten nicht geladen werden.';
+        this.appointmentsErrorMessage = 'Sessions konnten nicht geladen werden.';
         this.upcomingAppointments = [];
         this.loading = false;
       }

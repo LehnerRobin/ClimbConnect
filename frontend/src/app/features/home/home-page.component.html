@@ -188,7 +188,7 @@
       <section class="sessions" aria-labelledby="sessions-title">
         <div class="section-head">
           <div>
-            <p class="section-eyebrow">Termine</p>
+            <p class="section-eyebrow">Sessions</p>
             <h2 id="sessions-title" class="section-title">Aktuelle <em>Klettersessions</em></h2>
           </div>
         </div>
@@ -196,7 +196,7 @@
         @if (appointmentsErrorMessage) {
           <div class="message-box error-box">{{ appointmentsErrorMessage }}</div>
         } @else if (loading && upcomingAppointments.length === 0) {
-          <div class="message-box">Termine werden geladen...</div>
+          <div class="message-box">Sessions werden geladen...</div>
         } @else if (upcomingAppointments.length === 0) {
           <div class="message-box sessions-empty">
             Aktuell sind keine kommenden Sessions geplant.

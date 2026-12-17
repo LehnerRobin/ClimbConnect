@@ -95,7 +95,7 @@ export class AreasPageComponent implements OnInit {
   activityLine(area: Area): string {
     const parts: string[] = [];
     const today = area.todayAppointments ?? 0;
-    if (today > 0) parts.push(`${today} ${today === 1 ? 'Termin' : 'Termine'} heute`);
+    if (today > 0) parts.push(`${today} ${today === 1 ? 'Session' : 'Sessions'} heute`);
     if ((area.nextWeekVisitors ?? 0) > 0) parts.push(this.nextWeekLabel(area));
     return parts.join(' · ');
   }
