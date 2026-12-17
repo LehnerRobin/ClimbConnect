@@ -9,6 +9,10 @@ und einen Pull Request.
 > direkte Pushes auf `main` werden abgewiesen, gemergt wird nur über einen Pull Request, und
 > dort müssen die CI-Prüfungen „Backend (Build + Tests)“ und „Frontend (Build + Tests)“ grün
 > sein. Force-Push und Löschen von `main` sind gesperrt. Das gilt für alle, auch für Admins.
+>
+> **Jeder Pull Request braucht 1 Freigabe von jemand anderem** (GitHub → PR → *Files changed* →
+> *Review changes* → *Approve*). Den eigenen PR kann man nicht selbst freigeben. Kommen nach der
+> Freigabe noch Commits dazu, verfällt sie und der neue Stand muss wieder freigegeben werden.
 > **Fremde Pull Requests nicht ungefragt mergen** – kurz beim Ersteller nachfragen, ob er fertig ist.
 
 > **Merge auf `main` = live.** Sobald die CI nach dem Merge grün ist, spielt der Workflow
