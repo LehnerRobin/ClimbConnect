@@ -30,6 +30,32 @@ describe('AppointmentsPageComponent', () => {
     return TestBed.createComponent(AppointmentsPageComponent).componentInstance;
   }
 
+  it('lässt dem Session-Titel genug Platz, auch wenn die Dudes-Anzeige viele Abzeichen hat (#590)', () => {
+    create();
+    const fixture = TestBed.createComponent(AppointmentsPageComponent);
+    const page = fixture.componentInstance;
+    fixture.detectChanges(); // ngOnInit lädt den aktuellen Monat
+    page.year = 2026;
+    page.month = 11;
+    page.loadMonth();
+    requests[requests.length - 1].next([{
+      id: 1, areaId: 1, areaName: 'Adlerhorst (Traunstein)', title: 'Good', date: '2026-12-17T21:30:00Z',
+      participantCount: 1, minParticipants: 2, maxParticipants: 3, isSubscribed: true
+    }]);
+    fixture.detectChanges();
+    document.body.appendChild(fixture.nativeElement);
+
+    const row = fixture.nativeElement.querySelector('.appointment-row') as HTMLElement;
+    row.style.width = '458px'; // Breite wie in der Meldung gemessen
+    const title = row.querySelector('.title') as HTMLElement;
+    const lineHeight = parseFloat(getComputedStyle(title).lineHeight) || 24;
+
+    // Vorher: 2 px breit, 4 Zeilen hoch („G-o-o-d“)
+    expect(title.getBoundingClientRect().width).toBeGreaterThan(30);
+    expect(title.getBoundingClientRect().height).toBeLessThan(lineHeight * 1.5);
+    fixture.nativeElement.remove();
+  });
+
   /**
    * Dezember 2026 – das Raster reicht von Mo 30.11. bis So 3.1.2027.
    * Zeiten in UTC; in Wien ist es eine Stunde später (Winterzeit).

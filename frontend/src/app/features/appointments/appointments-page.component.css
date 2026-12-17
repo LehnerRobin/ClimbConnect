@@ -97,7 +97,9 @@
 
 .appointment-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  /* Titel-Spalte mind. ~8 Zeichen breit, Dudes-Abzeichen höchstens halbe Zeile –
+     sonst brach der Titel nach jedem Buchstaben um („G-o-o-d“, #590) */
+  grid-template-columns: auto minmax(8em, 1fr) fit-content(50%) auto;
   align-items: center;
   gap: 16px;
   padding: 16px 18px;
