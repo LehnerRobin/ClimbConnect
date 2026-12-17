@@ -39,7 +39,7 @@ Design (Feedback Professor) und Feinschliff.
 
 ---
 
-## Aktueller Sprint – Design (Feedback Professor)
+## Sprint 3 (27.11.–17.12.2026) – Design (Feedback Professor)
 
 | Story | Thema | SP | Stand |
 |---|---|---|---|
@@ -76,9 +76,10 @@ Professor zugestimmt hat (Entscheidung 16.12.2026).
 
 ## Erledigt
 
-**Dezember 2026 (nach dem Feedback des Professors am 04.12.)**
-- Board nach Vorlage und Sprint-Archiv (#392), OpenSpec eingeführt (#393), eine Schrift
-  (Manrope) statt drei (#396), Branches aufgeräumt (#397)
+**Sprint 3 (27.11.–17.12.2026)**
+- Nach dem Feedback des Professors am 04.12.: Board nach Vorlage und Sprint-Archiv (#392),
+  OpenSpec eingeführt (#393), eine Schrift (Manrope) statt drei (#396), Branches
+  aufgeräumt (#397)
 - Passwort vergessen per E-Mail-Link (#433), Auffangnetz: Benachrichtigung bei Ausfall von
   Seite oder Mailversand (#423)
 - Erschließer pro Gebiet (#318), Sonne oder Schatten pro Sektor (#323), „zuletzt geklettert“,
@@ -86,25 +87,24 @@ Professor zugestimmt hat (Entscheidung 16.12.2026).
   Admin-Bereich am Handy und Gebietsbild-Upload (#456)
 - Karte: Seite scrollt mit Mausrad bzw. einem Finger (#496, #510), Gebiets-Explorer am Handy
   ohne überlappende Beschriftungen (#498)
-
-**Sprint 3 (November 2026)**
-- Geprüfte Safety-Reports (#224), Feedback statt öffentlicher Kommentare (#244),
-  Pinnwand bei Sessions (#245) mit Melden (#264), Session-Kalender (#230) und eigene
-  Detailseite (#229), laufende Sessions mit Auschecken (#242)
+- Geprüfte Safety-Reports (#224), laufende Sessions mit Auschecken (#242)
 - Topos: Wandfotos, Anzeige und Editor (#306–#308), Bilder vor dem Upload verkleinern (#235)
-- Grad-Entwicklung pro Klettertag (#253), Fotos vergrößern (#251), Routenfilter (#240),
-  mehrere Admins (#237), E-Mail-Bestätigung (#243), Favoriten im Backend (#181),
-  Integrationstests (#203), Refactoring Backend/Frontend (#199, #200), Backups (#236)
+- Grad-Entwicklung pro Klettertag (#253), Fotos vergrößern (#251), E-Mail-Bestätigung (#243),
+  Favoriten im Backend (#181), Integrationstests (#203), Refactoring Backend (#199),
+  Backups (#236)
 
-**Sprint 2 (Oktober 2026)**
+**Sprint 2 (13.10.–26.11.2026)**
 - Impressum und Datenschutz (#231), Schriften lokal (#291), Konto löschen (#232),
   Schutz gegen Passwort-Raten (#233), Routensuche (#227), Teilnehmer-Anzeige und
   „Send Dudes!“ (#228, #254)
+- Feedback statt öffentlicher Kommentare (#244), Pinnwand bei Sessions (#245) mit
+  Melden (#264), Session-Kalender (#230) und eigene Detailseite (#229), Routenfilter (#240),
+  mehrere Admins (#237), Refactoring Frontend (#200)
+- Neues Design „Kombi III“ (12.11.2026, #266–#269)
 
-**Sprint bis 12.10.2026 und davor**
+**Sprint 1 (bis 12.10.2026) und davor**
 - Hosting auf Oracle Cloud (#183), Sicherheits- und Bugfixes (#186–#198), Lazy Loading
   (#184), CI mit Backend- und Frontend-Tests
-- Neues Design „Kombi III“ (12.11.2026, #266–#269)
 
 ---
 
