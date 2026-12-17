@@ -184,7 +184,8 @@ describe('Begriff „Session“ statt „Termin“ (#499)', () => {
       providers: [
         provideRouter([]),
         { provide: AreasService, useValue: { getAreas: () => of([]), getAppointmentsInRange: () => of([]) } },
-        { provide: AuthService, useValue: { isAuthenticated: () => true } }
+        { provide: AuthService, useValue: { isAuthenticated: () => true } },
+        { provide: FavoritesService, useValue: { isFavorite: () => false, favoriteIds: [] } }
       ]
     });
     const fixture = TestBed.createComponent(AppointmentsPageComponent);

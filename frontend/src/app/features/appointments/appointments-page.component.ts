@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Appointment, Area, AreasService } from '../../../services/areas.service';
 import { AuthService } from '../../../services/auth.service';
+import { FavoritesService } from '../../../services/favorites.service';
 import { PageBandComponent } from '../../shared/page-band.component';
 import { DudesComponent } from '../../shared/dudes.component';
 import { DayStats, MonthCalendarComponent } from './month-calendar.component';
@@ -21,6 +22,8 @@ interface DayGroup {
  * Terminübersicht (#230): Liste aller Termine eines Monats und daneben ein großer
  * Monatskalender mit "X Leute · Y Termine" pro Tag. Klick auf einen Tag filtert die Liste,
  * Klick auf einen Termin öffnet die Termin-Seite (#229).
+ * Angemeldete können auf „Nur Favoriten“ umschalten: Liste und Kalender zeigen dann nur
+ * Sessions in ihren Lieblingsgebieten.
  */
 @Component({
   selector: 'app-appointments-page',
@@ -33,6 +36,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
   private areasService = inject(AreasService);
   private authService = inject(AuthService);
+  private favoritesService = inject(FavoritesService);
 
   /** Angemeldet? Dann „+ Session planen“, sonst Hinweis zur Anmeldung (#504). */
   get isLoggedIn(): boolean {
@@ -55,6 +59,9 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
   /** null = alle Gebiete. */
   areaFilter: number | null = null;
 
+  /** Nur Sessions in Lieblingsgebieten zeigen (Favoriten aus dem Konto, #181). */
+  onlyFavorites = false;
+
   selectedKey: string | null = null;
 
   loading = true;
@@ -74,6 +81,8 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
       error: () => this.areas = []
     });
     this.loadMonth();
+    // Favoriten schon jetzt laden, damit „Nur Favoriten“ beim ersten Klick sofort stimmt
+    if (this.isLoggedIn) void this.favoritesService.favoriteIds;
   }
 
   /** Beim Verlassen der Seite eine noch laufende Anfrage abbrechen. */
@@ -146,13 +155,39 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
     this.selectedKey = null;
   }
 
+  // ── Favoriten-Filter ──────────────────────────────────────────────────────
+
+  /**
+   * „Nur Favoriten“ ein- oder ausschalten. Ist gerade ein Gebiet gewählt, das kein Favorit
+   * ist, wird die Gebietsauswahl zurückgesetzt – sonst wäre die Liste immer leer.
+   */
+  toggleFavorites(): void {
+    this.onlyFavorites = !this.onlyFavorites;
+    if (this.onlyFavorites && this.areaFilter !== null && !this.favoritesService.isFavorite(this.areaFilter)) {
+      this.areaFilter = null;
+    }
+  }
+
+  /** Gebiete für die Auswahl: bei „Nur Favoriten“ nur die Lieblingsgebiete. */
+  get areaOptions(): Area[] {
+    return this.onlyFavorites
+      ? this.areas.filter(a => this.favoritesService.isFavorite(a.id))
+      : this.areas;
+  }
+
+  /** „Nur Favoriten“ ist an, aber es gibt noch kein Lieblingsgebiet. */
+  get hasNoFavorites(): boolean {
+    return this.onlyFavorites && this.favoritesService.favoriteIds.length === 0;
+  }
+
   // ── Daten für Kalender und Liste ──────────────────────────────────────────
 
-  /** Termine nach Gebietsfilter. */
+  /** Termine nach Gebietsfilter und – falls eingeschaltet – nur in Lieblingsgebieten. */
   private get filtered(): Appointment[] {
-    return this.areaFilter === null
-      ? this.appointments
-      : this.appointments.filter(a => a.areaId === this.areaFilter);
+    return this.appointments.filter(a =>
+      (this.areaFilter === null || a.areaId === this.areaFilter) &&
+      (!this.onlyFavorites || (a.areaId !== undefined && this.favoritesService.isFavorite(a.areaId)))
+    );
   }
 
   /** Pro Tag: Summe der Teilnehmer aller Termine und Anzahl Termine. */

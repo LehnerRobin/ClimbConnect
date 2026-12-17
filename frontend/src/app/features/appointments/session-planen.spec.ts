@@ -5,6 +5,7 @@ import { AppointmentFormComponent, isValidFutureDay } from './appointment-form.c
 import { AppointmentsPageComponent } from './appointments-page.component';
 import { Appointment, AreasService } from '../../../services/areas.service';
 import { AuthService } from '../../../services/auth.service';
+import { FavoritesService } from '../../../services/favorites.service';
 import { routes } from '../../app.routes';
 
 /** „+ Session planen“ direkt auf der Sessions-Seite (#504, OpenSpec session-planen). */
@@ -118,7 +119,8 @@ describe('AppointmentsPageComponent – „+ Session planen“ (#504)', () => {
       providers: [
         provideRouter([]),
         { provide: AreasService, useValue: service },
-        { provide: AuthService, useValue: { isAuthenticated: () => loggedIn } }
+        { provide: AuthService, useValue: { isAuthenticated: () => loggedIn } },
+        { provide: FavoritesService, useValue: { isFavorite: () => false, favoriteIds: [] } }
       ]
     });
     const fixture = TestBed.createComponent(AppointmentsPageComponent);

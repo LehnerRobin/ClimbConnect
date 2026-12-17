@@ -85,7 +85,8 @@ describe('Sessions-Seite im Ladezustand (#507)', () => {
       providers: [
         provideRouter([]),
         { provide: AreasService, useValue: { getAreas: () => of([]), getAppointmentsInRange: () => new Subject<Appointment[]>() } },
-        { provide: AuthService, useValue: { isAuthenticated: () => false } }
+        { provide: AuthService, useValue: { isAuthenticated: () => false } },
+        { provide: FavoritesService, useValue: { isFavorite: () => false, favoriteIds: [] } }
       ]
     });
     const fixture = TestBed.createComponent(AppointmentsPageComponent);

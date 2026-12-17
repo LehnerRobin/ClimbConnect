@@ -42,11 +42,24 @@
             <span class="cc-field-label">Gebiet</span>
             <select class="cc-input" [(ngModel)]="areaFilter" name="areaFilter">
               <option [ngValue]="null">Alle Gebiete</option>
-              @for (area of areas; track area.id) {
+              @for (area of areaOptions; track area.id) {
                 <option [ngValue]="area.id">{{ area.name }}</option>
               }
             </select>
           </label>
+          @if (isLoggedIn) {
+            <!-- Nur Sessions in Lieblingsgebieten (Favoriten aus dem Konto) -->
+            <button
+              type="button"
+              class="cc-btn-outline cc-btn-sm favorites-btn"
+              [class.is-active]="onlyFavorites"
+              [attr.aria-pressed]="onlyFavorites"
+              title="Nur Sessions in meinen Lieblingsgebieten"
+              (click)="toggleFavorites()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-10-9.3C.5 7.8 2.3 4.5 5.8 4c2-.3 4 .6 6.2 3 2.2-2.4 4.2-3.3 6.2-3 3.5.5 5.3 3.8 3.8 7.2-2.5 4.7-10 9.3-10 9.3Z" [attr.fill]="onlyFavorites ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              Favoriten
+            </button>
+          }
           <button type="button" class="cc-btn-outline cc-btn-sm today-btn" (click)="goToToday()">Heute</button>
         </div>
 
@@ -61,10 +74,16 @@
             {{ errorMessage }}
             <button type="button" class="cc-link retry" (click)="loadMonth()">Nochmal laden</button>
           </p>
+        } @else if (hasNoFavorites) {
+          <div class="cc-state">
+            <p class="cc-small">Du hast noch keine Lieblingsgebiete. Tippe bei einem Gebiet auf das Herz, dann siehst du hier seine Sessions.</p>
+            <a routerLink="/areas" class="cc-btn cc-btn-sm">Gebiete ansehen</a>
+            <button type="button" class="cc-link" (click)="toggleFavorites()">Alle Sessions anzeigen</button>
+          </div>
         } @else if (groups.length === 0) {
           <div class="cc-state">
             <p class="cc-small">
-              {{ selectedKey ? 'An diesem Tag gibt es keine Sessions.' : 'In diesem Monat gibt es keine Sessions.' }}
+              {{ selectedKey ? 'An diesem Tag gibt es keine Sessions' : 'In diesem Monat gibt es keine Sessions' }}{{ onlyFavorites ? ' in deinen Lieblingsgebieten.' : '.' }}
             </p>
             @if (isLoggedIn) {
               <a routerLink="/appointments/new" [queryParams]="planQueryParams" class="cc-btn cc-btn-sm">+ Session planen</a>
