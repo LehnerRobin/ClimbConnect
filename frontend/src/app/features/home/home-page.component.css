@@ -27,7 +27,7 @@
 }
 
 /* ---------- Gemeinsame Animationen ---------- */
-@keyframes home-up { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes home-up { from { transform: translateY(130%); } to { transform: none; } }
 @keyframes home-fade { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
 @keyframes home-reveal { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 
@@ -90,7 +90,7 @@
   justify-content: space-between;
   gap: 48px;
   width: 100%;
-  padding: 160px max(24px, var(--rand)) 118px var(--links);
+  padding: 160px max(24px, var(--rand)) calc(var(--berg-tiefe) + 48px) var(--links); /* unten Platz für die Bergkette */
   box-sizing: border-box;
 }
 
@@ -121,7 +121,9 @@
 .line-mask {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.04em;
+  /* Platz für Unterlängen (j, g, p), sonst schneidet die Maske sie ab; der Zeilenabstand bleibt gleich */
+  padding-bottom: 0.24em;
+  margin-bottom: -0.2em;
 }
 
 .line {
@@ -288,9 +290,9 @@
 .paper {
   position: relative;
   z-index: 2;
-  margin-top: -50px; /* Felskante schiebt sich über das Foto */
-  padding-top: 30px;
-  clip-path: var(--kante-oben);
+  margin-top: calc(-1 * var(--berg-tiefe)); /* Bergkette schiebt sich über das Foto */
+  padding-top: calc(var(--berg-tiefe) + 24px); /* Inhalt beginnt erst unter dem tiefsten Punkt der Kette */
+  clip-path: var(--kante-berge);
   background: var(--fels-grund);
   color: var(--home-text);
 }
@@ -298,6 +300,18 @@
 .paper-inner {
   padding: 0 max(32px, var(--rand)) 0 var(--links);
   box-sizing: border-box;
+}
+
+/* „Dein Überblick“ rückt hinauf in den Traunstein. Nur als erstes Element:
+   eine Fehlermeldung darüber geht über die volle Breite und würde im Sattel abgeschnitten. */
+.paper-inner > app-home-dashboard:first-child {
+  display: block;
+  margin-top: calc(var(--berg) * -5.5);
+}
+
+/* Sehr breite Schirme: der Text steht weiter rechts, wo der Grat schon abfällt */
+@media (min-width: 2000px) {
+  .paper-inner > app-home-dashboard:first-child { margin-top: calc(var(--berg) * -2.5); }
 }
 
 .message-box {
@@ -678,14 +692,13 @@
   :host { --links: 70px; }
   .hero-photo { left: calc(var(--breite) * -0.16); }
   .hero-shade-side { background: rgba(15, 14, 12, 0.46); }
-  .hero-inner { padding: 230px 18px 96px var(--links); }
+  .hero-inner { padding: 230px 18px calc(var(--berg-tiefe) + 40px) var(--links); }
   .hero-text { flex-basis: auto; }
   .session { flex: 1 1 100%; }
   .hero-title { font-size: clamp(34px, 9.4vw, 56px); }
   .hero-lead { font-size: 18px; }
   .hero-btn { padding: 0 20px; letter-spacing: 0.08em; }
   .ticket { transform: none; }
-  .paper { margin-top: -26px; }
   .paper-inner { padding: 0 18px 0 var(--links); }
   .sessions { min-height: 520px; margin: 70px -18px 0 calc(-1 * var(--links)); padding: 110px 18px 110px var(--links); }
   .pair-area { flex-basis: 100%; }
