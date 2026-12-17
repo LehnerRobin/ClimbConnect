@@ -104,324 +104,379 @@
         </div>
       }
 
-      <!-- ================= Gebiets-Explorer (#370) ================= -->
-      @if (sectors.length > 0) {
-        <section class="explorer-section" aria-labelledby="explorer-title">
-          <div class="cc-section-head">
-            <div>
-              <h2 id="explorer-title" class="cc-h2">Gebiet <em>erkunden</em></h2>
-            </div>
-          </div>
-          <app-area-explorer [imageUrl]="areaImage(area)" [areaName]="area.name" [sectors]="sectors"
-                             [grades]="grades" [scale]="gradeScale" [canEdit]="isAdmin"
-                             (needRoutes)="ensureRoutes($any($event))"
-                             (imageError)="showAreaFallbackPhoto($event)" />
-        </section>
-      }
-
-      <div class="cc-columns">
-
-        <!-- ================= Sektoren & Routen ================= -->
-        <section class="cc-col-main routes-section" id="sektoren" aria-labelledby="routes-title">
-          <div class="cc-section-head">
-            <div>
-              <h2 id="routes-title" class="cc-h2">Sektoren &amp; <em>Routen</em></h2>
-            </div>
-            @if (sectors.length > 0) { <span class="cc-chip">{{ sectors.length }} Sektoren</span> }
-          </div>
-
-          <!-- Klassiker (#325): meistbegangene Routen, nur wenn es welche gibt -->
-          @if (classics.length > 0) {
-            <div class="classics" aria-labelledby="classics-title">
-              <h3 id="classics-title" class="cc-h3">★ Klassiker</h3>
-              <ol class="classics-list">
-                @for (c of classics; track c.id) {
-                  <li>
-                    <a [routerLink]="['/routes', c.id]">
-                      <strong>{{ c.name }}</strong>
-                      <span class="classic-meta">{{ c.grade }} · {{ c.sectorName }} · {{ c.ascentCount }}× geklettert</span>
-                    </a>
-                  </li>
-                }
-              </ol>
-            </div>
-          }
-
-          @if (sectorsError) {
-            <p class="cc-msg cc-msg-error" role="alert">{{ sectorsError }}</p>
-          } @else if (sectors.length === 0) {
-            <div class="cc-state">
-              <h3 class="cc-h3">Routen werden gerade eingepflegt</h3>
-              <p class="cc-small">
-                Für dieses Gebiet tragen wir Sektoren, Routen und Topos mit eigenen Wandfotos ein.
-                Schau bald wieder vorbei – Sessions kannst du hier schon jetzt planen.
-              </p>
-            </div>
-          } @else {
-
-            <div class="sector-list">
-              @for (sector of sectors; track sector.id; let si = $index) {
-
-                <article class="sector-card" [class.expanded]="sector.expanded">
-
-                  <button class="sector-header" type="button" (click)="toggleSector(sector)" [attr.aria-expanded]="sector.expanded">
-                    <span class="sector-letter" aria-hidden="true">{{ sectorLetter(si) }}</span>
-                    <span class="sector-text">
-                      <strong>{{ sector.name }}</strong>
-                      <small>{{ sector.description || 'Keine Beschreibung vorhanden.' }}</small>
-                    </span>
-                    <span class="sector-action">
-                      {{ sector.expanded ? 'Einklappen ↑' : 'Routen anzeigen ↓' }}
-                    </span>
-                  </button>
-
-                  @if (sector.expanded) {
-                    <div class="routes-box">
-                      <!-- Sonne oder Schatten (#323) -->
-                      <app-sector-sun [sectorId]="sector.id" [orientation]="sector.orientationDegrees" />
-                      @if (isAdmin) {
-                        <a class="sector-edit-link" [routerLink]="['/admin']"
-                           [queryParams]="{ tab: 'sectors', area: area.id, edit: sector.id }">✏️ Sektor bearbeiten</a>
-                      }
-                      @if (sector.loadingRoutes) {
-                        <div class="mini-loading">
-                          <div class="spinner spinner-sm"></div>
-                          <span>Routen werden geladen...</span>
-                        </div>
-                      } @else if (sector.routes.length === 0) {
-                        <p class="cc-small">Keine Routen vorhanden.</p>
-                      } @else {
-                        @if (sector.topos.length > 0) {
-                          <app-topo-viewer class="sector-topo" [topos]="sector.topos" [scale]="gradeScale"
-                                           [grades]="grades" [highlightedRouteId]="sector.highlightedRouteId" />
-                        }
-                        @for (route of sector.routes; track route.id; let ri = $index) {
-                          <a class="route-row" [routerLink]="['/routes', route.id]"
-                             (mouseenter)="highlightOnTopo(sector, route)" (mouseleave)="sector.highlightedRouteId = null"
-                             (focus)="highlightOnTopo(sector, route)" (blur)="sector.highlightedRouteId = null">
-                            <span class="route-index">{{ pad(ri + 1) }}</span>
-                            <span class="route-main">
-                              <strong>{{ route.name }}<app-route-badges [warningSeverity]="route.warningSeverity" [hasTopoLine]="route.hasTopoLine" [popular]="route.popular" /></strong>
-                              <small>{{ route.style || 'Stil nicht angegeben' }}</small>
-                            </span>
-                            <span class="route-length">
-                              @if (route.lengthMeters) {
-                                {{ route.lengthMeters }} m
-                              } @else {
-                                Länge offen
-                              }
-                            </span>
-                            <span [class]="'cc-grade ' + gradeClass(route.grade)">{{ route.grade || '–' }}</span>
-                          </a>
-                        }
-                      }
-                    </div>
-                  }
-
-                </article>
-
-              }
-            </div>
-
-          }
-        </section>
-
-        <!-- ================= Termine & Feedback ================= -->
-        <aside class="cc-col-side side-column">
-
-          <!-- Gebietsinfos (#349) – nur wenn mindestens eine ausgefüllt ist -->
-          @if (infoRows(area); as rows) {
-            @if (rows.length) {
-              <section class="cc-card area-infos" aria-labelledby="infos-title">
-                <h2 id="infos-title" class="cc-h3">Gebiets<em>infos</em></h2>
-                <dl>
-                  @for (row of rows; track row.label) {
-                    <div class="info-row">
-                      <dt><span aria-hidden="true">{{ row.icon }}</span> {{ row.label }}</dt>
-                      <dd>{{ row.value }}</dd>
-                    </div>
-                  }
-                </dl>
-              </section>
-            }
-          }
-
-          <!-- Wetter jetzt und für 7 Tage (#348) -->
-          @if (area.latitude != null && area.longitude != null) {
-            <app-area-weather [areaId]="area.id" />
-          }
-
-          <section class="cc-stack" aria-labelledby="sessions-title">
-            <div class="cc-section-head">
-              <div>
-                <h2 id="sessions-title" class="cc-h2 side-title">Kommende <em>Sessions</em></h2>
-              </div>
-            </div>
-
-            @if (appointmentActionError) {
-              <p class="cc-msg cc-msg-error">{{ appointmentActionError }}</p>
-            }
-
-            <!-- Kleiner Terminkalender mit Regenfarben der nächsten 7 Tage (#352) -->
-            @if (!appointmentsError) {
-              <app-month-calendar
-                [compact]="true"
-                [year]="calendarYear"
-                [month]="calendarMonth"
-                [stats]="calendarStats"
-                [weather]="weatherByDay"
-                [todayKey]="todayKey"
-                [selectedKey]="selectedDay"
-                (previousMonth)="shiftCalendarMonth(-1)"
-                (nextMonth)="shiftCalendarMonth(1)"
-                (daySelected)="selectCalendarDay($event)" />
-              @if (selectedDay) {
-                <p class="day-filter cc-small">
-                  {{ visibleAppointments.length }} {{ visibleAppointments.length === 1 ? 'Session' : 'Sessions' }} am {{ selectedDay | date:'dd.MM.yyyy' }}
-                  · <button type="button" class="cc-link" (click)="selectedDay = null">alle zeigen</button>
-                </p>
-              }
-            }
-
-            @if (appointmentsError) {
-              <p class="cc-msg cc-msg-error" role="alert">{{ appointmentsError }}</p>
-            } @else if (visibleAppointments.length === 0) {
-              <!-- Leerer Bereich mit nächster Aktion (#497) -->
-              @if (isLoggedIn()) {
-                <app-empty-state icon="calendar" title="Noch keine Session geplant"
-                                 text="Plane die erste Session in diesem Gebiet."
-                                 actionLabel="Session hier planen"
-                                 [actionLink]="['/areas', area.id, 'appointments', 'new']" />
-              } @else {
-                <app-empty-state icon="calendar" title="Noch keine Session geplant"
-                                 text="Melde dich an, um hier eine Session zu planen."
-                                 actionLabel="Anmelden" actionLink="/login" />
-              }
-            } @else {
-
-              <div class="appointment-list">
-                @for (appointment of visibleAppointments; track appointment.id) {
-                  <article class="cc-ticket appointment-card">
-                    <button type="button" class="appointment-topline" (click)="toggleAppointmentDetail(appointment.id)" [attr.aria-expanded]="expandedAppointmentId === appointment.id">
-                      <span class="cc-label ticket-label">Session · <app-dudes [count]="appointment.participantCount" [min]="appointment.minParticipants" [max]="appointment.maxParticipants" [subscribed]="isSubscribed(appointment.id)" /></span>
-                      <h3>{{ appointment.title }}</h3>
-                      @if (appointment.isRunning) {
-                        <span class="cc-running">Läuft gerade · {{ appointment.presentCount ?? 0 }} da</span>
-                      }
-                      <span class="appointment-date">
-                        @if (appointment.date) {
-                          {{ appointment.date | date:'dd.MM.yyyy' }} · <em>{{ appointment.date | date:'HH:mm' }} Uhr</em>
-                        } @else {
-                          Kein Datum angegeben
-                        }
-                      </span>
-                      <span class="toggle-hint">{{ expandedAppointmentId === appointment.id ? 'Weniger ↑' : 'Details ↓' }}</span>
-                    </button>
-
-                    <!-- Alle Infos auf der eigenen Termin-Seite -->
-                    <a class="appointment-page-link" [routerLink]="['/appointments', appointment.id]">Zur Session-Seite →</a>
-
-                    @if (appointment.meetingPoint) {
-                      <p class="appointment-meeting">Treffpunkt: {{ appointment.meetingPoint }}</p>
-                    }
-
-                    @if (expandedAppointmentId === appointment.id) {
-                      <div class="cc-perf" aria-hidden="true"></div>
-
-                      @if (appointmentDetailError[appointment.id]) {
-                        <p class="cc-msg cc-msg-error" role="alert">{{ appointmentDetailError[appointment.id] }}</p>
-                      }
-                      @let detail = appointmentDetails[appointment.id];
-                      @if (detail) {
-                        <div class="appointment-detail">
-                          @if (detail.description) {
-                            <p class="appointment-description">{{ detail.description }}</p>
-                          }
-                          @if (detail.averageGrade) {
-                            <p class="appointment-avg-grade">Ø Grad der Gruppe: <strong>{{ detail.averageGrade }}</strong></p>
-                          }
-                          @if (detail.participants.length > 0) {
-                            <div class="participant-list">
-                              @for (p of detail.participants; track p.userId) {
-                                <span class="participant-chip">{{ p.username }}</span>
-                              }
-                            </div>
-                          }
-                        </div>
-                      } @else {
-                        <p class="loading-detail">Lädt...</p>
-                      }
-
-                      <!-- Pinnwand nur für Teilnehmer und Ersteller (#245) -->
-                      @if (isSubscribed(appointment.id) || isOwnAppointment(appointment)) {
-                        <app-pinnwand
-                          [appointmentId]="appointment.id"
-                          [isParticipant]="true" />
-                      } @else if (isLoggedIn()) {
-                        <p class="pinnwand-locked">Tritt bei, um die Pinnwand zu sehen.</p>
-                      }
-                    }
-
-                    <div class="ticket-actions">
-                      @if (isLoggedIn()) {
-                        @if (isOwnAppointment(appointment)) {
-                          <span class="creator-hint">Du hast diese Session erstellt</span>
-                        } @else if (isSubscribed(appointment.id)) {
-                          <button type="button" class="cc-btn-glass cc-btn-sm" (click)="unsubscribe(appointment)">Austreten</button>
-                        } @else {
-                          <button type="button" class="cc-btn cc-btn-sm" (click)="subscribe(appointment)">Beitreten</button>
-                        }
-                      }
-
-                      @if (isOwnAppointment(appointment)) {
-                        <a class="owner-link" [routerLink]="['/areas', area.id, 'appointments', appointment.id, 'edit']">Bearbeiten</a>
-                        <button
-                          type="button"
-                          class="owner-link owner-delete"
-                          [disabled]="deletingAppointmentId === appointment.id"
-                          (click)="deleteAppointment(appointment)">
-                          @if (deletingAppointmentId === appointment.id) {
-                            Löscht...
-                          } @else {
-                            Löschen
-                          }
-                        </button>
-                      }
-                    </div>
-                  </article>
-                }
-              </div>
-
-            }
-          </section>
-
-          <!-- Sicherheitsmeldungen zum Gebiet, seinen Sektoren und Routen (#224) -->
-          <app-safety-reports [areaId]="area.id" [sectors]="sectors" />
-
-          <!-- Öffentliche Kommentare gibt es nicht mehr (#244) – Hinweise gehen als Feedback ans Team -->
-          <section class="cc-card feedback-hint" aria-labelledby="feedback-title">
-            <h2 id="feedback-title" class="cc-h3">Sag's dem Team</h2>
-            <p class="cc-small">
-              Neue Haken, geänderter Zustieg, falsche Angaben? Dein Feedback geht direkt an uns
-              und ist nicht öffentlich. Sicherheitsprobleme bitte als Safety-Report melden.
-            </p>
-            @if (isLoggedIn()) {
-              <div>
-                <button type="button" class="cc-btn-outline cc-btn-sm" (click)="openFeedback()">Feedback geben</button>
-              </div>
-            } @else {
-              <p class="cc-small"><a routerLink="/login">Melde dich an</a>, um Feedback zu geben.</p>
-            }
-          </section>
-
-        </aside>
-
+      <!-- ================= Reiter (#502): Übersicht · Routen · Sessions · Anreise ================= -->
+      <div class="area-tabs" role="tablist" aria-label="Bereiche des Gebiets" (keydown)="onTabKey($event)">
+        @for (t of tabs; track t.id) {
+          <button type="button" role="tab" class="area-tab" [id]="'tab-' + t.id"
+                  [class.on]="tab() === t.id" [attr.aria-selected]="tab() === t.id"
+                  [attr.aria-controls]="'panel-' + t.id" [tabIndex]="tab() === t.id ? 0 : -1"
+                  (click)="selectTab(t.id)">{{ t.label }}</button>
+        }
       </div>
 
-      <!-- Erschließer (#318): klein unten, nur wenn eingetragen -->
-      @if (developedBy(area); as credit) {
-        <p class="area-credit">⛏️ {{ credit }}</p>
-      }
+      <div class="tab-panel" role="tabpanel" [id]="'panel-' + tab()" [attr.aria-labelledby]="'tab-' + tab()">
+        @switch (tab()) {
+
+          @case ('routen') {
+            <!-- ================= Gebiets-Explorer (#370) ================= -->
+            @if (sectors.length > 0) {
+              <section class="explorer-section" aria-labelledby="explorer-title">
+                <div class="cc-section-head">
+                  <div>
+                    <h2 id="explorer-title" class="cc-h2">Gebiet <em>erkunden</em></h2>
+                  </div>
+                </div>
+                <app-area-explorer [imageUrl]="areaImage(area)" [areaName]="area.name" [sectors]="sectors"
+                                   [grades]="grades" [scale]="gradeScale" [canEdit]="isAdmin"
+                                   (needRoutes)="ensureRoutes($any($event))"
+                                   (imageError)="showAreaFallbackPhoto($event)" />
+              </section>
+            }
+
+            <!-- ================= Sektoren & Routen ================= -->
+            <section class="routes-section" id="sektoren" aria-labelledby="routes-title">
+              <div class="cc-section-head">
+                <div>
+                  <h2 id="routes-title" class="cc-h2">Sektoren &amp; <em>Routen</em></h2>
+                </div>
+                @if (sectors.length > 0) { <span class="cc-chip">{{ sectors.length }} Sektoren</span> }
+              </div>
+
+              <!-- Klassiker (#325): meistbegangene Routen, nur wenn es welche gibt -->
+              @if (classics.length > 0) {
+                <div class="classics" aria-labelledby="classics-title">
+                  <h3 id="classics-title" class="cc-h3">★ Klassiker</h3>
+                  <ol class="classics-list">
+                    @for (c of classics; track c.id) {
+                      <li>
+                        <a [routerLink]="['/routes', c.id]">
+                          <strong>{{ c.name }}</strong>
+                          <span class="classic-meta">{{ c.grade }} · {{ c.sectorName }} · {{ c.ascentCount }}× geklettert</span>
+                        </a>
+                      </li>
+                    }
+                  </ol>
+                </div>
+              }
+
+              @if (sectorsError) {
+                <p class="cc-msg cc-msg-error" role="alert">{{ sectorsError }}</p>
+              } @else if (sectors.length === 0) {
+                <div class="cc-state">
+                  <h3 class="cc-h3">Routen werden gerade eingepflegt</h3>
+                  <p class="cc-small">
+                    Für dieses Gebiet tragen wir Sektoren, Routen und Topos mit eigenen Wandfotos ein.
+                    Schau bald wieder vorbei – Sessions kannst du hier schon jetzt planen.
+                  </p>
+                </div>
+              } @else {
+
+                <div class="sector-list">
+                  @for (sector of sectors; track sector.id; let si = $index) {
+
+                    <article class="sector-card" [class.expanded]="sector.expanded">
+
+                      <button class="sector-header" type="button" (click)="toggleSector(sector)" [attr.aria-expanded]="sector.expanded">
+                        <span class="sector-letter" aria-hidden="true">{{ sectorLetter(si) }}</span>
+                        <span class="sector-text">
+                          <strong>{{ sector.name }}</strong>
+                          <small>{{ sector.description || 'Keine Beschreibung vorhanden.' }}</small>
+                        </span>
+                        <span class="sector-action">
+                          {{ sector.expanded ? 'Einklappen ↑' : 'Routen anzeigen ↓' }}
+                        </span>
+                      </button>
+
+                      @if (sector.expanded) {
+                        <div class="routes-box">
+                          <!-- Sonne oder Schatten (#323) -->
+                          <app-sector-sun [sectorId]="sector.id" [orientation]="sector.orientationDegrees" />
+                          @if (isAdmin) {
+                            <a class="sector-edit-link" [routerLink]="['/admin']"
+                               [queryParams]="{ tab: 'sectors', area: area.id, edit: sector.id }">✏️ Sektor bearbeiten</a>
+                          }
+                          @if (sector.loadingRoutes) {
+                            <div class="mini-loading">
+                              <div class="spinner spinner-sm"></div>
+                              <span>Routen werden geladen...</span>
+                            </div>
+                          } @else if (sector.routes.length === 0) {
+                            <p class="cc-small">Keine Routen vorhanden.</p>
+                          } @else {
+                            @if (sector.topos.length > 0) {
+                              <app-topo-viewer class="sector-topo" [topos]="sector.topos" [scale]="gradeScale"
+                                               [grades]="grades" [highlightedRouteId]="sector.highlightedRouteId" />
+                            }
+                            @for (route of sector.routes; track route.id; let ri = $index) {
+                              <a class="route-row" [routerLink]="['/routes', route.id]"
+                                 (mouseenter)="highlightOnTopo(sector, route)" (mouseleave)="sector.highlightedRouteId = null"
+                                 (focus)="highlightOnTopo(sector, route)" (blur)="sector.highlightedRouteId = null">
+                                <span class="route-index">{{ pad(ri + 1) }}</span>
+                                <span class="route-main">
+                                  <strong>{{ route.name }}<app-route-badges [warningSeverity]="route.warningSeverity" [hasTopoLine]="route.hasTopoLine" [popular]="route.popular" /></strong>
+                                  <small>{{ route.style || 'Stil nicht angegeben' }}</small>
+                                </span>
+                                <span class="route-length">
+                                  @if (route.lengthMeters) {
+                                    {{ route.lengthMeters }} m
+                                  } @else {
+                                    Länge offen
+                                  }
+                                </span>
+                                <span [class]="'cc-grade ' + gradeClass(route.grade)">{{ route.grade || '–' }}</span>
+                              </a>
+                            }
+                          }
+                        </div>
+                      }
+
+                    </article>
+
+                  }
+                </div>
+
+              }
+            </section>
+
+            <!-- Sicherheitsmeldungen zum Gebiet, seinen Sektoren und Routen (#224) -->
+            <app-safety-reports [areaId]="area.id" [sectors]="sectors" />
+          }
+
+          @case ('sessions') {
+            <div class="tab-narrow">
+              <section class="cc-stack" aria-labelledby="sessions-title">
+                <div class="cc-section-head">
+                  <div>
+                    <h2 id="sessions-title" class="cc-h2 side-title">Kommende <em>Sessions</em></h2>
+                  </div>
+                </div>
+
+                @if (appointmentActionError) {
+                  <p class="cc-msg cc-msg-error">{{ appointmentActionError }}</p>
+                }
+
+                <!-- Kleiner Terminkalender mit Regenfarben der nächsten 7 Tage (#352) -->
+                @if (!appointmentsError) {
+                  <app-month-calendar
+                    [compact]="true"
+                    [year]="calendarYear"
+                    [month]="calendarMonth"
+                    [stats]="calendarStats"
+                    [weather]="weatherByDay"
+                    [todayKey]="todayKey"
+                    [selectedKey]="selectedDay"
+                    (previousMonth)="shiftCalendarMonth(-1)"
+                    (nextMonth)="shiftCalendarMonth(1)"
+                    (daySelected)="selectCalendarDay($event)" />
+                  @if (selectedDay) {
+                    <p class="day-filter cc-small">
+                      {{ visibleAppointments.length }} {{ visibleAppointments.length === 1 ? 'Session' : 'Sessions' }} am {{ selectedDay | date:'dd.MM.yyyy' }}
+                      · <button type="button" class="cc-link" (click)="selectedDay = null">alle zeigen</button>
+                    </p>
+                  }
+                }
+
+                @if (appointmentsError) {
+                  <p class="cc-msg cc-msg-error" role="alert">{{ appointmentsError }}</p>
+                } @else if (visibleAppointments.length === 0) {
+                  <!-- Leerer Bereich mit nächster Aktion (#497) -->
+                  @if (isLoggedIn()) {
+                    <app-empty-state icon="calendar" title="Noch keine Session geplant"
+                                     text="Plane die erste Session in diesem Gebiet."
+                                     actionLabel="Session hier planen"
+                                     [actionLink]="['/areas', area.id, 'appointments', 'new']" />
+                  } @else {
+                    <app-empty-state icon="calendar" title="Noch keine Session geplant"
+                                     text="Melde dich an, um hier eine Session zu planen."
+                                     actionLabel="Anmelden" actionLink="/login" />
+                  }
+                } @else {
+
+                  <div class="appointment-list">
+                    @for (appointment of visibleAppointments; track appointment.id) {
+                      <article class="cc-ticket appointment-card">
+                        <button type="button" class="appointment-topline" (click)="toggleAppointmentDetail(appointment.id)" [attr.aria-expanded]="expandedAppointmentId === appointment.id">
+                          <span class="cc-label ticket-label">Session · <app-dudes [count]="appointment.participantCount" [min]="appointment.minParticipants" [max]="appointment.maxParticipants" [subscribed]="isSubscribed(appointment.id)" /></span>
+                          <h3>{{ appointment.title }}</h3>
+                          @if (appointment.isRunning) {
+                            <span class="cc-running">Läuft gerade · {{ appointment.presentCount ?? 0 }} da</span>
+                          }
+                          <span class="appointment-date">
+                            @if (appointment.date) {
+                              {{ appointment.date | date:'dd.MM.yyyy' }} · <em>{{ appointment.date | date:'HH:mm' }} Uhr</em>
+                            } @else {
+                              Kein Datum angegeben
+                            }
+                          </span>
+                          <span class="toggle-hint">{{ expandedAppointmentId === appointment.id ? 'Weniger ↑' : 'Details ↓' }}</span>
+                        </button>
+
+                        <!-- Alle Infos auf der eigenen Termin-Seite -->
+                        <a class="appointment-page-link" [routerLink]="['/appointments', appointment.id]">Zur Session-Seite →</a>
+
+                        @if (appointment.meetingPoint) {
+                          <p class="appointment-meeting">Treffpunkt: {{ appointment.meetingPoint }}</p>
+                        }
+
+                        @if (expandedAppointmentId === appointment.id) {
+                          <div class="cc-perf" aria-hidden="true"></div>
+
+                          @if (appointmentDetailError[appointment.id]) {
+                            <p class="cc-msg cc-msg-error" role="alert">{{ appointmentDetailError[appointment.id] }}</p>
+                          }
+                          @let detail = appointmentDetails[appointment.id];
+                          @if (detail) {
+                            <div class="appointment-detail">
+                              @if (detail.description) {
+                                <p class="appointment-description">{{ detail.description }}</p>
+                              }
+                              @if (detail.averageGrade) {
+                                <p class="appointment-avg-grade">Ø Grad der Gruppe: <strong>{{ detail.averageGrade }}</strong></p>
+                              }
+                              @if (detail.participants.length > 0) {
+                                <div class="participant-list">
+                                  @for (p of detail.participants; track p.userId) {
+                                    <span class="participant-chip">{{ p.username }}</span>
+                                  }
+                                </div>
+                              }
+                            </div>
+                          } @else {
+                            <p class="loading-detail">Lädt...</p>
+                          }
+
+                          <!-- Pinnwand nur für Teilnehmer und Ersteller (#245) -->
+                          @if (isSubscribed(appointment.id) || isOwnAppointment(appointment)) {
+                            <app-pinnwand
+                              [appointmentId]="appointment.id"
+                              [isParticipant]="true" />
+                          } @else if (isLoggedIn()) {
+                            <p class="pinnwand-locked">Tritt bei, um die Pinnwand zu sehen.</p>
+                          }
+                        }
+
+                        <div class="ticket-actions">
+                          @if (isLoggedIn()) {
+                            @if (isOwnAppointment(appointment)) {
+                              <span class="creator-hint">Du hast diese Session erstellt</span>
+                            } @else if (isSubscribed(appointment.id)) {
+                              <button type="button" class="cc-btn-glass cc-btn-sm" (click)="unsubscribe(appointment)">Austreten</button>
+                            } @else {
+                              <button type="button" class="cc-btn cc-btn-sm" (click)="subscribe(appointment)">Beitreten</button>
+                            }
+                          }
+
+                          @if (isOwnAppointment(appointment)) {
+                            <a class="owner-link" [routerLink]="['/areas', area.id, 'appointments', appointment.id, 'edit']">Bearbeiten</a>
+                            <button
+                              type="button"
+                              class="owner-link owner-delete"
+                              [disabled]="deletingAppointmentId === appointment.id"
+                              (click)="deleteAppointment(appointment)">
+                              @if (deletingAppointmentId === appointment.id) {
+                                Löscht...
+                              } @else {
+                                Löschen
+                              }
+                            </button>
+                          }
+                        </div>
+                      </article>
+                    }
+                  </div>
+
+                }
+              </section>
+            </div>
+          }
+
+          @case ('anreise') {
+            <div class="tab-grid">
+              <!-- Gebietsinfos (#349) – nur wenn mindestens eine ausgefüllt ist -->
+              @if (infoRows(area); as rows) {
+                @if (rows.length) {
+                  <section class="cc-card area-infos" aria-labelledby="infos-title">
+                    <h2 id="infos-title" class="cc-h3">Gebiets<em>infos</em></h2>
+                    <dl>
+                      @for (row of rows; track row.label) {
+                        <div class="info-row">
+                          <dt><span aria-hidden="true">{{ row.icon }}</span> {{ row.label }}</dt>
+                          <dd>{{ row.value }}</dd>
+                        </div>
+                      }
+                    </dl>
+                  </section>
+                }
+              }
+              <!-- Anfahrt (#351) – dieselben Links wie im Kopf -->
+              @if (area.latitude != null && area.longitude != null) {
+                <section class="cc-card anreise-nav" aria-labelledby="nav-title">
+                  <h2 id="nav-title" class="cc-h3">Navigation</h2>
+                  <p class="cc-small">Startet die Route in deiner Karten-App.</p>
+                  <div class="anreise-links">
+                    <a class="cc-btn cc-btn-sm" target="_blank" rel="noopener"
+                       [href]="appleFirst ? appleMaps(area.latitude, area.longitude) : googleMaps(area.latitude, area.longitude)">Navigation starten</a>
+                    <a class="cc-link" target="_blank" rel="noopener"
+                       [href]="appleFirst ? googleMaps(area.latitude, area.longitude) : appleMaps(area.latitude, area.longitude)">{{ appleFirst ? 'oder Google Maps' : 'oder Apple Karten' }}</a>
+                  </div>
+                </section>
+              }
+            </div>
+            @if (!infoRows(area).length && (area.latitude == null || area.longitude == null)) {
+              <p class="cc-small">Für dieses Gebiet sind noch keine Anreise-Infos eingetragen.</p>
+            }
+            <!-- Erschließer (#318): klein unten, nur wenn eingetragen -->
+            @if (developedBy(area); as credit) {
+              <p class="area-credit">⛏️ {{ credit }}</p>
+            }
+          }
+
+          @default {
+            <div class="tab-grid">
+              <!-- Wetter jetzt und für 7 Tage (#348) -->
+              @if (area.latitude != null && area.longitude != null) {
+                <app-area-weather [areaId]="area.id" />
+              }
+              <!-- Sektoren auf einen Blick, Tipp führt zum Reiter „Routen“ (#502) -->
+              <section class="cc-card sector-summary" aria-labelledby="summary-title">
+                <h2 id="summary-title" class="cc-h3">Sektoren</h2>
+                @if (sectors.length > 0) {
+                  <ul class="summary-list">
+                    @for (sector of sectors; track sector.id) {
+                      <li>
+                        <span class="summary-name">{{ sector.name }}</span>
+                        <span class="summary-count tnum">
+                          @if (routeCountOf(sector); as n) { {{ n }} {{ n === 1 ? 'Route' : 'Routen' }} }
+                          @else if (sector.routesLoaded) { Routen folgen } @else { … }
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                  <a class="cc-link" [routerLink]="[]" [queryParams]="{ tab: 'routen' }" queryParamsHandling="merge">Alle Routen und Topos →</a>
+                } @else {
+                  <p class="cc-small">Für dieses Gebiet tragen wir Sektoren und Routen gerade ein.</p>
+                }
+              </section>
+            </div>
+            <!-- Öffentliche Kommentare gibt es nicht mehr (#244) – Hinweise gehen als Feedback ans Team -->
+            <section class="cc-card feedback-hint" aria-labelledby="feedback-title">
+              <h2 id="feedback-title" class="cc-h3">Sag's dem Team</h2>
+              <p class="cc-small">
+                Neue Haken, geänderter Zustieg, falsche Angaben? Dein Feedback geht direkt an uns
+                und ist nicht öffentlich. Sicherheitsprobleme bitte als Safety-Report melden.
+              </p>
+              @if (isLoggedIn()) {
+                <div>
+                  <button type="button" class="cc-btn-outline cc-btn-sm" (click)="openFeedback()">Feedback geben</button>
+                </div>
+              } @else {
+                <p class="cc-small"><a routerLink="/login">Melde dich an</a>, um Feedback zu geben.</p>
+              }
+            </section>
+
+          }
+        }
+      </div>
     </div>
 
   }

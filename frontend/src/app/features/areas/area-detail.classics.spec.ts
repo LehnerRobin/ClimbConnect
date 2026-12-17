@@ -15,7 +15,7 @@ describe('AreaDetailComponent – Klassiker', () => {
       imports: [AreaDetailComponent],
       providers: [
         provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
-        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '3' })), snapshot: { paramMap: convertToParamMap({ id: '3' }), queryParamMap: convertToParamMap({}) } } }
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '3' })), queryParamMap: of(convertToParamMap({ tab: 'routen' })), snapshot: { paramMap: convertToParamMap({ id: '3' }), queryParamMap: convertToParamMap({ tab: 'routen' }) } } }
       ]
     });
     http = TestBed.inject(HttpTestingController);
