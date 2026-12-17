@@ -2,7 +2,8 @@
 
 ## 1. Vorher festhalten
 
-- [ ] 1.1 Lighthouse „Barrierefreiheit“ für Startseite und Gebietsseite 41 sowie Browser-Skript (Texte < 12 px, Texte < 4,5 : 1) messen, Screenshots aufnehmen – Werte für den PR notiert
+- [x] 1.1 Lighthouse „Barrierefreiheit“ für Startseite und Gebietsseite 41 sowie Browser-Skript (Texte < 12 px, Texte < 4,5 : 1) messen, Screenshots aufnehmen – Werte für den PR notiert
+  - Hinweis: Lighthouse-Vorher-Wert nicht erhoben (Änderung war beim Messen schon live); Vorher-Stand aus dem Browser-Skript im PR #573 (47 Schriften < 12 px, oranger Text < 4,5 : 1)
 
 ## 2. Kontrast (#505)
 
@@ -16,7 +17,9 @@
 
 ## 4. Abschluss
 
-- [ ] 4.1 Messung wie 1.1 wiederholen, Vorher/Nachher (Lighthouse-Werte, Screenshots) in den PR; Tests grün (Backend + Frontend) und lokal im Browser geprüft (PC + Handy)
+- [x] 4.1 Messung wie 1.1 wiederholen, Vorher/Nachher (Lighthouse-Werte, Screenshots) in den PR; Tests grün (Backend + Frontend) und lokal im Browser geprüft (PC + Handy)
+
+- Ergebnis live (17.12.2026, Lighthouse 13.6, Mobil): Startseite **96**, Gebiet 41 **97**; Rest-Befund „1,6 mm“ im Wetter-Kasten behoben (Wetter-Kontrast-PR), übrige Befunde sind die Footer-„BALD“-Platzhalter → entfallen mit #501 (zurückgestellt)
 
 ## Workflow follow-up
 

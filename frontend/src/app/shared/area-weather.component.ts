@@ -95,8 +95,9 @@ import { DailyWeather, RISK_TEXT, WeatherForecast, WeatherService, dayLabel, rai
     @container (max-width: 460px) {
       .days { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 6px; }
     }
-    .day-rain small { display: block; color: var(--ink-500, #756C53); }
-    .day-wind { color: var(--ink-500, #756C53); }
+    /* Dunklerer Ton auf den farbigen Tageskästchen: ≥ 5,7 : 1 statt 3,96 : 1 (Lighthouse) */
+    .day-rain small { display: block; color: var(--ink-600, #5B5440); }
+    .day-wind { color: var(--ink-600, #5B5440); }
     .note { margin: 0; font-size: 12px; color: var(--ink-500, #756C53); }
   `]
 })
