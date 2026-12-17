@@ -23,7 +23,7 @@
         <div class="band-copy">
           <p class="cc-eyebrow">ClimbConnect-Profil</p>
           <h1 class="cc-h1">{{ profile.username }}</h1>
-          <p class="cc-lead">Mitglied seit {{ profile.memberSince }}</p>
+          <p class="cc-lead">Mitglied seit {{ profile.memberSince | date:'MMMM yyyy' : '' : 'de' }}</p>
         </div>
       </div>
     }
@@ -35,7 +35,10 @@
         <div>
           <h2 class="cc-h2">Letzte <em>Begehungen</em></h2>
         </div>
-        <span class="cc-chip tnum">{{ profile.recentAscents.length }} {{ profile.recentAscents.length === 1 ? 'Eintrag' : 'Einträge' }}</span>
+        <!-- Keine Null-Anzeige: ohne Begehungen steht darunter der Hinweistext -->
+        @if (profile.recentAscents.length > 0) {
+          <span class="cc-chip tnum">{{ profile.recentAscents.length }} {{ profile.recentAscents.length === 1 ? 'Eintrag' : 'Einträge' }}</span>
+        }
       </div>
 
       @if (profile.recentAscents.length === 0) {
