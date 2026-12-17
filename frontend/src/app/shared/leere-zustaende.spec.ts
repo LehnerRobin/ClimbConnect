@@ -116,7 +116,7 @@ describe('Gebietsliste ohne Nullen (#497)', () => {
 });
 
 describe('Gebietsseite ohne Nullen und mit Aktion (#497)', () => {
-  function render(loggedIn: boolean): HTMLElement {
+  function render(loggedIn: boolean, sectors: object[] = [], appointments: object[] = []): HTMLElement {
     TestBed.configureTestingModule({
       imports: [AreaDetailComponent],
       providers: [
@@ -129,8 +129,8 @@ describe('Gebietsseite ohne Nullen und mit Aktion (#497)', () => {
     const fixture = TestBed.createComponent(AreaDetailComponent);
     fixture.detectChanges();
     http.match(r => r.url === `${environment.apiUrl}/api/areas/31`).forEach(r => r.flush({ id: 31, name: 'Gupf' }));
-    http.match(r => r.url.endsWith('/api/areas/31/sectors')).forEach(r => r.flush([]));
-    http.match(r => /\/areas\/31\/appointments/.test(r.url)).forEach(r => r.flush([]));
+    http.match(r => r.url.endsWith('/api/areas/31/sectors')).forEach(r => r.flush(sectors));
+    http.match(r => /\/areas\/31\/appointments/.test(r.url)).forEach(r => r.flush(appointments));
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -141,6 +141,25 @@ describe('Gebietsseite ohne Nullen und mit Aktion (#497)', () => {
     const chips = root.querySelector('.band-chips')?.textContent ?? '';
     expect(chips).not.toContain('0 Sektoren');
     expect(chips).not.toContain('0 Termine');
+  });
+
+  it('zeigt im Kopf bei genau einem „1 Sektor“ und „1 Session“ statt „1 Sektoren“/„1 Sessions“', () => {
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+    const chips = render(true, [{ id: 1, name: 'Links' }], [{ id: 7, areaId: 31, title: 'Good', date: future, participantCount: 1 }])
+      .querySelector('.band-chips')?.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(chips).toContain('1 Sektor');
+    expect(chips).not.toContain('1 Sektoren');
+    expect(chips).toContain('1 Session');
+    expect(chips).not.toContain('1 Sessions');
+  });
+
+  it('zeigt im Kopf bei mehreren die Mehrzahl', () => {
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+    const chips = render(true, [{ id: 1, name: 'Links' }, { id: 2, name: 'Rechts' }],
+      [{ id: 7, areaId: 31, title: 'A', date: future }, { id: 8, areaId: 31, title: 'B', date: future }])
+      .querySelector('.band-chips')?.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(chips).toContain('2 Sektoren');
+    expect(chips).toContain('2 Sessions');
   });
 
   it('bietet ohne Sessions „Session hier planen“ an', () => {
