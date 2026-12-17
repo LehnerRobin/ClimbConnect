@@ -82,7 +82,11 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
     });
     this.loadMonth();
     // Favoriten schon jetzt laden, damit „Nur Favoriten“ beim ersten Klick sofort stimmt
-    if (this.isLoggedIn) void this.favoritesService.favoriteIds;
+       if (this.isLoggedIn) {
+      void this.favoritesService.favoriteIds;
+      // Gewählten Filter vom letzten Besuch wiederherstellen
+      this.onlyFavorites = readOnlyFavorites();
+    }
   }
 
   /** Beim Verlassen der Seite eine noch laufende Anfrage abbrechen. */
@@ -163,6 +167,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
    */
   toggleFavorites(): void {
     this.onlyFavorites = !this.onlyFavorites;
+        saveOnlyFavorites(this.onlyFavorites);
     if (this.onlyFavorites && this.areaFilter !== null && !this.favoritesService.isFavorite(this.areaFilter)) {
       this.areaFilter = null;
     }
@@ -248,5 +253,27 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
   private utcFromKey(key: string, shiftDays: number): Date {
     const [y, m, d] = key.split('-').map(Number);
     return new Date(Date.UTC(y, m - 1, d + shiftDays));
+  }
+}
+
+/** Schlüssel im Browser-Speicher für „Nur Favoriten“. */
+export const ONLY_FAVORITES_KEY = 'cc.sessions.onlyFavorites';
+
+/** „Nur Favoriten“ vom letzten Besuch lesen. Ohne Speicher (z. B. privater Modus) → aus. */
+function readOnlyFavorites(): boolean {
+  try {
+    return localStorage.getItem(ONLY_FAVORITES_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** „Nur Favoriten“ für den nächsten Besuch merken. Fehler beim Speichern sind egal. */
+function saveOnlyFavorites(on: boolean): void {
+  try {
+    if (on) localStorage.setItem(ONLY_FAVORITES_KEY, '1');
+    else localStorage.removeItem(ONLY_FAVORITES_KEY);
+  } catch {
+    // Speicher nicht verfügbar – Filter gilt dann nur bis zum Verlassen der Seite
   }
 }
