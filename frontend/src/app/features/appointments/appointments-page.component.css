@@ -33,11 +33,30 @@
 }
 
 .area-filter {
-  flex: 1 1 220px;
+  flex: 1 1 160px;
   min-width: 0;
 }
 
 .today-btn { min-height: 52px; }
+
+/* „Nur Favoriten“ – gleiches Herz wie auf der Gebietsliste */
+.favorites-btn {
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.favorites-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.favorites-btn.is-active {
+  background: var(--cc-accent);
+  border-color: var(--cc-accent);
+  color: var(--cc-ink);
+}
 
 .retry {
   margin-left: 8px;

@@ -4,10 +4,15 @@ import { of, Subject } from 'rxjs';
 import { AppointmentsPageComponent } from './appointments-page.component';
 import { Appointment, AreasService } from '../../../services/areas.service';
 import { AuthService } from '../../../services/auth.service';
+import { FavoritesService } from '../../../services/favorites.service';
 
 describe('AppointmentsPageComponent', () => {
   /** Jede Anfrage bekommt ein eigenes Subject – so bestimmt der Test, wann welche Antwort ankommt. */
   let requests: Subject<Appointment[]>[];
+  /** Lieblingsgebiete des Test-Users; der Test setzt sie vor create(). */
+  let favoriteIds: number[] = [];
+
+  beforeEach(() => favoriteIds = []);
 
   function create(): AppointmentsPageComponent {
     requests = [];
@@ -24,7 +29,14 @@ describe('AppointmentsPageComponent', () => {
       providers: [
         provideRouter([]), { provide: AreasService, useValue: service },
         // Anmeldestatus für „+ Session planen“ (#504) – hier egal, Gast reicht
-        { provide: AuthService, useValue: { isAuthenticated: () => false } }
+        { provide: AuthService, useValue: { isAuthenticated: () => false } },
+        {
+          provide: FavoritesService,
+          useValue: {
+            isFavorite: (id: number) => favoriteIds.includes(id),
+            get favoriteIds() { return favoriteIds; }
+          }
+        }
       ]
     });
     return TestBed.createComponent(AppointmentsPageComponent).componentInstance;
@@ -161,6 +173,57 @@ describe('AppointmentsPageComponent', () => {
 
     expect(page.groups.flatMap(g => g.appointments.map(a => a.title))).toEqual(['Jänner']);
     expect(page.loading).toBeFalse();
+  });
+
+  describe('Nur Favoriten', () => {
+    it('zeigt in Kalender und Liste nur Sessions in Lieblingsgebieten', () => {
+      favoriteIds = [2];
+      const page = loadDecember();
+      page.toggleFavorites();
+      expect(page.onlyFavorites).toBeTrue();
+      expect(page.dayStats).toEqual({ '2026-12-03': { people: 5, appointments: 1 } });
+      expect(titles(page)).toEqual(['2026-12-03: B']);
+    });
+
+    it('zeigt nach dem Ausschalten wieder alle Sessions', () => {
+      favoriteIds = [2];
+      const page = loadDecember();
+      page.toggleFavorites();
+      page.toggleFavorites();
+      expect(titles(page)).toEqual(['2026-12-03: A,B', '2026-12-10: C']);
+    });
+
+    it('bietet in der Gebietsauswahl nur Lieblingsgebiete an', () => {
+      favoriteIds = [2];
+      const page = loadDecember();
+      page.areas = [{ id: 1, name: 'Adlerhorst' }, { id: 2, name: 'Burgfels' }] as never;
+      page.toggleFavorites();
+      expect(page.areaOptions.map(a => a.id)).toEqual([2]);
+    });
+
+    it('setzt ein gewähltes Gebiet zurück, wenn es kein Favorit ist', () => {
+      favoriteIds = [2];
+      const page = loadDecember();
+      page.areaFilter = 1;
+      page.toggleFavorites();
+      expect(page.areaFilter).toBeNull();
+    });
+
+    it('behält ein gewähltes Gebiet, wenn es ein Favorit ist', () => {
+      favoriteIds = [2];
+      const page = loadDecember();
+      page.areaFilter = 2;
+      page.toggleFavorites();
+      expect(page.areaFilter).toBe(2);
+    });
+
+    it('erkennt, dass es noch keine Lieblingsgebiete gibt', () => {
+      favoriteIds = [];
+      const page = loadDecember();
+      expect(page.hasNoFavorites).toBeFalse();
+      page.toggleFavorites();
+      expect(page.hasNoFavorites).toBeTrue();
+    });
   });
 
   it('zeigt einen laufenden Termin nicht als vergangen (#242)', () => {
