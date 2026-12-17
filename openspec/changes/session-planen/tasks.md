@@ -13,7 +13,7 @@
 
 ## 3. Abschluss
 
-- [ ] 3.1 Tests grün (Backend + Frontend) und lokal im Browser geprüft (PC + Handy): Tag wählen → „+ Session planen“ → Gebiet suchen → speichern → neue Session; Weg über die Gebietsseite unverändert
+- [x] 3.1 Tests grün (Backend + Frontend) und lokal im Browser geprüft (PC + Handy): Tag wählen → „+ Session planen“ → Gebiet suchen → speichern → neue Session; Weg über die Gebietsseite unverändert
 
 ## Workflow follow-up
 
