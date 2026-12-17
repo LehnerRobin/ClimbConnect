@@ -351,11 +351,11 @@ public static class AppointmentEndpoints
             if (appointment is null) return Results.NotFound();
 
             if (appointment.AppointmentUsers.Any(au => au.UserId == userId))
-                return Results.Conflict(new { error = "Du nimmst bereits an diesem Termin teil" });
+                return Results.Conflict(new { error = "Du nimmst bereits an dieser Session teil" });
 
             if (appointment.MaxParticipants.HasValue &&
                 appointment.AppointmentUsers.Count >= appointment.MaxParticipants.Value)
-                return Results.BadRequest(new { error = "Termin ist bereits voll" });
+                return Results.BadRequest(new { error = "Die Session ist bereits voll" });
 
             db.AppointmentUsers.Add(new AppointmentUser
             {
@@ -382,7 +382,7 @@ public static class AppointmentEndpoints
 
             // Der Ersteller bleibt dabei – statt auszutreten löscht er den Termin (#254)
             if (subscription.Appointment.CreatedByUserId == userId)
-                return Results.BadRequest(new { error = "Du hast diesen Termin erstellt. Statt auszutreten kannst du ihn löschen." });
+                return Results.BadRequest(new { error = "Du hast diese Session erstellt. Statt auszutreten kannst du sie löschen." });
             db.AppointmentUsers.Remove(subscription);
             await db.SaveChangesAsync();
             return Results.NoContent();
@@ -405,7 +405,7 @@ public static class AppointmentEndpoints
 
             var now = DateTime.UtcNow;
             if (!AppTime.IsRunning(subscription.Appointment.Date, now))
-                return Results.BadRequest(new { error = "Auschecken geht nur, solange der Termin läuft." });
+                return Results.BadRequest(new { error = "Auschecken geht nur, solange die Session läuft." });
 
             subscription.CheckedOutAtUtc ??= now;
             await db.SaveChangesAsync();
@@ -427,7 +427,7 @@ public static class AppointmentEndpoints
         if (max.HasValue && (min ?? Appointment.DefaultMinParticipants) > max.Value)
             return "Minimale Teilnehmerzahl darf nicht größer als maximale Teilnehmerzahl sein";
         if (checkFuture && dateUtc < DateTime.UtcNow)
-            return "Der Termin darf nicht in der Vergangenheit liegen";
+            return "Die Session darf nicht in der Vergangenheit liegen";
         return null;
     }
 

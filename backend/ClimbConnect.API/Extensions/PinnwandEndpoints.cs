@@ -13,7 +13,7 @@ namespace ClimbConnect.API.Extensions;
 /// </summary>
 public static class PinnwandEndpoints
 {
-    private const string NotParticipantError = "Die Pinnwand ist nur für Teilnehmer des Termins.";
+    private const string NotParticipantError = "Die Pinnwand ist nur für Teilnehmer der Session.";
 
     public static void MapPinnwandEndpoints(this IEndpointRouteBuilder app)
     {
