@@ -6,6 +6,7 @@ import { MonthCalendarComponent, DayStats } from '../appointments/month-calendar
 import { viennaCurrentMonth, viennaDayKey, viennaTodayKey } from '../../shared/vienna-date';
 import { WeatherService, RainRisk, rainRisk } from '../../../services/weather.service';
 import { appleMapsDirections, googleMapsDirections, isAppleDevice } from '../../shared/navigation-links';
+import { AreaTextPipe } from '../../shared/area-text';
 import { Component, DestroyRef, ElementRef, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
@@ -63,7 +64,7 @@ export function parseAreaTab(value: string | null | undefined): AreaTab {
 @Component({
   selector: 'app-area-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, PinnwandComponent, PageBandComponent, DudesComponent, SafetyReportsComponent, RouteBadgesComponent, TopoViewerComponent, AreaWeatherComponent, MonthCalendarComponent, AreaExplorerComponent, SectorSunComponent, SkeletonComponent, EmptyStateComponent],
+  imports: [CommonModule, RouterLink, FormsModule, PinnwandComponent, PageBandComponent, DudesComponent, SafetyReportsComponent, RouteBadgesComponent, TopoViewerComponent, AreaWeatherComponent, MonthCalendarComponent, AreaExplorerComponent, SectorSunComponent, SkeletonComponent, EmptyStateComponent, AreaTextPipe],
   templateUrl: './area-detail.component.html',
   styleUrl: './area-detail.component.css'
 })

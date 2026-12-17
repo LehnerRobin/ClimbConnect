@@ -532,3 +532,11 @@
   }
   .area-tab { padding: 12px 14px; font-size: 14px; }
 }
+
+/* Quelle der Gebietsinfos, klein unter der Beschreibung (#606) */
+.area-source {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  color: rgba(245, 241, 232, 0.78);
+}

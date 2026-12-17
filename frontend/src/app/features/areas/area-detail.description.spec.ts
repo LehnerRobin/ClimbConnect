@@ -47,6 +47,17 @@ describe('AreaDetailComponent – Beschreibung „mehr lesen“', () => {
     expect(toggle()?.getAttribute('aria-controls')).toBe('area-description');
   });
 
+  it('zeigt die Import-Notiz nicht im Text, sondern die Quelle klein darunter (#606)', () => {
+    setup('4 bis 9 (UIAA). Region Salzkammergut. Infos nach bergsteigen.com (Stand 12/2026), Routen folgen.');
+    expect(el.querySelector('#area-description')!.textContent!.trim()).toBe('4 bis 9 (UIAA). Region Salzkammergut.');
+    expect(el.querySelector('.area-source')!.textContent!.trim()).toBe('Quelle: bergsteigen.com · Stand 12/2026');
+  });
+
+  it('zeigt ohne Quellen-Notiz keine Quellenzeile (#606)', () => {
+    setup('Ehemaliger Steinbruch am Rand von Linz.');
+    expect(el.querySelector('.area-source')).toBeNull();
+  });
+
   it('zeigt bei kurzer Beschreibung keinen Knopf', () => {
     setup('Kleiner Fels am Waldrand.');
     clampLikePhone();

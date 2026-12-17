@@ -181,7 +181,7 @@
                       Routen folgen
                     }
                   </p>
-                  <p class="area-desc">{{ area.description || 'Keine Beschreibung vorhanden.' }}</p>
+                  <p class="area-desc">{{ (area.description | areaText) || 'Keine Beschreibung vorhanden.' }}</p>
 
                   <!-- Routen je Gradbereich (#360) -->
                   @if (area.gradeGroups?.length) {

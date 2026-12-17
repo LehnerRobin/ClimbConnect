@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { AreaTextPipe } from '../../shared/area-text';
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { catchError, of, switchMap } from 'rxjs';
@@ -21,7 +22,7 @@ interface HomeAppointment extends Appointment {
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, HomeCommunityComponent, DudesComponent, HomeDashboardComponent, HomeMapComponent],
+  imports: [CommonModule, RouterLink, HomeCommunityComponent, DudesComponent, HomeDashboardComponent, HomeMapComponent, AreaTextPipe],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.css'
 })
