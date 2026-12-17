@@ -52,8 +52,8 @@
             }
           }
 
-          <button type="submit" class="cc-btn auth-button">
-            Anmelden
+          <button type="submit" class="cc-btn auth-button" [disabled]="submitting">
+            @if (submitting) { <app-carabiner-spinner label="Anmeldung läuft" />Meldet an … } @else { Anmelden }
           </button>
 
         </form>

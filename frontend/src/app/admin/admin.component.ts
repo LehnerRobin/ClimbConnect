@@ -22,6 +22,7 @@ import { AdminAppointmentsComponent } from './appointments/admin-appointments.co
 import { AdminUsersComponent } from './users/admin-users.component';
 import { PendingReportsService } from '../../services/pending-reports.service';
 import { COMPASS, orientationError } from '../shared/sun';
+import { CarabinerSpinnerComponent } from '../shared/carabiner-spinner.component';
 
 type AdminTab = 'overview' | 'areas' | 'sectors' | 'routes' | 'topos' | 'appointments' | 'users' | 'reports' | 'moderation' | 'feedback';
 
@@ -31,7 +32,7 @@ const ADMIN_TABS: AdminTab[] = ['overview', 'areas', 'sectors', 'routes', 'topos
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule, CaseListComponent, FeedbackListComponent, AdminReportsComponent, AdminAppointmentsComponent, AdminUsersComponent, TopoEditorComponent, AreaPickerComponent, AdminOverviewComponent],
+  imports: [CommonModule, FormsModule, CaseListComponent, FeedbackListComponent, AdminReportsComponent, AdminAppointmentsComponent, AdminUsersComponent, TopoEditorComponent, AreaPickerComponent, AdminOverviewComponent, CarabinerSpinnerComponent],
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.css']
 })

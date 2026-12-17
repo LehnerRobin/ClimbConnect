@@ -49,7 +49,7 @@
       <p class="cc-small">Das Team prüft jede Meldung, bevor sie öffentlich angezeigt wird.</p>
       @if (error) { <p class="cc-msg cc-msg-error" role="alert">{{ error }}</p> }
       <button type="button" class="cc-btn-dark form-submit" (click)="submit()" [disabled]="sending || !text.trim()">
-        {{ sending ? 'Wird gesendet …' : 'Meldung abschicken' }}
+        @if (sending) { <app-carabiner-spinner label="Meldung wird gesendet" />Sendet … } @else { Meldung abschicken }
       </button>
     </div>
   }

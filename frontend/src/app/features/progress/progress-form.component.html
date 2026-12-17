@@ -98,7 +98,7 @@
             <button type="button" class="cc-btn-outline" (click)="cancel()">Abbrechen</button>
             <button type="button" class="cc-btn" (click)="submit()" [disabled]="submitting">
               @if (submitting) {
-                Wird gespeichert...
+                <app-carabiner-spinner label="Begehung wird gespeichert" />Speichert …
               } @else if (isEditMode) {
                 Änderungen speichern
               } @else {

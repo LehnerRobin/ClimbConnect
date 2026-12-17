@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../services/auth.service';
 import { PageBandComponent } from '../../../shared/page-band.component';
+import { CarabinerSpinnerComponent } from '../../../shared/carabiner-spinner.component';
 
 /** Mindestlänge – gleich wie bei der Registrierung und im Backend. */
 const MIN_LENGTH = 8;
@@ -14,7 +15,7 @@ const MIN_LENGTH = 8;
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [RouterLink, PageBandComponent],
+  imports: [RouterLink, PageBandComponent, CarabinerSpinnerComponent],
   template: `
     <section class="auth-page">
       <app-page-band image="/assets/fels/kampermauer-wand.jpg" position="60% top" size="tall">
@@ -45,7 +46,7 @@ const MIN_LENGTH = 8;
                   }
 
                   <button type="submit" class="cc-btn auth-button" [disabled]="sending">
-                    {{ sending ? 'Wird gespeichert…' : 'Passwort speichern' }}
+                    @if (sending) { <app-carabiner-spinner label="Passwort wird gespeichert" />Speichert … } @else { Passwort speichern }
                   </button>
                 </form>
               }
@@ -90,6 +91,7 @@ export class ResetPasswordComponent implements OnInit {
 
   /** Prüft die Eingaben im Browser und setzt dann das neue Passwort. */
   submit(password: string, repeat: string): void {
+    if (this.sending) return;
     this.errorMessage = '';
     if (password.length < MIN_LENGTH) {
       this.errorMessage = `Das Passwort braucht mindestens ${MIN_LENGTH} Zeichen.`;

@@ -1,3 +1,4 @@
+import { CarabinerSpinnerComponent } from '../../shared/carabiner-spinner.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -17,7 +18,7 @@ const MIN_DUDES = 2;
 @Component({
   selector: 'app-appointment-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PageBandComponent, AreaPickerComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PageBandComponent, AreaPickerComponent, CarabinerSpinnerComponent],
   templateUrl: './appointment-form.component.html',
   styleUrl: './appointment-form.component.css'
 })
@@ -116,6 +117,8 @@ export class AppointmentFormComponent implements OnInit {
   }
 
   saveAppointment(): void {
+    // Läuft schon eine Anfrage (z. B. Enter im Formular)? Dann nicht doppelt schicken (#551)
+    if (this.submitting) return;
     this.errorMessage = '';
 
     if (!this.areaId) {

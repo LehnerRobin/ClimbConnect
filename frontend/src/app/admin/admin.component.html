@@ -138,7 +138,7 @@
                 }
                 <div class="image-actions">
                   <label class="btn btn-secondary btn-sm upload-btn" [class.disabled]="areaImageUploading">
-                    {{ areaImageUploading ? 'Lädt hoch …' : (areaForm.imageUrl.trim() ? 'Anderes Foto hochladen' : 'Foto hochladen') }}
+                    @if (areaImageUploading) { <app-carabiner-spinner label="Gebietsbild wird hochgeladen" />Lädt hoch … } @else { {{ areaForm.imageUrl.trim() ? 'Anderes Foto hochladen' : 'Foto hochladen' }} }
                     <input type="file" accept="image/*" hidden [disabled]="areaImageUploading" (change)="uploadAreaImage($event)">
                   </label>
                   @if (areaForm.imageUrl.trim()) {

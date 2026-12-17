@@ -1,3 +1,4 @@
+import { CarabinerSpinnerComponent } from '../../shared/carabiner-spinner.component';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -11,7 +12,7 @@ import { PageBandComponent } from '../../shared/page-band.component';
 @Component({
   selector: 'app-progress-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, PageBandComponent],
+  imports: [CommonModule, FormsModule, PageBandComponent, CarabinerSpinnerComponent],
   templateUrl: './progress-form.component.html',
   styleUrl: './progress-form.component.css'
 })
@@ -122,6 +123,8 @@ export class ProgressFormComponent implements OnInit {
   }
 
   submit(): void {
+    // Läuft schon eine Anfrage? Dann nicht doppelt schicken (#551)
+    if (this.submitting) return;
     if (!this.isEditMode && !this.routeId) {
       this.errorMessage = 'Ungültige Routen-ID.';
       return;

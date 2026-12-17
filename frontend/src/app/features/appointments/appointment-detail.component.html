@@ -192,7 +192,7 @@
             <!-- Laufender Termin (#242): wer geht, checkt aus -->
             @if (canCheckout) {
               <button type="button" class="cc-btn join-btn checkout-btn" (click)="checkout()" [disabled]="actionRunning">
-                {{ actionRunning ? 'Bitte warten...' : 'Auschecken – ich bin weg' }}
+                @if (actionRunning) { <app-carabiner-spinner label="Auschecken läuft" />Speichert … } @else { Auschecken – ich bin weg }
               </button>
             } @else if (isRunning && isCheckedOut) {
               <p class="join-hint">Du hast ausgecheckt – danke! Du zählst nicht mehr als „jetzt dort“.</p>
@@ -204,7 +204,7 @@
               <p class="join-hint">Du hast diese Session erstellt.</p>
             } @else if (isSubscribed) {
               <button type="button" class="cc-btn-glass join-btn" (click)="leave()" [disabled]="actionRunning">
-                {{ actionRunning ? 'Bitte warten...' : 'Austreten' }}
+                @if (actionRunning) { <app-carabiner-spinner label="Austreten läuft" />Speichert … } @else { Austreten }
               </button>
             } @else if (isPast) {
               <p class="join-hint">Diese Session ist bereits vorbei.</p>
@@ -212,7 +212,7 @@
               <p class="join-hint">Die Session ist voll.</p>
             } @else {
               <button type="button" class="cc-btn join-btn" (click)="join()" [disabled]="actionRunning">
-                {{ actionRunning ? 'Bitte warten...' : 'Beitreten' }}
+                @if (actionRunning) { <app-carabiner-spinner label="Beitreten läuft" />Speichert … } @else { Beitreten }
               </button>
             }
 

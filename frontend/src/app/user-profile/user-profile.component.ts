@@ -1,4 +1,5 @@
 import { SkeletonComponent } from '../shared/skeleton.component';
+import { CarabinerSpinnerComponent } from '../shared/carabiner-spinner.component';
 import { Component, OnInit, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -25,7 +26,7 @@ interface MyAppointment extends Appointment {
 @Component({
   selector: 'app-user-profile',
   standalone: true,
-  imports: [FormsModule, CommonModule, RouterLink, PageBandComponent, DudesComponent, GradePyramidComponent, SkeletonComponent],
+  imports: [FormsModule, CommonModule, RouterLink, PageBandComponent, DudesComponent, GradePyramidComponent, SkeletonComponent, CarabinerSpinnerComponent],
   templateUrl: './user-profile.component.html',
   styleUrls: ['./user-profile.component.css']
 })
@@ -376,7 +377,13 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
     });
   }
 
+  /** Läuft gerade „Profil speichern“? Dann Karabiner im Knopf und Knopf gesperrt (#551). */
+  savingProfile = false;
+  /** Läuft gerade „Passwort ändern“? (#551) */
+  changingPassword = false;
+
   changePassword(): void {
+    if (this.changingPassword) return;
     this.passwordSuccess = false;
     this.passwordError   = '';
 
@@ -389,12 +396,15 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
       return;
     }
 
+    this.changingPassword = true;
     this.userService.changePassword(this.passwordForm.current, this.passwordForm.newPw).subscribe({
       next: () => {
+        this.changingPassword = false;
         this.passwordSuccess = true;
         this.passwordForm = { current: '', newPw: '', confirm: '' };
       },
       error: (err) => {
+        this.changingPassword = false;
         this.passwordError = err?.error?.error ?? 'Passwort konnte nicht geändert werden.';
       }
     });
@@ -429,19 +439,23 @@ export class UserProfileComponent implements OnInit, AfterViewInit {
   }
 
   saveProfile(): void {
+    if (this.savingProfile) return;
     this.saveSuccess = false;
     this.saveError   = '';
+    this.savingProfile = true;
 
     this.userService.updateProfile({
       bio: this.user.bio || null,
       preferredGradeScale: this.user.preferredGradeScale || null
     }).subscribe({
       next: (data) => {
+        this.savingProfile = false;
         this.user.bio               = data.bio ?? '';
         this.user.preferredGradeScale = data.preferredGradeScale ?? 'french';
         this.saveSuccess = true;
       },
       error: (err) => {
+        this.savingProfile = false;
         this.saveError = err?.error?.error ?? 'Profil konnte nicht gespeichert werden.';
       }
     });

@@ -42,7 +42,7 @@
       <div class="topo-upload">
         <input type="text" [(ngModel)]="newTitle" placeholder="Titel (optional), z. B. Linker Teil" maxlength="200">
         <label class="btn btn-secondary btn-sm upload-btn" [class.disabled]="uploading">
-          {{ uploading ? 'Wird hochgeladen…' : '+ Wandfoto hochladen' }}
+          @if (uploading) { <app-carabiner-spinner label="Wandfoto wird hochgeladen" />Lädt hoch … } @else { + Wandfoto hochladen }
           <input type="file" accept="image/*" (change)="uploadPhoto($event)" [disabled]="uploading" hidden>
         </label>
         <small>Nur eigene Fotos. Wird automatisch verkleinert, Standortdaten werden entfernt.</small>

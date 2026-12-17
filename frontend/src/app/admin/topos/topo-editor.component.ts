@@ -8,6 +8,7 @@ import { Grade, GradeService, gradeLabel } from '../../../services/grade.service
 import { TopoImage, TopoService } from '../../../services/topo.service';
 import { uploadErrorMessage } from '../../shared/image-prepare';
 import { MAX_POINTS, MIN_POINTS, TopoPoint, clamp01, gradeColor, linePath, parsePoints } from '../../shared/topo-geometry';
+import { CarabinerSpinnerComponent } from '../../shared/carabiner-spinner.component';
 
 /** Breite der SVG-Zeichenfläche; die Höhe richtet sich nach dem Seitenverhältnis des Fotos. */
 const CANVAS_WIDTH = 1000;
@@ -23,7 +24,7 @@ const CANVAS_WIDTH = 1000;
 @Component({
   selector: 'app-topo-editor',
   standalone: true,
-  imports: [AreaPickerComponent, FormsModule],
+  imports: [AreaPickerComponent, FormsModule, CarabinerSpinnerComponent],
   templateUrl: './topo-editor.component.html',
   styleUrls: ['./topo-editor.component.css']
 })

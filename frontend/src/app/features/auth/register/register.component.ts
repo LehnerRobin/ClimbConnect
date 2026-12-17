@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService, needsConfirmation } from '../../../../services/auth.service';
 import { ResendConfirmationComponent } from '../resend-confirmation.component';
+import { CarabinerSpinnerComponent } from '../../../shared/carabiner-spinner.component';
 import { PageBandComponent } from '../../../shared/page-band.component';
 
 /** Einfache Prüfung auf das Format name@domain.tld */
@@ -19,7 +20,7 @@ interface FieldErrors {
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [RouterLink, PageBandComponent, ResendConfirmationComponent],
+  imports: [RouterLink, PageBandComponent, ResendConfirmationComponent, CarabinerSpinnerComponent],
   templateUrl: './register.component.html',
   styleUrl: '../auth.css'
 })
@@ -33,6 +34,8 @@ export class RegisterComponent {
   pendingEmail = '';
   /** false, wenn der Versand fehlgeschlagen ist. */
   emailSent = true;
+  /** Läuft die Registrierung gerade? Dann Karabiner im Knopf, Knopf gesperrt (#551). */
+  submitting = false;
 
   constructor(
     private authService: AuthService,
@@ -41,6 +44,7 @@ export class RegisterComponent {
 
   /** Prüft alle Felder, zeigt Fehler am jeweiligen Feld und registriert sonst den User. */
   register(username: string, email: string, password: string, confirmPassword: string): void {
+    if (this.submitting) return;
     this.errorMessage = '';
     username = username.trim();
     email = email.trim();
@@ -70,8 +74,10 @@ export class RegisterComponent {
     this.fieldErrors = errors;
     if (Object.keys(errors).length > 0) return;
 
+    this.submitting = true;
     this.authService.register({ username, email, password }).subscribe({
       next: (response) => {
+        this.submitting = false;
         if (needsConfirmation(response)) {
           // Konto angelegt, aber erst nach Klick auf den Link aktiv (#243)
           this.pendingEmail = response.email;
@@ -81,6 +87,7 @@ export class RegisterComponent {
         }
       },
       error: (error: HttpErrorResponse) => {
+        this.submitting = false;
         const message: string | undefined = error.error?.error;
         const field: string | undefined = error.error?.field;
 

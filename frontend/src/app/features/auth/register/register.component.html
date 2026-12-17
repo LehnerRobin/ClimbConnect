@@ -97,8 +97,8 @@
               </div>
             }
 
-            <button type="submit" class="cc-btn auth-button">
-              Konto erstellen
+            <button type="submit" class="cc-btn auth-button" [disabled]="submitting">
+              @if (submitting) { <app-carabiner-spinner label="Konto wird erstellt" />Erstellt Konto … } @else { Konto erstellen }
             </button>
 
             <!-- Hinweis auf die Datenschutzerklärung (#231) -->

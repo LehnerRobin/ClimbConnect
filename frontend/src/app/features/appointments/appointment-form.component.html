@@ -132,7 +132,7 @@
 
             <button type="submit" class="cc-btn" [disabled]="submitting">
               @if (submitting) {
-                Wird gespeichert...
+                <app-carabiner-spinner label="Session wird gespeichert" />Speichert …
               } @else if (isEditMode) {
                 Änderungen speichern
               } @else {

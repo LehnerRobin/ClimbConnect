@@ -391,7 +391,9 @@
             }
 
             <div>
-              <button type="button" class="cc-btn" (click)="saveProfile()">Profil speichern</button>
+              <button type="button" class="cc-btn" (click)="saveProfile()" [disabled]="savingProfile">
+                @if (savingProfile) { <app-carabiner-spinner label="Profil wird gespeichert" />Speichert … } @else { Profil speichern }
+              </button>
             </div>
           </section>
 
@@ -422,9 +424,9 @@
               <button
                 type="button"
                 class="cc-btn-dark"
-                [disabled]="!passwordForm.current || !passwordForm.newPw || !passwordForm.confirm"
+                [disabled]="changingPassword || !passwordForm.current || !passwordForm.newPw || !passwordForm.confirm"
                 (click)="changePassword()">
-                Passwort ändern
+                @if (changingPassword) { <app-carabiner-spinner label="Passwort wird geändert" />Speichert … } @else { Passwort ändern }
               </button>
             </div>
           </section>

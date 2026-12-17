@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../services/auth.service';
 import { PageBandComponent } from '../../../shared/page-band.component';
 import { ResendConfirmationComponent } from '../resend-confirmation.component';
+import { CarabinerSpinnerComponent } from '../../../shared/carabiner-spinner.component';
 
 /** Einfache Prüfung auf das Format name@domain.tld */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -11,7 +12,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [RouterLink, PageBandComponent, ResendConfirmationComponent],
+  imports: [RouterLink, PageBandComponent, ResendConfirmationComponent, CarabinerSpinnerComponent],
   templateUrl: './login.component.html',
   styleUrl: '../auth.css'
 })
@@ -22,6 +23,8 @@ export class LoginComponent {
   showRegisterHint = false;
   /** E-Mail noch nicht bestätigt (#243): an diese Adresse kann man den Link erneut schicken. */
   unconfirmedEmail = '';
+  /** Läuft die Anmeldung gerade? Dann Karabiner im Knopf, Knopf gesperrt, kein zweites Absenden (#551). */
+  submitting = false;
 
   constructor(
     private authService: AuthService,
@@ -30,6 +33,7 @@ export class LoginComponent {
 
   /** Prüft zuerst die Eingaben im Browser und meldet sich dann beim Backend an. */
   login(email: string, password: string): void {
+    if (this.submitting) return;
     this.errorMessage = '';
     this.showRegisterHint = false;
     this.unconfirmedEmail = '';
@@ -53,9 +57,11 @@ export class LoginComponent {
       return;
     }
 
+    this.submitting = true;
     this.authService.login(email, password).subscribe({
       next: () => this.router.navigate(['/home']),
       error: (error: HttpErrorResponse) => {
+        this.submitting = false;
         if (error.status === 401) {
           // Absichtlich keine Unterscheidung „E-Mail unbekannt“ / „Passwort falsch“:
           // sonst könnte man ausprobieren, welche E-Mails registriert sind (User Enumeration)

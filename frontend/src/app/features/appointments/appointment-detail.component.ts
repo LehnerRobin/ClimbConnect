@@ -10,6 +10,7 @@ import { AuthService } from '../../../services/auth.service';
 import { UserService } from '../../../services/user.service';
 import { PinnwandComponent } from '../pinnwand/pinnwand.component';
 import { PageBandComponent } from '../../shared/page-band.component';
+import { CarabinerSpinnerComponent } from '../../shared/carabiner-spinner.component';
 import { DudesComponent, dudesLabel, isFullyBooked } from '../../shared/dudes.component';
 import { AREA_PLACEHOLDER_PHOTO, areaImage, gradeClass } from '../../shared/design-utils';
 import { buildIcs, downloadIcs } from '../../shared/calendar-ics';
@@ -22,7 +23,7 @@ import { shareLink } from '../../shared/share-link';
 @Component({
   selector: 'app-appointment-detail',
   standalone: true,
-  imports: [DatePipe, RouterLink, PinnwandComponent, PageBandComponent, DudesComponent],
+  imports: [DatePipe, RouterLink, PinnwandComponent, PageBandComponent, DudesComponent, CarabinerSpinnerComponent],
   templateUrl: './appointment-detail.component.html',
   styleUrl: './appointment-detail.component.css'
 })

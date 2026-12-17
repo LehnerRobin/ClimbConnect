@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../services/auth.service';
 import { PageBandComponent } from '../../../shared/page-band.component';
+import { CarabinerSpinnerComponent } from '../../../shared/carabiner-spinner.component';
 
 /** Einfache Prüfung auf das Format name@domain.tld */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -15,7 +16,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [RouterLink, PageBandComponent],
+  imports: [RouterLink, PageBandComponent, CarabinerSpinnerComponent],
   template: `
     <section class="auth-page">
       <app-page-band image="/assets/fels/kampermauer-wand.jpg" position="60% top" size="tall">
@@ -46,7 +47,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 }
 
                 <button type="submit" class="cc-btn auth-button" [disabled]="sending">
-                  {{ sending ? 'Wird gesendet…' : 'Link schicken' }}
+                  @if (sending) { <app-carabiner-spinner label="Link wird geschickt" />Sendet … } @else { Link schicken }
                 </button>
               </form>
               <p class="auth-switch">Doch wieder eingefallen? <a routerLink="/login">Zur Anmeldung</a></p>
@@ -68,6 +69,7 @@ export class ForgotPasswordComponent {
 
   /** Prüft die Adresse im Browser und fordert dann den Link an. */
   submit(email: string): void {
+    if (this.sending) return;
     email = email.trim();
     this.errorMessage = '';
     if (!EMAIL_PATTERN.test(email)) {
