@@ -81,17 +81,8 @@
 
 .app-footer-meta a { color: inherit; }
 
-/* Platzhalter für später */
+/* Platzhalter für später (ohne „bald“-Schild, #501) */
 .soon { opacity: 0.55; }
-.soon small {
-  margin-left: 6px;
-  padding: 1px 7px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
 
 .app-footer-meta {
   display: flex;
