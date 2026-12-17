@@ -13,7 +13,7 @@
 
 ## 3. Abschluss
 
-- [ ] 3.1 Im Browser mit gedrosseltem Netz (DevTools „Slow 4G“) alle 4 Seiten geprüft, Vorher/Nachher-Screenshots im PR; Tests grün (Backend + Frontend) und lokal im Browser geprüft (PC + Handy)
+- [x] 3.1 Im Browser mit gedrosseltem Netz (DevTools „Slow 4G“) alle 4 Seiten geprüft, Vorher/Nachher-Screenshots im PR; Tests grün (Backend + Frontend) und lokal im Browser geprüft (PC + Handy)
 
 ## Workflow follow-up
 

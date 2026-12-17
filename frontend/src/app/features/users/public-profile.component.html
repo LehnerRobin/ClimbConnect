@@ -35,7 +35,7 @@
         <div>
           <h2 class="cc-h2">Letzte <em>Begehungen</em></h2>
         </div>
-        <span class="cc-chip tnum">{{ profile.recentAscents.length }} Einträge</span>
+        <span class="cc-chip tnum">{{ profile.recentAscents.length }} {{ profile.recentAscents.length === 1 ? 'Eintrag' : 'Einträge' }}</span>
       </div>
 
       @if (profile.recentAscents.length === 0) {

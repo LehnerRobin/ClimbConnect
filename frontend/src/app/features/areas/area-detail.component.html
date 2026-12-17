@@ -34,10 +34,10 @@
           <div class="band-chips">
             <!-- Zähler nur, wenn es etwas zu zählen gibt (#497) -->
             @if (sectors.length > 0) {
-              <span class="cc-chip-glass cc-glass">{{ sectors.length }} Sektoren</span>
+              <span class="cc-chip-glass cc-glass">{{ sectors.length }} {{ sectors.length === 1 ? 'Sektor' : 'Sektoren' }}</span>
             }
             @if (appointments.length > 0) {
-              <span class="cc-chip-glass cc-glass">{{ appointments.length }} Sessions</span>
+              <span class="cc-chip-glass cc-glass">{{ appointments.length }} {{ appointments.length === 1 ? 'Session' : 'Sessions' }}</span>
             }
           </div>
         </div>
@@ -139,7 +139,7 @@
                 <div>
                   <h2 id="routes-title" class="cc-h2">Sektoren &amp; <em>Routen</em></h2>
                 </div>
-                @if (sectors.length > 0) { <span class="cc-chip">{{ sectors.length }} Sektoren</span> }
+                @if (sectors.length > 0) { <span class="cc-chip">{{ sectors.length }} {{ sectors.length === 1 ? 'Sektor' : 'Sektoren' }}</span> }
               </div>
 
               <!-- Klassiker (#325): meistbegangene Routen, nur wenn es welche gibt -->
