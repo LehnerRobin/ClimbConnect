@@ -99,4 +99,17 @@ describe('Wetter-Kasten: Mindestschrift 12 px (#505)', () => {
       root.remove();
     });
   }
+
+  it('hat in den farbigen Tageskästchen überall mindestens 4,5 : 1 Kontrast (Lighthouse, „1,6 mm“)', () => {
+    const root = render(600);
+    const days = Array.from(root.querySelectorAll<HTMLElement>('.day'));
+    expect(days.length).toBeGreaterThan(0);
+    const low = days.flatMap(day => {
+      const bg = getComputedStyle(day).backgroundColor;
+      return texts(day).map(el => ({ text: el.textContent!.trim(), ratio: contrast(getComputedStyle(el).color, bg) }));
+    }).filter(t => t.ratio < 4.5);
+    expect(texts(root).some(el => el.tagName === 'SMALL' && el.textContent!.includes('mm'))).toBeTrue();
+    expect(low).toEqual([]);
+    root.remove();
+  });
 });
