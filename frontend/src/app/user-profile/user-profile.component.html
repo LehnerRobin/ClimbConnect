@@ -83,7 +83,7 @@
         @if (climbingDays.length === 0 && stats.totalAscents === 0) {
           <section class="cc-card chart-card chart-empty">
             <h2 class="cc-h3 card-title">Grad-<em>Entwicklung</em></h2>
-            <p class="cc-small empty-note">Trage deine ersten Begehungen ein um die Grad-Entwicklung zu sehen.</p>
+            <p class="cc-small empty-note">Trage deine ersten Begehungen ein, um die Grad-Entwicklung zu sehen.</p>
           </section>
         }
 
@@ -379,7 +379,8 @@
 
               <div class="cc-field">
                 <label for="memberSince">Mitglied seit</label>
-                <input id="memberSince" class="cc-input" type="text" [value]="user.memberSince" disabled>
+                <!-- Deutsches Datum statt „2026-12-16“ (Gesamt-Check 17.12.2026) -->
+                <input id="memberSince" class="cc-input" type="text" [value]="user.memberSince | date:'d. MMMM yyyy' : '' : 'de'" disabled>
               </div>
             </div>
 
