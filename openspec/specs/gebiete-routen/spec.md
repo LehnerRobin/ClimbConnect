@@ -174,8 +174,7 @@ Die Gebietsliste SHALL die Gebiete als kompaktes Raster gleich hoher Karten zeig
 
 #### Scenario: Gebiet ohne Routen
 - **WHEN** ein Gebiet noch keine Routen hat
-- **THEN** zeigt seine Karte „noch keine Routen“ statt eines Ø-Grads
-
+- **THEN** zeigt seine Karte „Routen folgen“ statt eines Ø-Grads
 ### Requirement: Keine wiederholten Platzhalter-Fotos in der Gebietsliste
 Gebiete ohne eigenes Foto SHALL in der Gebietsliste eine ruhige Farbfläche mit Berg-Symbol statt eines Ersatzfotos zeigen. Dasselbe SHALL gelten, wenn das eigene Foto nicht geladen werden kann.
 
