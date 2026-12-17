@@ -69,12 +69,15 @@
 
 .hero-shade-side {
   /* Kräftiger hinter dem Text: bei ~1100 px steht er sonst auf hellem Himmel (#584) */
-  background: linear-gradient(100deg, rgba(15, 14, 12, 0.72) 0%, rgba(15, 14, 12, 0.5) 45%, rgba(15, 14, 12, 0.12) 72%, rgba(15, 14, 12, 0) 85%);
+  background: linear-gradient(100deg, rgba(15, 14, 12, 0.66) 0%, rgba(15, 14, 12, 0.42) 45%, rgba(15, 14, 12, 0.08) 72%, rgba(15, 14, 12, 0) 85%);
 }
 
 .hero-shade-vertical {
-  /* Oben länger dunkel: steht der Text oben im Himmel (Tablet, kleiner Laptop), bleibt er lesbar */
-  background: linear-gradient(180deg, rgba(15, 14, 12, 0.55) 0%, rgba(15, 14, 12, 0.3) 28%, rgba(15, 14, 12, 0) 52%, rgba(15, 14, 12, 0.74) 92%);
+  background: linear-gradient(180deg, rgba(15, 14, 12, 0.45) 0%, rgba(15, 14, 12, 0.16) 26%, rgba(15, 14, 12, 0) 45%, rgba(15, 14, 12, 0.74) 92%);
+}
+/* Schmaler als 1280 px rutscht der Text nach oben in den hellen Himmel – nur dort oben kräftiger abdunkeln */
+@media (max-width: 1279px) {
+  .hero-shade-vertical { background: linear-gradient(180deg, rgba(15, 14, 12, 0.55) 0%, rgba(15, 14, 12, 0.3) 28%, rgba(15, 14, 12, 0) 52%, rgba(15, 14, 12, 0.74) 92%); }
 }
 
 .hero-inner {
@@ -674,7 +677,7 @@
   /* Platz für das schmale Seil – nur hier, Unterseiten haben am Handy keines */
   :host { --links: 70px; }
   .hero-photo { left: calc(var(--breite) * -0.16); }
-  .hero-shade-side { background: rgba(15, 14, 12, 0.48); }
+  .hero-shade-side { background: rgba(15, 14, 12, 0.46); }
   .hero-inner { padding: 230px 18px 96px var(--links); }
   .hero-text { flex-basis: auto; }
   .session { flex: 1 1 100%; }
