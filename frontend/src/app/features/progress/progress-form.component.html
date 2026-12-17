@@ -3,7 +3,7 @@
   <app-page-band image="/assets/home/gebiet-fels-wald.jpg" position="center 60%">
     <div class="band-copy">
       <p class="cc-eyebrow">{{ isEditMode ? 'Begehung bearbeiten' : 'Begehung eintragen' }}</p>
-      <h1 class="cc-h1">{{ routeName || 'Route' }}</h1>
+      <h1 class="cc-h1">{{ routeName || (needsRoute ? 'Route wählen' : 'Route') }}</h1>
       @if (isEditMode) {
         <p class="cc-lead">Passe deine gespeicherte Begehung an.</p>
       }
@@ -17,6 +17,15 @@
         <div class="spinner"></div>
         <p class="cc-small">Begehung wird geladen...</p>
       </div>
+    } @else if (needsRoute) {
+      <!-- Ohne Route (z. B. „+ Begehung eintragen“ im Logbuch) kein Formular, sonst käme
+           der Fehler erst nach dem Ausfüllen beim Speichern (#600) -->
+      <app-empty-state
+        icon="mountain"
+        title="Begehungen trägst du bei einer Route ein"
+        text="Such dir im Gebiet die Route aus und tippe dort auf „+ Begehung eintragen“."
+        actionLabel="Gebiete ansehen →"
+        actionLink="/areas" />
     } @else {
 
       <div class="cc-columns">
