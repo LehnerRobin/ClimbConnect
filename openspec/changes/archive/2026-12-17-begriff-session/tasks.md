@@ -8,7 +8,8 @@
 
 ## 2. Übrige Stellen (#499)
 
-- [ ] 2.1 Admin-Bereich (Sessions-Verwaltung, Moderation) – im Browser geprüft
+- [x] 2.1 Admin-Bereich (Sessions-Verwaltung, Moderation) – im Browser geprüft
+  - Live geprüft und bestätigt (Mohamed, 17.12.2026)
 - [x] 2.2 Kalender-Export (`shared/calendar-ics.ts`) – Test in `calendar-ics.spec.ts`: Eintrag verwendet „Session“
 - [x] 2.3 Datenschutz und Impressum: Begriff ersetzen, Aussagen unverändert – geänderte Sätze im PR aufgelistet
 
