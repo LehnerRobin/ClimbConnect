@@ -5,6 +5,12 @@
 **Nie direkt auf `main` pushen.** Jede Änderung läuft über einen Feature-Branch
 und einen Pull Request.
 
+> **Seit 17.12.2026 erzwingt GitHub das** (Ruleset „main schützen“ unter Settings → Rules):
+> direkte Pushes auf `main` werden abgewiesen, gemergt wird nur über einen Pull Request, und
+> dort müssen die CI-Prüfungen „Backend (Build + Tests)“ und „Frontend (Build + Tests)“ grün
+> sein. Force-Push und Löschen von `main` sind gesperrt. Das gilt für alle, auch für Admins.
+> **Fremde Pull Requests nicht ungefragt mergen** – kurz beim Ersteller nachfragen, ob er fertig ist.
+
 > **Merge auf `main` = live.** Sobald die CI nach dem Merge grün ist, spielt der Workflow
 > *Deploy* die neue Version automatisch auf https://climbconnect.duckdns.org ein (#564).
 > Deshalb vor dem Merge **lokal im Browser ausprobieren** (PC und Handybreite) – die CI findet
