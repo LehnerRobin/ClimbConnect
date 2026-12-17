@@ -107,7 +107,8 @@ import {
           <!-- 3. Sessions in Gebieten mit eigenen Projekten -->
           <article class="cc-card dash-card">
             <p class="cc-eyebrow">Für deine Projekte</p>
-            <h3 class="cc-h3">Sessions, die <em>Leute brauchen</em></h3>
+            <h3 class="cc-h3">Sessions: <em>Send some Dudes</em></h3>
+            <p class="subline">I need more climbers</p>
             @if (projectSessions.length > 0) {
               <ul class="list">
                 @for (a of projectSessions; track a.id) {
@@ -147,6 +148,7 @@ import {
     .wk { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; padding: 8px 12px; border-radius: 12px; border: 2px solid; color: inherit; text-decoration: none; font-size: clamp(12.5px, 4.5cqi, 14px); }
     .wk-name { font-weight: 700; }
     .wk-days { display: flex; gap: 10px; white-space: nowrap; }
+    .subline { margin: -4px 0 0; font-size: 13px; color: var(--cc-muted, #3F3B33); }
     .star { color: var(--amber-600, #C77A1F); }
     .list a { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--paper-50, #F6F2EA); }
     .list a:hover { background: var(--paper-100, #EFE8DA); }
