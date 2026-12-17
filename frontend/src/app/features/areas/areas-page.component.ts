@@ -7,7 +7,7 @@ import { Area, AreaSort, AreasService } from '../../../services/areas.service';
 import { UserService } from '../../../services/user.service';
 import { FavoritesService } from '../../../services/favorites.service';
 import { PageBandComponent } from '../../shared/page-band.component';
-import { areaImage, hasAreaPhoto } from '../../shared/design-utils';
+import { areaImage, hasAreaPhoto, softHyphenate } from '../../shared/design-utils';
 import { gradeGroupsLabel } from '../../shared/grade-groups';
 import { ActivatedRoute, Router } from '@angular/router';
 import { WeatherMapComponent } from './weather-map.component';
@@ -33,6 +33,8 @@ export class AreasPageComponent implements OnInit {
   /** Gemeinsame Bild-Helfer aus design-utils, damit das Template sie aufrufen kann. */
   /** Eigenes oder über den Namen passendes Gebietsfoto (Fels-Look, design-utils). */
   readonly areaImage = areaImage;
+  /** Lange Gebietsnamen an Wortteilen trennbar machen (#603). */
+  readonly softHyphenate = softHyphenate;
 
   showOnlyFavorites = false;
 

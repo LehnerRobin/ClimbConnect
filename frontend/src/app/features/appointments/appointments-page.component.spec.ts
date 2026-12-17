@@ -30,6 +30,22 @@ describe('AppointmentsPageComponent', () => {
     return TestBed.createComponent(AppointmentsPageComponent).componentInstance;
   }
 
+  it('hält den Gäste-Knopf „Anmelden, um eine Session zu planen“ am Handy innerhalb des Bildschirms (#603)', () => {
+    create();
+    const fixture = TestBed.createComponent(AppointmentsPageComponent);
+    fixture.detectChanges();
+    const host = document.createElement('div');
+    host.style.width = '320px'; // schmalstes Handy
+    host.appendChild(fixture.nativeElement);
+    document.body.appendChild(host);
+
+    const btn = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.plan-btn')]
+      .find(b => b.textContent!.includes('Anmelden'))!;
+    expect(btn).toBeDefined();
+    expect(btn.getBoundingClientRect().right).toBeLessThanOrEqual(host.getBoundingClientRect().right + 0.5);
+    host.remove();
+  });
+
   it('lässt dem Session-Titel genug Platz, auch wenn die Dudes-Anzeige viele Abzeichen hat (#590)', () => {
     create();
     const fixture = TestBed.createComponent(AppointmentsPageComponent);

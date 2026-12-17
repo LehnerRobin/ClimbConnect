@@ -170,7 +170,7 @@
                 <div class="area-body">
                   <p class="area-location">{{ area.location || 'Kein Standort angegeben' }}</p>
                   <h3 class="area-name">
-                    <a [routerLink]="['/areas', area.id]">{{ area.name }}</a>
+                    <a [routerLink]="['/areas', area.id]">{{ softHyphenate(area.name) }}</a>
                   </h3>
                   <!-- Ø-Grad und Routenzahl auf einen Blick (#360, #495) -->
                   <p class="area-meta">
