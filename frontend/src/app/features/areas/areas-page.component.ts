@@ -1,4 +1,5 @@
 import { ExploreSwitchComponent } from '../../shared/explore-switch.component';
+import { AreaTextPipe } from '../../shared/area-text';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -16,7 +17,7 @@ import { SkeletonComponent } from '../../shared/skeleton.component';
 @Component({
   selector: 'app-areas-page',
   standalone: true,
-  imports: [RouterLink, FormsModule, CommonModule, PageBandComponent, ExploreSwitchComponent, WeatherMapComponent, SkeletonComponent],
+  imports: [RouterLink, FormsModule, CommonModule, PageBandComponent, ExploreSwitchComponent, WeatherMapComponent, SkeletonComponent, AreaTextPipe],
   templateUrl: './areas-page.component.html',
   styleUrl: './areas-page.component.css',
 })

@@ -147,7 +147,7 @@
               <div class="lead-card">
                 <p class="area-location">{{ area.location || 'Standort nicht angegeben' }}</p>
                 <h3 class="lead-title">{{ area.name }}</h3>
-                @if (area.description; as description) {
+                @if (area.description | areaText; as description) {
                   <p class="area-description">{{ description }}</p>
                 } @else {
                   <p class="area-description">Noch keine Beschreibung vorhanden.</p>
@@ -176,7 +176,7 @@
                   </a>
                   <p class="area-location">{{ area.location || 'Standort nicht angegeben' }}</p>
                   <h3 class="pair-title">{{ area.name }}</h3>
-                  <p class="area-description">{{ area.description || 'Noch keine Beschreibung vorhanden.' }}</p>
+                  <p class="area-description">{{ (area.description | areaText) || 'Noch keine Beschreibung vorhanden.' }}</p>
                   <a class="text-link" [routerLink]="['/areas', area.id]">Gebiet ansehen →</a>
                 </article>
               }

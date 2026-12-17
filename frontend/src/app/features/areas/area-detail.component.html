@@ -22,7 +22,7 @@
           <h1 class="cc-h1">{{ area.name }}</h1>
           <!-- Am Handy auf 3 Zeilen gekürzt, „mehr lesen“ nur wenn wirklich abgeschnitten (#503) -->
           <p class="cc-lead area-description" id="area-description" #areaDescription
-             [class.is-expanded]="descriptionExpanded()">{{ area.description || 'Keine Beschreibung vorhanden.' }}</p>
+             [class.is-expanded]="descriptionExpanded()">{{ (area.description | areaText) || 'Keine Beschreibung vorhanden.' }}</p>
           @if (descriptionClamped()) {
             <button type="button" class="description-toggle"
                     aria-controls="area-description" [attr.aria-expanded]="descriptionExpanded()"
@@ -30,6 +30,10 @@
               {{ descriptionExpanded() ? 'weniger' : 'mehr lesen' }}
               <span aria-hidden="true">{{ descriptionExpanded() ? '▴' : '▾' }}</span>
             </button>
+          }
+          <!-- Quelle der Gebietsinfos getrennt vom Text, statt „Infos nach … (Stand …)“ im Text (#606) -->
+          @if (area.description | areaText:'source'; as source) {
+            <p class="area-source">{{ source }}</p>
           }
           <div class="band-chips">
             <!-- Zähler nur, wenn es etwas zu zählen gibt (#497) -->
