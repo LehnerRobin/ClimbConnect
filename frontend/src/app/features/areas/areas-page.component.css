@@ -138,8 +138,10 @@
   font-size: 20px;
   line-height: 1.2;
   letter-spacing: -0.01em;
-  /* Lange Namen wie „Alpenvereinsklettergarten Gosau“ umbrechen statt die Seite zu verbreitern */
-  overflow-wrap: anywhere;
+  /* Lange Namen wie „Alpenvereinsklettergarten Gosau“ an Silben trennen (Alpenvereins-kletter-garten).
+     break-word statt anywhere: anywhere bricht schon vor der Silbentrennung an beliebiger Stelle
+     („…klettergart-en“, #603); break-word greift nur, wenn auch die Trennung nicht reicht */
+  overflow-wrap: break-word;
   hyphens: auto;
 }
 

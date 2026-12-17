@@ -117,6 +117,18 @@ describe('AreasPageComponent – kompakte Liste (#495)', () => {
     expect(card(el).querySelector('.area-meta')!.textContent!.trim()).toBe('Routen folgen');
   });
 
+  it('trennt lange Gebietsnamen an Silben statt mitten im Wort (#603)', () => {
+    const el = render([{ id: 1, name: 'Alpenvereinsklettergarten Gosau' } as Area]);
+    document.body.appendChild(el);
+    const style = getComputedStyle(card(el).querySelector('.area-name')!);
+    // anywhere würde vor der Silbentrennung an beliebiger Stelle brechen („…klettergart-en“)
+    expect(style.overflowWrap).toBe('break-word');
+    expect(style.hyphens).toBe('auto');
+    // Unsichtbare Trennstellen an Wortteilen, damit auch Browser ohne Wörterbuch richtig trennen
+    expect(card(el).querySelector('.area-name a')!.textContent).toBe('Alpenvereins\u00ADkletter\u00ADgarten Gosau');
+    el.remove();
+  });
+
   it('zeigt ohne eigenes Foto die Berg-Fläche und kein Bild', () => {
     const el = render([{ id: 1, name: 'Ohne Foto', imageUrl: null } as Area]);
     expect(card(el).querySelector('.area-placeholder')).not.toBeNull();

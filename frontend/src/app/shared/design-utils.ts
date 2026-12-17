@@ -97,3 +97,34 @@ export function ascentStatusClass(status: string | null | undefined): string {
   if (value.includes('onsight')) return 'cc-status cc-status-onsight';
   return 'cc-status cc-status-projekt';
 }
+
+/** Typische Wortteile in Gebietsnamen, vor denen ein langes Wort getrennt werden darf (#603). */
+const NAME_PARTS = ['kletter', 'garten', 'wand', 'mauer', 'platten', 'stein', 'kogel', 'berg', 'fels', 'turm', 'bruch', 'graben', 'spitz', 'kopf'];
+
+/**
+ * Setzt in langen Wörtern (ab 14 Buchstaben) unsichtbare Trennstellen (weiches Trennzeichen U+00AD)
+ * vor typischen Wortteilen, z. B. „Alpenvereins·kletter·garten“. Der Browser zeigt dort nur dann
+ * einen Strich, wenn er umbrechen muss – sonst bleibt der Name unverändert.
+ *
+ * Warum nicht nur CSS `hyphens: auto`? Die automatische Silbentrennung braucht ein Wörterbuch im
+ * Browser, das nicht jeder Browser hat; ohne brach „Alpenvereinsklettergarten“ als „…klettergart-en“ um.
+ */
+export function softHyphenate(name: string | null | undefined): string {
+  if (!name) return '';
+  return name.split(' ').map(word => {
+    if (word.length < 14) return word;
+    let result = word;
+    for (const part of NAME_PARTS) {
+      // Nur mitten im Wort (nicht am Anfang) und nur, wenn danach noch etwas kommt oder es das Wortende ist
+      const lower = result.toLowerCase();
+      let index = lower.indexOf(part, 3);
+      while (index > 0) {
+        if (result[index - 1] !== '­') {
+          result = result.slice(0, index) + '­' + result.slice(index);
+        }
+        index = result.toLowerCase().indexOf(part, index + part.length + 1);
+      }
+    }
+    return result;
+  }).join(' ');
+}
