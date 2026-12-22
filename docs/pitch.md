@@ -101,7 +101,7 @@ Verwaltungs- und Detailansichten für Gebiete, Sektoren und Routen inklusive For
 Formular zum Eintragen von Begehungen mit subjektiver Gradbewertung, Feedback-Funktion und Admin-Ansichten, Login- und Registrierungsansichten inklusive Formularvalidierung, 
 Benutzereinstellungen zur Wahl der Grad-Skala sowie responsive Gestaltung für Desktop und Mobilgerät.
 
-**Faru Hamid – Frontend-Architektur & komplexe Features**
+**Hamid Faru – Frontend-Architektur & komplexe Features**
 Aufbau der Angular-Anwendung, Komponentenstruktur und Routing-Konzept, Service-Layer für die API-Kommunikation, 
 Authentifizierung im Frontend mit Token-Handling, Route Guards und rollenbasierter Anzeige, interaktive Charts für die Gradentwicklung, 
 Terminplaner-UI mit Kalender und Pinnwand, wiederverwendbare Bild-Upload-Komponente sowie Meldesystem mit Bild-Upload.

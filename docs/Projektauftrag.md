@@ -22,7 +22,7 @@ Im Fokus stehen:
 - Projektteam:
   - Robin Lehner – Backend & Systemarchitektur (API, Datenbank, CI/CD, Deployment)
   - Mohamed Attia – Frontend-Ansichten & Benutzeroberfläche (Angular)
-  - Faru Hamid – Frontend-Architektur & komplexe Features (Angular)
+  - Hamid Faru – Frontend-Architektur & komplexe Features (Angular)
 - Betreuung:
   - Herbert Aitenbichler – Hauptverantwortlicher Betreuer
 

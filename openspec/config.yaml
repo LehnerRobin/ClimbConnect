@@ -8,7 +8,7 @@ context: |
   Projekt: ClimbConnect – Diplomarbeit HTL Leonding. Web-App für Seilklettergebiete in Oberösterreich:
   Gebiete → Sektoren → Routen (mit Topos), Fortschritt/Logbuch, Sessions (Terminplaner), Wetter, Kommentare,
   Safety-Reports, öffentliche Profile.
-  Team: Robin Lehner (Projektleitung), Mohamed Attia (Ansichten & UI), Faru Hamid (Architektur & komplexe Features).
+  Team: Robin Lehner (Projektleitung), Mohamed Attia (Ansichten & UI), Hamid Faru (Architektur & komplexe Features).
 
   Stack:
   - Backend: .NET 8 Minimal API (C#), EF Core, SQLite, xUnit-Tests (backend/)
