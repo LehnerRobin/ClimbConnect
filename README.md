@@ -2,7 +2,7 @@
 
 Webanwendung zur Erfassung und Analyse von Kletterfortschritten in den Seilklettergebieten Oberösterreichs.
 
-Diplomarbeit / Projekt an der HTL Leonding · Team: **Robin Lehner** (Backend & Datenbank), **Mohamed Attia** (Frontend), **Faru Hamid** (Frontend)
+Diplomarbeit / Projekt an der HTL Leonding · Team: **Robin Lehner** (Backend & Datenbank), **Mohamed Attia** (Frontend), **Hamid Faru** (Frontend)
 
 **🌐 Live: https://climbconnect.duckdns.org**
 

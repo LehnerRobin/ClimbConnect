@@ -129,7 +129,7 @@ Lies diese Dateien bevor du mit der Implementierung beginnst:
 
 - Backend: .NET 8 Minimal API, C#, EF Core, SQLite
 - Auth: JWT (eigenes System mit Rollen `user`/`admin`); Keycloak wird nicht verwendet
-- Frontend: Angular (Mohamed Attia – Ansichten & UI, Faru Hamid – Architektur & komplexe Features)
+- Frontend: Angular (Mohamed Attia – Ansichten & UI, Hamid Faru – Architektur & komplexe Features)
 - CI: GitHub Actions (Backend- und Frontend-Tests bei jedem Push/PR)
 - Deployment: Oracle Cloud Always Free (Docker Compose + Caddy, `deploy/oracle/`), lokal Docker Compose – siehe `docs/DEPLOYMENT.md`. Keine LeoCloud (Teamentscheidung). **Automatischer Deploy nach jedem Merge auf `main`** (Workflow `deploy.yml`, #564).
 - Planung: OpenSpec (`openspec/`, Skills in `.claude/skills/`) + GitHub Project Board

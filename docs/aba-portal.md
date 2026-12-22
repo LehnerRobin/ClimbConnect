@@ -54,7 +54,7 @@ Feedback-Funktion und Admin-Ansichten, Login- und Registrierungsansichten inklus
 Formularvalidierung, Benutzereinstellungen zur Wahl der Grad-Skala sowie
 responsive Gestaltung für Desktop und Mobilgerät.
 
-**Faru Hamid – Frontend-Architektur & komplexe Features**
+**Hamid Faru – Frontend-Architektur & komplexe Features**
 Aufbau der Angular-Anwendung, Komponentenstruktur und Routing-Konzept,
 Service-Layer für die API-Kommunikation, Authentifizierung im Frontend mit
 Token-Handling, Route Guards und rollenbasierter Anzeige, interaktive Charts
@@ -109,7 +109,7 @@ werden können, die Feedback-Funktion und Admin-Ansichten, die Benutzereinstellu
 bevorzugten Grad-Skala und die responsive Gestaltung der Anwendung, sodass
 ClimbConnect sowohl am Desktop als auch am Mobilgerät einwandfrei nutzbar ist.
 
-**Faru Hamid – Frontend-Architektur & komplexe Features**
+**Hamid Faru – Frontend-Architektur & komplexe Features**
 Als Ergebnis entsteht eine strukturierte Angular-Anwendung mit klarer
 Komponentenarchitektur, zentralem HTTP-Service-Layer und durchgängigem
 Routing-Konzept. Faru verantwortet dabei die Authentifizierung im Frontend mit
